@@ -1,0 +1,482 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-28T23:17:34+0100",
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "9.0.9",
+    "schematic_parity": [],
+    "source": "hub_chip_level_42x38_placed.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Non-Mirrored text on back layer",
+            "items": [
+                {
+                    "description": "PCB text 'PASSIVES' on B.Fab",
+                    "pos": {
+                        "x": 11.2,
+                        "y": 22.7
+                    },
+                    "uuid": "f60ee8ad-c7ee-40b5-aa87-6e3951a58474"
+                }
+            ],
+            "severity": "warning",
+            "type": "nonmirrored_text_on_back_layer"
+        },
+        {
+            "description": "Non-Mirrored text on back layer",
+            "items": [
+                {
+                    "description": "Footprint text of C_CAP2 (C_CAP2)",
+                    "pos": {
+                        "x": 18.595,
+                        "y": 25.494999
+                    },
+                    "uuid": "c0481e99-819a-4ca4-939f-db79bfcaac14"
+                }
+            ],
+            "severity": "warning",
+            "type": "nonmirrored_text_on_back_layer"
+        },
+        {
+            "description": "Non-Mirrored text on back layer",
+            "items": [
+                {
+                    "description": "Footprint text of C_CAP1 (C_CAP1)",
+                    "pos": {
+                        "x": 6.495,
+                        "y": 25.494999
+                    },
+                    "uuid": "68c46329-fdfb-40fe-a187-8b4a01393794"
+                }
+            ],
+            "severity": "warning",
+            "type": "nonmirrored_text_on_back_layer"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of U3 (U3)",
+                    "pos": {
+                        "x": 6.25,
+                        "y": 23.590001
+                    },
+                    "uuid": "ced23def-7392-44e1-9a58-101fdb94cbbf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Segment of U2 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.525,
+                        "y": 1.545
+                    },
+                    "uuid": "caa31363-aa73-431b-86ee-0be130eda638"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Segment of U2 on F.Silkscreen",
+                    "pos": {
+                        "x": 40.525,
+                        "y": 22.545
+                    },
+                    "uuid": "512cd5e2-cf65-46b1-8cae-117967d6528e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of J2",
+                    "pos": {
+                        "x": 32.674999,
+                        "y": 34.489999
+                    },
+                    "uuid": "730f8948-9b67-407e-98dd-545ed7ddfb76"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Rectangle of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.949999,
+                        "y": 30.889999
+                    },
+                    "uuid": "b369c84f-ae13-4d4b-8e86-8b5a6b20138a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of J2",
+                    "pos": {
+                        "x": 32.674999,
+                        "y": 34.489999
+                    },
+                    "uuid": "730f8948-9b67-407e-98dd-545ed7ddfb76"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Rectangle of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.949999,
+                        "y": 30.889999
+                    },
+                    "uuid": "b369c84f-ae13-4d4b-8e86-8b5a6b20138a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of U4 (U4)",
+                    "pos": {
+                        "x": 37.3,
+                        "y": 24.59
+                    },
+                    "uuid": "12a76244-5c23-4006-9343-e7c77d9cb6de"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of U",
+                    "pos": {
+                        "x": 32.799999,
+                        "y": 9.5
+                    },
+                    "uuid": "67184326-2aed-4e52-ab84-7c56ee64b0c8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Rectangle of U on B.Silkscreen",
+                    "pos": {
+                        "x": 39.499998,
+                        "y": 1.1
+                    },
+                    "uuid": "9214701d-bba2-49a4-ab7e-c2a99c759c64"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of C_CAP2",
+                    "pos": {
+                        "x": 18.595,
+                        "y": 31.494999
+                    },
+                    "uuid": "8c0db9c1-6f96-4478-be2e-3fbb52e2fc68"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Rectangle of U1 on B.Silkscreen",
+                    "pos": {
+                        "x": 24.8,
+                        "y": 1.25
+                    },
+                    "uuid": "ee0cac3b-af0f-47f0-9793-434a4ac6d8fa"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of U1 (U1)",
+                    "pos": {
+                        "x": 12.95,
+                        "y": 0.55
+                    },
+                    "uuid": "1fcaf378-cb86-41ef-a95c-37435ddb6410"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of C_CAP1",
+                    "pos": {
+                        "x": 6.495,
+                        "y": 31.494999
+                    },
+                    "uuid": "4557bc52-a09d-49bb-bfd7-f28a62d4613c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint U3",
+                    "pos": {
+                        "x": 6.25,
+                        "y": 29.24
+                    },
+                    "uuid": "0ea24bac-78ee-4dfd-b41a-0924860a3d5b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 32.674999,
+                        "y": 34.489999
+                    },
+                    "uuid": "49c5bf77-43a9-44c8-9334-a6d2a04b4f7d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 32.674999,
+                        "y": 34.489999
+                    },
+                    "uuid": "49c5bf77-43a9-44c8-9334-a6d2a04b4f7d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint U4",
+                    "pos": {
+                        "x": 37.3,
+                        "y": 26.89
+                    },
+                    "uuid": "792273f0-f87f-4b6e-8b2b-8c1da20147e7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint U",
+                    "pos": {
+                        "x": 32.799999,
+                        "y": 9.5
+                    },
+                    "uuid": "1acb710f-4f78-4e11-9d8e-73878a5b54a1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint C_CAP2",
+                    "pos": {
+                        "x": 18.595,
+                        "y": 31.494999
+                    },
+                    "uuid": "53284f1f-15a9-4034-b31d-5dfefbf50c76"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 12.95,
+                        "y": 10.35
+                    },
+                    "uuid": "68d21274-548e-4a07-a60c-5fa7ba08e8aa"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'chip_level'.",
+            "items": [
+                {
+                    "description": "Footprint C_CAP1",
+                    "pos": {
+                        "x": 6.495,
+                        "y": 31.494999
+                    },
+                    "uuid": "ef47326e-bfe5-4aee-88e5-ce92ec791040"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "06389fbf-c9c6-42f0-b07c-d7c731be7b2f"
+                },
+                {
+                    "description": "Reference field of U2",
+                    "pos": {
+                        "x": 21.025,
+                        "y": 0.045
+                    },
+                    "uuid": "8d51827a-abbf-49a0-aa5e-3cdcbf602d8b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "06389fbf-c9c6-42f0-b07c-d7c731be7b2f"
+                },
+                {
+                    "description": "Rectangle of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.949999,
+                        "y": 30.889999
+                    },
+                    "uuid": "b369c84f-ae13-4d4b-8e86-8b5a6b20138a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "06389fbf-c9c6-42f0-b07c-d7c731be7b2f"
+                },
+                {
+                    "description": "Rectangle of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.949999,
+                        "y": 30.889999
+                    },
+                    "uuid": "b369c84f-ae13-4d4b-8e86-8b5a6b20138a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "06389fbf-c9c6-42f0-b07c-d7c731be7b2f"
+                },
+                {
+                    "description": "Footprint text of U (U)",
+                    "pos": {
+                        "x": 32.799999,
+                        "y": 0.4
+                    },
+                    "uuid": "000c0efb-0f5c-45b9-ba2c-eec59178768a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        }
+    ]
+}
