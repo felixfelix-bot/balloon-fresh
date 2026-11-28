@@ -28,7 +28,7 @@ CHIP = [
     ("C3-MINI",  16.60, 13.20, "#2171b5"),
     ("MAX-M10S", 10.10,  9.70, "#4292c6"),
     ("MS5611",    5.00,  3.00, "#6baed6"),
-    ("SUPERCAP",  6.00,  6.00, "#a63603"),
+    ("SUPERCAP",  6.00,  6.00, "#a63603"),   # placeholder - real 1F/5.5V is 30x14 (CAP-XX)
     ("TPS7A02",   2.50,  2.50, "#fd8d3c"),
 ]
 
@@ -94,7 +94,7 @@ ax.set_xlabel("mm"); ax.set_ylabel("mm"); ax.grid(alpha=0.3, lw=0.3)
 for ax, (W, H, title, place_sc) in zip(
         axes[1:],
         [(41.9, 35.0, "B. Rung 2 as quoted — 41.9 x 35.0 = 14.66 cm²\nthree independent overflows", True),
-         (45.12, 38.22, "C. Rung 2 done properly — 3 mm island margin + two full rows\n45.12 x 38.22 = 17.24 cm² — closes", True)]):
+         (45.0, 40.0, "C. Rung 2 carry-forward — 45.0 x 40.0 = 18.00 cm²\n75 % occupancy, on PLACEHOLDER parts (supercap TBD)", True)]):
     ax.add_patch(Rectangle((0, 0), W, H, fill=False, lw=2, ec="black"))
     items, used_h = layout(W, H, place_sc)
     for name, x, y, w, h, col in items:
@@ -106,16 +106,20 @@ for ax, (W, H, title, place_sc) in zip(
         ax.text(x + w / 2, y + h / 2, name.replace(" OVERFLOW", "\nOVERFLOW"),
                 ha="center", va="center", fontsize=7.5,
                 color="#d62728" if over else "white", weight="bold")
+    if W >= 43:
+        ax.text(W / 2, H + 4.0,
+                "supercap drawn at the assumed 6x6 mm; a real 1 F/5.5 V is 30x14 mm (4.20 cm2),\nwhich would add ~3.84 cm2 - pick the MPN before freezing this",
+                ha="center", fontsize=7.5, color="#a63603")
     if W < 43:
         ax.text(W / 2, H + 12.0,
-                "92 % part density  |  supercap has no room  |  C3-MINI needs\n38.22 mm of height, outline is 35.0 mm",
+                "parts are 104.9 % of the usable interior (13.51 vs 12.88 cm2)\nbefore any gap - impossible, not merely tight",
                 ha="center", fontsize=8.5, color="#d62728", weight="bold")
     ax.set_xlim(-3, W + 3); ax.set_ylim(H + 16, -3)
     ax.set_aspect("equal")
     ax.set_title(title, fontsize=11)
     ax.set_xlabel("mm"); ax.grid(alpha=0.3, lw=0.3)
 
-fig.suptitle("Rung 2 corrected — the quoted outline does not close; the margin-honouring one does",
+fig.suptitle("Rung 2 — the quoted 14.66 cm2 does not close; 45 x 40 mm is a conditional floorplanning budget",
              fontsize=13, weight="bold")
 fig.tight_layout(rect=[0, 0, 1, 0.95])
 fig.savefig(OUT, dpi=150)
