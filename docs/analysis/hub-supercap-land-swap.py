@@ -18,7 +18,7 @@ import pcbnew
 
 IN, OUT, LIBDIR = sys.argv[1], sys.argv[2], sys.argv[3]
 TARGETS = sys.argv[4].split(",") if len(sys.argv) > 4 else ["C_CAP1", "C_CAP2"]
-NEW_NAME = "CP_Radial_D8.0mm_P3.50mm"
+NEW_NAME = os.environ.get("NEW_FP", "CP_Radial_D8.0mm_P3.50mm")
 
 mod = os.path.join(LIBDIR, NEW_NAME + ".kicad_mod")
 if not os.path.exists(mod):
