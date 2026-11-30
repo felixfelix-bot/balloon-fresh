@@ -316,10 +316,19 @@ jobs:
       # parity was actually reached. A run that stopped early is not a pass.
       - name: Schematic parity gates (blocking)
         run: |
-          cd tracker/hardware/schematics/flight_board
-          OUT=$(/usr/bin/python3 check_sch_gates.py 2>&1); RC=$?
+          cd tracker/hardware/schematics/flight_board || {
+            echo "FAIL: schematic dir missing"; pwd; exit 1; }
+          echo "PWD=$(pwd)  python=$(/usr/bin/python3 -V 2>&1)  kicad-cli=$(command -v kicad-cli || echo MISSING)"
+          # `bash -e` aborts on a non-zero command substitution BEFORE rc can be
+          # captured, which silently discarded every diagnostic below and made this
+          # step fail with no output at all (measured on run 46337342612). Capture
+          # with -e suspended, then restore.
+          set +e
+          OUT=$(/usr/bin/python3 check_sch_gates.py 2>&1)
+          RC=$?
+          set -e
           echo "$OUT"
-          echo "---"
+          echo "--- rc=$RC ---"
           echo "$OUT" | grep -q "GATE 2: net parity" || {
             echo "FAIL: the run stopped BEFORE net parity -- its silence is not a pass."; exit 1; }
           echo "$OUT" | grep -q "ALL GATES PASS" || {
