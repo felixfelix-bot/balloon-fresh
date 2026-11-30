@@ -76,6 +76,20 @@ def _gen():
     r = subprocess.run([sys.executable, os.path.join(HERE, "build_flight_sch.py")],
                        cwd=HERE, capture_output=True, text=True)
     if r.returncode != 0:
+        # PRINT WHY. This used to return only an exit code, so a failing generator produced
+        # "build exit=1/1" and nothing else. That absence of a reason caused TWO wrong root
+        # causes in one session:
+        #   * "the generator fails on Python 3.14"  -- DISPROVEN: rc=0 on 3.14.7, fresh
+        #     clone, invoked exactly as this function invokes it.
+        #   * "pinning the job to ubuntu-24.04 fixes it" -- DISPROVEN: that image ships
+        #     KiCad 7.0.11 and the job's own assert v.startswith('9.') fails first.
+        # A gate that reports a number instead of a reason makes every diagnosis an
+        # inference. Report the reason.
+        print("   GENERATOR FAILED rc=%d" % r.returncode)
+        for line in (r.stderr or "").strip().splitlines()[-12:]:
+            print("      %s" % line[:200])
+        for line in (r.stdout or "").strip().splitlines()[-4:]:
+            print("      out: %s" % line[:200])
         return None, r.returncode
     return hashlib.sha256(open(SCH, "rb").read()).hexdigest(), 0
 
