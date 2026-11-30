@@ -467,6 +467,38 @@ checks the face opposite each through-hole body for obstruction, with RED/GREEN
 controls, parser cross-checks and a mutation test. Its doctrine and evidence:
 `docs/analysis/hub-tht-gate.md`.
 
+### Rule 8: A gate that discards its subprocess's stderr is not a diagnostic
+
+When a gate runs a tool and the tool fails, **print the tool's own error output**. A
+check that reports `rc=1` and nothing else turns every diagnosis into an inference,
+and inference is how a wrong cause gets committed to.
+
+Measured 2026-11-30, GATE 6 of `check_sch_gates.py` reported `build exit=1/1`. Three
+root causes were asserted from that single integer. **Two were wrong:**
+
+| asserted cause | verdict |
+|---|---|
+| "the generator fails on Python 3.14" | **wrong** — rc=0 on 3.14.7, fresh clone, invoked exactly as the gate invokes it |
+| "pinning the job to `ubuntu-24.04` fixes it" | **wrong and harmful** — that image ships KiCad 7.0.11 and the job's own `assert v.startswith('9.')` fails *first*; the pin broke a working job |
+| `FileNotFoundError: /usr/share/kicad/symbols/Mechanical.kicad_sym` | **correct** — found on the FIRST run after the gate was made to print stderr |
+
+The real cause: `apt install kicad` ships **no** symbol libraries, and `--no-install-recommends`
+keeps them out. The package is `kicad-symbols`. The meta-package `kicad-libraries` is an
+empty 1184-byte stub that installs cleanly and provides nothing.
+
+**The rule:**
+1. On a non-zero return, print the **last 12 lines of stderr and 4 of stdout**, truncated
+   per line. Never return an exit code alone.
+2. Do the same for any subprocess whose failure the gate reports — the same defect class
+   exists in every `subprocess.run(...)` in a gate.
+3. **"The first thing that differs" is not "the cause."** Two environments differing is an
+   observation; it becomes a cause only when changing it changes the outcome, on the same
+   input, measured. Both wrong causes above were inferences from a correlation.
+
+Corollary for CI dependencies: assert the **artifact** you need, not the package that
+should provide it — `test -f /usr/share/kicad/symbols/Mechanical.kicad_sym` catches a stub
+meta-package; `apt-get install` returning 0 does not.
+
 ## How to Run Tests
 
 ```bash
