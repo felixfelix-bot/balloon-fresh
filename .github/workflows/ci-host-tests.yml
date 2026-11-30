@@ -209,10 +209,21 @@ jobs:
           # (Same trap the 81-kicad-headless role hit: noble ships 7.0.11.)
           sudo add-apt-repository -y ppa:kicad/kicad-9.0-releases
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends kicad
-          # The pipeline is written against KiCad 9 (see full_pipeline.py); an
-          # image resolving an older pcbnew must fail here, loudly.
+          sudo apt-get install -y --no-install-recommends kicad kicad-libraries
+          # kicad-libraries IS REQUIRED. Measured on run 46339312963: without it the
+          # generator dies with
+          #   FileNotFoundError: '/usr/share/kicad/symbols/Mechanical.kicad_sym'
+          # -- the schematic generator reads symbols straight out of
+          # /usr/share/kicad/symbols, and `kicad` alone does not ship them. This is
+          # the same gap the 81-kicad-headless role records: no kicad-libraries means
+          # no /usr/share/kicad/3dmodels and no symbol library, so KiCad tooling that
+          # looks plausible silently produces nothing or dies.
           /usr/bin/python3 -c "import pcbnew; v = pcbnew.Version(); print('pcbnew', v); assert v.startswith('9.'), v"
+          # Prove the libraries are really there -- the failure above was a missing
+          # FILE, not an import, so an import check would not have caught it.
+          test -f /usr/share/kicad/symbols/Mechanical.kicad_sym || {
+            echo "FAIL: /usr/share/kicad/symbols incomplete (kicad-libraries missing)"; exit 1; }
+          echo "symbol libraries OK: $(ls /usr/share/kicad/symbols/*.kicad_sym | wc -l) files"
 
       - name: Run PCB pipeline gate tests
         run: |
