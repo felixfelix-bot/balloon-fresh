@@ -368,12 +368,20 @@ jobs:
 
       - name: RF handoff gate self-test (proves the gate CAN fail)
         run: |
+          # GitHub runs this with `bash -e {0}`. `set -uo pipefail` does NOT clear an
+          # inherited -e, so a control that exits 1 aborts the step BEFORE `RC=$?` runs and
+          # the failure is reported with no evidence. That is the exact defect this repo
+          # already hit once ("bash -e swallowed all output"): a check that reports nothing
+          # while failing. `set +e` around the command is the fix, not a workaround.
           set -uo pipefail
           board=docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb
+          set +e
           RF_GATE_CONTROL=1 /usr/bin/python3 tracker/hardware/rf_handoff.py "$board" > "$RUNNER_TEMP/rf-control.log" 2>&1
           RC=$?
+          set -e
           echo "--- control output ---"
-          grep -E "FAIL|RESULT" "$RUNNER_TEMP/rf-control.log" || true
+          cat "$RUNNER_TEMP/rf-control.log"
+          echo "control rc=$RC (expected 1)"
           if [ "$RC" -ne 1 ]; then
             echo "rf-gate self-test: control exited $RC, expected 1"
             echo "  -> the gate cannot fail, so its PASS means nothing"
