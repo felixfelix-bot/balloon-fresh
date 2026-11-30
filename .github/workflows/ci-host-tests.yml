@@ -298,3 +298,31 @@ jobs:
             --require test_body_is_the_largest_circle_not_the_pin1_marker \
             --require test_impossible_requires_both_faces_covered \
             --require test_refuses_rather_than_passing_without_pcbnew
+
+      # SCH-GATES (2026-11-30). check_sch_gates.py implements six gates -- net parity,
+      # node parity, netless-pad classification, pad coverage -- and was wired into
+      # NEITHER this workflow NOR the pre-commit hook. Measured on master 31c1ac6a:
+      # 0 references in .github/, 0 in scripts/. Code nobody runs cannot fail, so its
+      # silence proved nothing.
+      #
+      # This is the same defect as the footprint-land gate that hardcoded /usr/bin/python3
+      # and reported FAIL "could not be loaded" on every PR for weeks. A gate whose
+      # invocation is not wired is not a gate.
+      #
+      # NO ERC WAIVER IS ADDED. tracker/hardware/check_schematic_parity.py already owns
+      # ERC_OPEN_ITEMS and must remain the single source of truth for open ERC items.
+      #
+      # FAIL CLOSED: the assertion requires BOTH the literal success line AND that net
+      # parity was actually reached. A run that stopped early is not a pass.
+      - name: Schematic parity gates (blocking)
+        run: |
+          cd tracker/hardware/schematics/flight_board
+          OUT=$(/usr/bin/python3 check_sch_gates.py 2>&1); RC=$?
+          echo "$OUT"
+          echo "---"
+          echo "$OUT" | grep -q "GATE 2: net parity" || {
+            echo "FAIL: the run stopped BEFORE net parity -- its silence is not a pass."; exit 1; }
+          echo "$OUT" | grep -q "ALL GATES PASS" || {
+            echo "FAIL: SCH-GATES did not report ALL GATES PASS (rc=$RC)."; exit 1; }
+          [ "$RC" -eq 0 ] || { echo "FAIL: SCH-GATES exited $RC."; exit 1; }
+          echo "SCH-GATES: net parity, node parity, netless pads, pad coverage all PASS"
