@@ -337,6 +337,51 @@ jobs:
             --require test_impossible_requires_both_faces_covered \
             --require test_refuses_rather_than_passing_without_pcbnew
 
+      # RF HANDOFF GATE (2026-11-30). The operator's constraint: no laid-out RF copper, all RF
+      # work handed off to purchased modules.
+      #
+      # This runs in pcb-pipeline and not in the `test` workflow because the gate imports
+      # pcbnew. In the `test` job it correctly REFUSED ("No module named 'pcbnew'") -- which is
+      # the right behaviour and also the reason it cannot live there. A gate placed in a job
+      # that cannot run it will either refuse forever or be silenced; both are worse than
+      # putting it where KiCad exists.
+      #
+      # Two steps: the real board must PASS, and the control must FAIL. A green run on its own
+      # proves nothing -- that is the lesson the repo already wrote down as AGENTS Rule 7.
+      - name: RF handoff gate (blocking)
+        run: |
+          set -uo pipefail
+          board=docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb
+          if [ ! -f "$board" ]; then
+            echo "rf-gate: $board not present -- nothing to audit, and that is not a pass"
+            exit 1
+          fi
+          echo "rf-gate: $board"
+          /usr/bin/python3 tracker/hardware/rf_handoff.py "$board"
+          RC=$?
+          if [ "$RC" -ne 0 ]; then
+            echo ""
+            echo "rf-gate: FAILED (rc=$RC). RF copper is laid out, or an RF connector cannot be mated."
+            exit 1
+          fi
+          echo "rf-gate: PASS"
+
+      - name: RF handoff gate self-test (proves the gate CAN fail)
+        run: |
+          set -uo pipefail
+          board=docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb
+          RF_GATE_CONTROL=1 /usr/bin/python3 tracker/hardware/rf_handoff.py "$board" > "$RUNNER_TEMP/rf-control.log" 2>&1
+          RC=$?
+          echo "--- control output ---"
+          grep -E "FAIL|RESULT" "$RUNNER_TEMP/rf-control.log" || true
+          if [ "$RC" -ne 1 ]; then
+            echo "rf-gate self-test: control exited $RC, expected 1"
+            echo "  -> the gate cannot fail, so its PASS means nothing"
+            exit 1
+          fi
+          echo "rf-gate self-test: control correctly failed with rc=1"
+
+
       # SCH-GATES (2026-11-30). check_sch_gates.py implements six gates -- net parity,
       # node parity, netless-pad classification, pad coverage -- and was wired into
       # NEITHER this workflow NOR the pre-commit hook. Measured on master 31c1ac6a:
