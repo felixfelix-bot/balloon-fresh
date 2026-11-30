@@ -199,6 +199,35 @@ jobs:
             tests/test_adr142_socket_edge_tracks.py -v --tb=short \
             --junitxml="$RUNNER_TEMP/pcb-pipeline.xml"
 
+      # ---------------------------------------------------------------------
+      # SCHEMATIC GATES -- BLOCKING. Do not add continue-on-error.
+      #
+      # WHY: check_sch_gates.py existed but was wired into NEITHER this workflow nor
+      # the pre-commit hook, so every gate it implements (schematic loads, ERC with
+      # bounded waivers, net parity, node parity, netless-pad classification, pad
+      # coverage) was code nobody ran. A gate that nothing invokes is not a gate --
+      # the same class as the footprint gate that hardcoded an interpreter and
+      # red-lit every PR while proving nothing.
+      #
+      # It runs in this job because it needs kicad-cli. Measured runtime 5.6 s.
+      - name: Schematic gates (blocking)
+        run: |
+          /usr/bin/python3 tracker/hardware/schematics/flight_board/check_sch_gates.py
+
+      - name: Assert the schematic gates actually ran
+        run: |
+          cd tracker/hardware/schematics/flight_board
+          OUT=$(/usr/bin/python3 check_sch_gates.py 2>&1) || {
+            echo "$OUT" | tail -20; echo "FAIL: schematic gates did not pass"; exit 1; }
+          echo "$OUT" | grep -q "ALL GATES PASS" || {
+            echo "$OUT" | tail -20
+            echo "FAIL CLOSED: no 'ALL GATES PASS' — a skip or early exit is not a pass"
+            exit 1; }
+          echo "$OUT" | grep -q "GATE 2: net parity" || {
+            echo "FAIL CLOSED: net parity gate did not run"; exit 1; }
+          echo "schematic gates ran and passed (net parity + ERC waivers included)"
+
+
       # The v10 connectivity suite. Moved here 2026-11-11 because it needs pcbnew: in the
       # host-tests job 8 of its 10 tests skipped, so the 3 failures it had been carrying were
       # never executed anywhere. There is no built-in "skip is a failure" flag here, so the

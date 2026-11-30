@@ -337,6 +337,31 @@ if touch_board or touch_sch:
     else:
         print("board-gates: WARN no generator found -- gating the schematic as committed")
 
+    # ---- v11 ERC WAIVER GATE -------------------------------------------------------------
+    # check_sch_gates.py was NEVER wired into this hook or into CI, so the v11 ERC waiver
+    # added in OPEN-46 (six known errors, bounded, owned) would have been code nobody runs.
+    # Measured cost: 5.6 s. Bounded at 120 s and REFUSING on timeout or missing tool, never
+    # passing silently. It self-gates GATE 0..5 (load, ERC with waivers, net parity, node
+    # parity, netless-pad classification, pad coverage), so one call covers the whole set.
+    V11_GATES = os.path.join(HW, "schematics", "flight_board", "check_sch_gates.py")
+    if os.path.exists(V11_GATES):
+        try:
+            rv = subprocess.run([PY, V11_GATES], capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            print("board-gates: FAIL v11 SCHEMATIC GATES -- timed out after 120 s; refusing")
+            sys.exit(1)
+        if rv.returncode != 0:
+            print(f"board-gates: FAIL v11 SCHEMATIC GATES -- rc={rv.returncode}")
+            for l in (rv.stdout or "").strip().splitlines()[-8:]:
+                print(f"    {l[:160]}")
+            print("    Refusing. An ERC error that is not a known OPEN item blocks the commit.")
+            sys.exit(1)
+        waived = [l.strip() for l in (rv.stdout or "").splitlines() if "WAIVED" in l]
+        print("board-gates: PASS v11 SCHEMATIC GATES -- %d waived open item(s)"
+              % len(waived))
+    else:
+        print("board-gates: WARN check_sch_gates.py absent -- v11 ERC not gated")
+
     # ---- ORDER: the schematic must exist before/with the board ------------------------------
     if not os.path.exists(SCHEM):
         print("board-gates: FAIL SCHEMATIC EXISTS -- no v10 schematic at")

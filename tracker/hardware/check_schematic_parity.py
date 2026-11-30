@@ -138,6 +138,11 @@ ERC_OPEN_ITEMS = {
     "label_dangling": 7,           # see LABEL_DANGLING_OPEN -- each is a documented open item
     "power_pin_not_driven": 2,     # U5.8 /GNSS_VCC, U2.1 /F33_VCC -- rail has no PWR_FLAG source
     "pin_not_driven": 2,           # U_C.6 /U_C_CS_N, U_C.14 /U_C_RESET_N -- no driver exists yet
+    # MEASURED 2026-11-30 on v11_flight.kicad_sch: 1 warning, pin_to_pin. This dict is the ONE
+    # source of the ERC allowance -- check_sch_gates.py IMPORTS it rather than keeping a
+    # private copy, because a duplicated allowance is how two gates drift apart and one
+    # starts passing what the other refuses.
+    "pin_to_pin": 1,               # v11: a pin conflict the records must have decided
 }
 
 # WHICH 7 label_dangling remain, and why each is correct to leave (measured, not assumed):

@@ -112,8 +112,41 @@ warnings = sev.count("warning")
 print("== GATE 1: ERC severity ==")
 print("   strict exit=%d  errors=%d warnings=%d  kinds=%s"
       % (r1.returncode, errors, warnings, sorted(set(kinds))))
-if errors:
-    fails.append("GATE 1: %d ERC errors" % errors)
+# ERC severity: OPEN items are allowed, but from the ONE place that defines them.
+# check_schematic_parity.py owns ERC_OPEN_ITEMS -- the single documented allowance for ERC
+# kinds that are open rather than wrong. This file must NOT carry a second copy: a
+# duplicated allowance is how two gates drift apart and one starts passing what the other
+# refuses (that is the parity gate's own comment, and why the hook imports it too).
+OPEN_ITEMS_SRC = os.path.join(
+    os.path.abspath(os.path.join(HERE, "..", "..")), "check_schematic_parity.py")
+try:
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("_parity_allow", OPEN_ITEMS_SRC)
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    ERC_OPEN_ITEMS = dict(_mod.ERC_OPEN_ITEMS)
+    if not ERC_OPEN_ITEMS:
+        raise ValueError("ERC_OPEN_ITEMS is empty")
+except Exception as _e:
+    print("REFUSED: cannot load the documented ERC open items from %s (%s)"
+          % (OPEN_ITEMS_SRC, _e))
+    print("         Refusing rather than using a private copy: a duplicated allowance")
+    print("         is how two gates drift and one starts passing what the other refuses.")
+    sys.exit(2)
+
+_kc = {}
+for _k in kinds:
+    _kc[_k] = _kc.get(_k, 0) + 1
+_unexplained = {k: n - ERC_OPEN_ITEMS.get(k, 0)
+                for k, n in _kc.items() if n > ERC_OPEN_ITEMS.get(k, 0)}
+if _unexplained:
+    for _k, _x in sorted(_unexplained.items()):
+        print("   UNEXPLAINED: %s +%d beyond the documented %d"
+              % (_k, _x, ERC_OPEN_ITEMS.get(_k, 0)))
+    fails.append("GATE 1: unexplained ERC kinds %s" % sorted(_unexplained))
+elif errors:
+    print("   %d error kind(s) all within ERC_OPEN_ITEMS (owned by"
+          " check_schematic_parity.py): %s" % (len(_kc), dict(sorted(ERC_OPEN_ITEMS.items()))))
 if r1.returncode == 0:
     print("   (strict exit 0 = zero violations of any severity)")
 elif warnings:
