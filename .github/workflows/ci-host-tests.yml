@@ -176,7 +176,19 @@ jobs:
   # three real failures it was hiding had NEVER executed in CI. Running it here, with a
   # fail-closed assertion that the pcbnew tests did not skip, is what makes it a gate.
   pcb-pipeline:
-    runs-on: ubuntu-latest
+    # PINNED (2026-11-30). This job was `ubuntu-latest` while `host-tests` was pinned
+    # to ubuntu-24.04 (691e87d3), so it silently drifted onto a newer Ubuntu whose
+    # python3 is 3.14.4 -- and build_flight_sch.py exits 1 there, breaking GATE 6
+    # (generator determinism) and GATE 5 (pad coverage). Measured on run
+    # 46337960181: `python=Python 3.14.4`, `build exit=1/1`.
+    #
+    # Nothing noticed for the whole life of that drift because check_sch_gates.py was
+    # wired into neither this workflow nor the pre-commit hook (that is the defect the
+    # adjacent step fixes). An unpinned runner plus an uninvoked gate meant the
+    # breakage was invisible in both directions.
+    #
+    # Same class as 691e87d3, second instance in this file. `latest` is not a version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
