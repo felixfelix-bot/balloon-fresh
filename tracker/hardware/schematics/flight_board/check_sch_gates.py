@@ -76,6 +76,16 @@ def _gen():
     r = subprocess.run([sys.executable, os.path.join(HERE, "build_flight_sch.py")],
                        cwd=HERE, capture_output=True, text=True)
     if r.returncode != 0:
+        # PRINT WHY. The gate used to return only an exit code, so a failing generator
+        # produced "build exit=1/1" and nothing else -- the cause was invisible in CI and
+        # had to be guessed at. A gate that reports a number instead of a reason makes
+        # every diagnosis an inference. Measured 2026-11-30: this cost a wrong root-cause
+        # ("Python 3.14") that reproduced as rc=0 locally on 3.14.7.
+        print("   GENERATOR FAILED rc=%d" % r.returncode)
+        for line in (r.stderr or "").strip().splitlines()[-12:]:
+            print("      %s" % line[:200])
+        for line in (r.stdout or "").strip().splitlines()[-4:]:
+            print("      out: %s" % line[:200])
         return None, r.returncode
     return hashlib.sha256(open(SCH, "rb").read()).hexdigest(), 0
 
