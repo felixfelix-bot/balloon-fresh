@@ -191,6 +191,21 @@ jobs:
           # image resolving an older pcbnew must fail here, loudly.
           /usr/bin/python3 -c "import pcbnew; v = pcbnew.Version(); print('pcbnew', v); assert v.startswith('9.'), v"
 
+      # kicad does NOT depend on kicad-symbols, and --no-install-recommends keeps it out.
+      # build_flight_sch.py reads /usr/share/kicad/symbols/*.kicad_sym directly, so without
+      # this package it dies with FileNotFoundError: '/usr/share/kicad/symbols/Mechanical.kicad_sym'
+      # -- which surfaced only as "GATE 6: generator exit 1/1" until the gate was made to
+      # print the generator's stderr. Measured 2026-11-30 in run 46340113838.
+      #
+      # Symbols only: ~10 MB. NOT kicad-packages3d, which is 4.6 GB and which no gate here needs.
+      - name: Install KiCad symbol libraries (the generator reads them directly)
+        timeout-minutes: 5
+        run: |
+          sudo apt-get install -y --no-install-recommends kicad-symbols
+          test -f /usr/share/kicad/symbols/Mechanical.kicad_sym \
+            || { echo "FAIL: kicad-symbols installed but Mechanical.kicad_sym is absent"; exit 1; }
+          echo "symbol libraries: $(ls /usr/share/kicad/symbols/*.kicad_sym | wc -l) files"
+
       - name: Run PCB pipeline gate tests
         run: |
           /usr/bin/python3 -m pip install --quiet pytest \
