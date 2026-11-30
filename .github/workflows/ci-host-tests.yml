@@ -176,7 +176,17 @@ jobs:
   # three real failures it was hiding had NEVER executed in CI. Running it here, with a
   # fail-closed assertion that the pcbnew tests did not skip, is what makes it a gate.
   pcb-pipeline:
-    runs-on: ubuntu-latest
+    # PINNED 2026-11-30. This job was on ubuntu-latest while host-tests was pinned to
+    # 24.04, so it drifted onto a newer image (measured: Python 3.14.4) and GATE 6
+    # reported a generator failure there that a local 3.11/3.12/3.14 run does not
+    # reproduce. The SAME drift was already fixed once for host-tests (691e87d3, "pin
+    # host-tests to ubuntu-24.04"); pcb-pipeline was never covered, which is why this
+    # recurred. Nothing noticed because nothing invoked the gate until now.
+    #
+    # Pinning is the repo's established remedy for this class. It does NOT explain the
+    # generator failure -- that is still unproven, and the diagnostic step below prints
+    # the generator's stderr so the next run states the cause instead of inferring it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
