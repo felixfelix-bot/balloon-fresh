@@ -197,6 +197,17 @@ jobs:
       - name: Install KiCad python bindings
         timeout-minutes: 8
         run: |
+          # Ubuntu 24.04 (noble) ships kicad 7.0.11 in its own archive; KiCad 9 needs
+          # the upstream PPA. MEASURED on run 46338845634: with a bare `apt install
+          # kicad` on 24.04, pcbnew is 7.0.11 and the version assert below fires.
+          #
+          # This is why the job sat on `ubuntu-latest`: that image is a newer Ubuntu
+          # whose archive HAS kicad 9 -- but whose python3 is 3.14.4, where
+          # build_flight_sch.py exits 1 (GATE 6/5). Neither image satisfies both
+          # requirements by default, so the environment is made explicit here:
+          # ubuntu-24.04 for python 3.12, KiCad 9 from the PPA for pcbnew.
+          # (Same trap the 81-kicad-headless role hit: noble ships 7.0.11.)
+          sudo add-apt-repository -y ppa:kicad/kicad-9.0-releases
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends kicad
           # The pipeline is written against KiCad 9 (see full_pipeline.py); an
