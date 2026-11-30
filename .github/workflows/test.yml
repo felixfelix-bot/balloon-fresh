@@ -80,6 +80,52 @@ jobs:
         run: python -m pytest tests/test_tht_access.py -v
 
       # ---------------------------------------------------------------------
+      # RF HANDOFF GATE -- no laid-out RF copper, and RF connectors mountable.
+      #
+      # WHY: the operator's constraint is that RF is handed off to purchased modules and
+      # nothing RF is laid out on our boards. Without a gate that is an intention. Measured
+      # on the routed base station: 2 RF-named nets, 0 segments on them -- and one radio
+      # module with all 18 pads unwired. The gate reports both facts, so an RF-clean but
+      # electrically incomplete board cannot present as finished.
+      #
+      # The gate runs in BOTH directions below: once on a real board (must PASS) and once
+      # with RF_GATE_CONTROL=1 (must FAIL). A gate whose only evidence is a green run has
+      # not been shown to work.
+      - name: RF handoff gate (blocking)
+        run: |
+          set -euo pipefail
+          board=docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb
+          if [ ! -f "$board" ]; then
+            echo "rf-gate: $board not present -- nothing to audit (not a pass for any other board)"
+            exit 1
+          fi
+          echo "rf-gate: $board"
+          python3 tracker/hardware/rf_handoff.py "$board" || {
+            echo ""
+            echo "rf-gate: FAILED. RF copper is laid out, or an RF connector cannot be mated."
+            echo "rf-gate: fix by keeping RF inside the purchased module and mounting the"
+            echo "rf-gate: connector body fully on the board, within 2 mm of an edge."
+            exit 1
+          }
+
+      - name: RF handoff gate self-test (proves the gate CAN fail)
+        run: |
+          set -euo pipefail
+          board=docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb
+          set +e
+          RF_GATE_CONTROL=1 python3 tracker/hardware/rf_handoff.py "$board" > /tmp/rf_control.log 2>&1
+          rc=$?
+          set -e
+          echo "--- control output ---"
+          grep -E "FAIL|RESULT" /tmp/rf_control.log || true
+          if [ "$rc" -ne 1 ]; then
+            echo "rf-gate self-test: control exited $rc, expected 1 -- the gate cannot fail and its PASS means nothing"
+            exit 1
+          fi
+          echo "rf-gate self-test: control correctly failed with rc=1"
+
+
+      # ---------------------------------------------------------------------
       # PAD AUDIT -- the checks count-based gates structurally cannot make.
       #
       # WHY: tests/test_netlist_integrity.py checks FOOTPRINT COUNTS and REFERENCE DESIGNATORS, never PAD
