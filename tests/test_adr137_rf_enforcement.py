@@ -134,6 +134,25 @@ def test_multi_board_verdicts_are_independent(carrier_policy_only, no_jacks, fai
         assert section.count("RESULT:") == 1, out
 
 
+def test_readiness_blocks_clean_carrier_without_evidence(carrier_policy_only):
+    rc, out = run_gate("--readiness", carrier_policy_only)
+    assert rc == 1, out
+    assert "RESULT: PASS" in out
+    assert "ASSEMBLY EVIDENCE: BLOCKED" in out
+
+
+def test_readiness_refuses_empty_carrier(carrier_policy_only, boards):
+    board = pcbnew.LoadBoard(str(carrier_policy_only))
+    for footprint in list(board.GetFootprints()):
+        board.Remove(footprint)
+    path = boards / "empty.kicad_pcb"
+    pcbnew.SaveBoard(str(path), board)
+    rc, out = run_gate("--readiness", path)
+    assert rc == 1, out
+    assert "radio modules found: 0" in out
+    assert "ASSEMBLY EVIDENCE: BLOCKED" in out
+
+
 def test_gate_refuses_a_missing_board(boards):
     missing = boards / "missing.kicad_pcb"
     assert not missing.exists()
