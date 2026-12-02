@@ -21,7 +21,7 @@ def contract(tmp_path):
                 'value': 'synthetic exact-variant evidence'}
     radios = []
     for role, chip, model in [('f33_lr2021', 'LR2021', 'LoRa2021F33-2G4'),
-                              ('sx1280', 'SX1280', 'test-SX1280')]:
+                              ('sx1280', 'SX1280', 'test-SX1280-approved')]:
         radio = {'role': role, 'chip': chip, 'model': model, 'ordering_code': model + '-test',
                  'manufacturer': 'NiceRF' if role == 'f33_lr2021' else 'test',
                  'carrier_ref': 'J_' + role, 'assembly_type': 'purchased_module',
@@ -55,7 +55,13 @@ def test_interface_rejects_passive_and_ground_only():
         def Pads(self): return [Pad()] * 10
     assert not gate.carrier_interface_valid(Footprint())
     assert not gate.carrier_interface_valid(None)
+    # A connector LIBRARY nickname is no longer enough: the ITEM name must look like a header.
+    # CORRECTED 2026-12-02 (independent review of PR #673, finding 1): this case used to assert
+    # True for a footprint whose item name was still 'R_0603' merely because its library was
+    # 'Connector_...' -- which is the bypass the review found.
     ID.GetLibNickname = lambda self: 'Connector_PinHeader_2.54mm'
+    assert not gate.carrier_interface_valid(Footprint())  # item name R_0603 is still not a header
+    ID.GetLibItemName = lambda self: 'PinHeader_1x06_P2.54mm_Vertical'
     assert not gate.carrier_interface_valid(Footprint())  # six pads on one net is not SPI
     class DistinctPad:
         def __init__(self, number): self.number = number
@@ -64,9 +70,25 @@ def test_interface_rejects_passive_and_ground_only():
     assert gate.carrier_interface_valid(Footprint())
 
 
-def test_positive_synthetic_contract(contract):
+def test_positive_synthetic_contract(contract, monkeypatch):
+    """The ACCEPT path must be provable, but no real SX1280 assembly has been verified yet.
+
+    CORRECTED 2026-12-02 (independent review of PR #673, finding 2): the production
+    SX1280_APPROVED list is empty on purpose, so this positive control injects an approved token
+    via monkeypatch. That proves the accept branch EXISTS and works, without asserting that a real
+    part passed -- which would be the false readiness claim the review was about.
+    """
     board, data = contract
+    monkeypatch.setattr(gate, "SX1280_APPROVED", ("TEST-SX1280-APPROVED",))
     assert gate.assembly_blockers(data, board) == []
+
+
+def test_unapproved_sx1280_blocks_by_default(contract):
+    """With the real (empty) approved list, the same contract must BLOCK. This is the default."""
+    board, data = contract
+    out = gate.assembly_blockers(data, board)
+    assert out, "an unapproved SX1280 must not pass with the production approved list"
+    assert any("approved" in x for x in out), out
 
 
 @pytest.mark.parametrize('bad', [None, [], {}, {'schema_version': 1, 'radios': []}])

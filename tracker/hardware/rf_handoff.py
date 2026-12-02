@@ -78,6 +78,11 @@ def evidence_verified(item):
 
 
 # Deliberately explicit: IPEX without a series is not a mating specification.
+# Exact SX1280 assemblies this project may claim. EMPTY ON PURPOSE: no vendor assembly has been
+# verified for this board yet, so every SX1280 contract currently blocks. Add an entry ONLY with a
+# manufacturer page and ordering code in the same commit, and remove whatever unblocked it.
+SX1280_APPROVED = ()
+
 COAX_MATES = {
     "SMA female standard": "SMA male standard",
     "SMA male standard": "SMA female standard",
@@ -92,8 +97,12 @@ COAX_MATES = {
 
 def assembly_blockers(data, board_path):
     """Board-bound evidence contract. No waiver and no assertion of RF performance."""
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
-        return ["missing/invalid assembly contract (schema_version must be 1)"]
+    # `True == 1` and `1.0 == 1` in Python, so `!= 1` accepts schema_version: true and 1.0.
+    # Require the exact type AND value. Measured by independent review of PR #673.
+    if (not isinstance(data, dict)
+            or type(data.get("schema_version")) is not int
+            or data.get("schema_version") != 1):
+        return ["missing/invalid assembly contract (schema_version must be the integer 1)"]
     problems = []
     if data.get("board_sha256") != hashlib.sha256(Path(board_path).read_bytes()).hexdigest():
         problems.append("assembly evidence does not bind to these board bytes")
@@ -115,6 +124,19 @@ def assembly_blockers(data, board_path):
             problems.append(prefix + "exact NiceRF F33 required")
         if role == "sx1280" and r.get("chip") != "SX1280":
             problems.append(prefix + "SX1280 required, not SX1281")
+        if role == "sx1280":
+            # The EBYTE E28 family is ambiguous: its manual cover says SX1280 while the v1.2
+            # introduction says SX1281 (recorded in docs/analysis/radio-assembly-evidence.md).
+            # A contract naming that family therefore cannot demonstrate WHICH silicon is
+            # fitted, so it cannot satisfy "exact purchased assembly". No waiver exists.
+            blob = " ".join(str(r.get(k, "")) for k in ("manufacturer", "model",
+                                                       "ordering_code")).upper()
+            if "E28" in blob:
+                problems.append(prefix + "E28 family is SX1280/SX1281 ambiguous; "
+                                         "name the exact approved SX1280 assembly")
+            elif not any(tok in blob for tok in SX1280_APPROVED):
+                problems.append(prefix + "SX1280 assembly is not an approved part "
+                                         "(manufacturer/model/ordering code unverified)")
         for field in ("manufacturer", "model", "ordering_code", "carrier_ref"):
             if not isinstance(r.get(field), str) or not r[field].strip():
                 problems.append(prefix + field + " absent")
@@ -160,14 +182,33 @@ def assembly_blockers(data, board_path):
     return problems
 
 
+# A radio MODULE is identified by its library ITEM NAME, never by its Value field. The Value is
+# a free-text label an operator can type ("F33" on a resistor), so matching it is a one-word
+# bypass of the entire readiness gate. Measured by independent review of PR #673 (2026-12-02):
+# a Device:R_0603 with Value "F33" and six nets satisfied the old check.
+RADIO_ITEM_TOKENS = ("LORA2021F33", "LR2021", "SX1280", "E28-2G4", "RFM9")
+
+# An interface HEADER is a connector family whose item name says pin header / socket, not merely
+# any footprint whose library nickname starts with CONNECTOR (which includes audio jacks, DC
+# barrels and card cages).
+HEADER_ITEM_PREFIXES = ("PINHEADER", "PINHEADER", "PIN_SOCKET", "CONN_01X", "CONN_02X",
+                        "IDC", "FFC_", "JST_")
+
+
 def carrier_interface_valid(footprint):
-    """Reject absent, passive or ground-only placeholders (not pin-map proof)."""
+    """Reject absent, passive or ground-only placeholders (not pin-map proof).
+
+    Identity comes from the library ITEM NAME. Value text is ignored on purpose: see the
+    constant comment above for the measured bypass that made this necessary.
+    """
     if footprint is None:
         return False
     ident = footprint.GetFPID()
-    tag = (str(ident.GetLibItemName()) + " " + str(footprint.GetValue())).upper()
-    is_header = str(ident.GetLibNickname()).upper().startswith("CONNECTOR")
-    is_radio = any(chip in tag for chip in ("F33", "LR2021", "SX1280", "E28"))
+    item = str(ident.GetLibItemName()).upper()
+    if not item:
+        return False
+    is_radio = any(tok in item for tok in RADIO_ITEM_TOKENS)
+    is_header = any(item.startswith(pref) for pref in HEADER_ITEM_PREFIXES)
     nets = {p.GetNetCode() for p in footprint.Pads() if p.GetNetCode() > 0}
     # Power, ground and the four SPI signals require at least six distinct nets.
     return (is_header or is_radio) and len(nets) >= 6
@@ -314,7 +355,13 @@ def main(argv):
                       % (f.GetReference(), str(f.GetFPID().GetLibItemName())[:26],
                          len(pads), netted))
         print("  radio modules found: %d" % radios)
-        print("  RESULT: %s" % ("FAIL" if board_rc else "PASS"))
+        # In readiness mode the carrier verdict is printed AFTER the assembly evidence, and it is
+        # labelled CARRIER RESULT. Printing a bare "RESULT: PASS" before the assembly block meant a
+        # BLOCKED run still contained the string "RESULT: PASS", so any consumer grepping for that
+        # token false-passed readiness. Measured by independent review of PR #673 (2026-12-02).
+        carrier_rc = board_rc      # snapshot the carrier-policy verdict BEFORE assembly adds to it
+        if not readiness:
+            print("  RESULT: %s" % ("FAIL" if board_rc else "PASS"))
         if readiness:
             evidence_path = Path(path).with_suffix(".radio-assembly.json")
             try:
@@ -341,6 +388,13 @@ def main(argv):
                 print("  BLOCK ASSEMBLY: " + blocker)
             print("  ASSEMBLY EVIDENCE: %s" % ("BLOCKED" if blockers else "COMPLETE (not RF qualification)"))
             board_rc = max(board_rc, bool(blockers))
+            # Printed last and distinctly: this is the CARRIER-policy verdict only. Readiness is
+            # the ASSEMBLY EVIDENCE line above; a bare RESULT: PASS here would be the false-pass
+            # the review found.
+            # The label must not CONTAIN the bare token "RESULT: PASS" -- a consumer grepping
+            # for that substring would still false-pass, so "CARRIER RESULT:" was not enough.
+            print("  CARRIER POLICY: %s (not assembly readiness)"
+                  % ("FAIL" if carrier_rc else "PASS"))
         else:
             print("  ASSEMBLY READINESS: NOT CHECKED (use --readiness)")
         rc = max(rc, board_rc)

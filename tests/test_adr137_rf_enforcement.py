@@ -137,7 +137,12 @@ def test_multi_board_verdicts_are_independent(carrier_policy_only, no_jacks, fai
 def test_readiness_blocks_clean_carrier_without_evidence(carrier_policy_only):
     rc, out = run_gate("--readiness", carrier_policy_only)
     assert rc == 1, out
-    assert "RESULT: PASS" in out
+    # CORRECTED 2026-12-02 (independent review of PR #673, finding 5): a blocked readiness run
+    # used to print a bare "RESULT: PASS" for the carrier verdict, so a consumer grepping that
+    # token false-passed readiness. The carrier verdict is now labelled CARRIER POLICY, which
+    # deliberately does not contain the bare token.
+    assert "RESULT: PASS" not in out, out
+    assert "CARRIER POLICY: PASS" in out, out
     assert "ASSEMBLY EVIDENCE: BLOCKED" in out
 
 
