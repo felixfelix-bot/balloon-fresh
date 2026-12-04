@@ -24,6 +24,13 @@ Four test methods exercise 1/3/5-hop paths, mesh-only/exit variants, zero costs,
 invalid values, arbitrary-size amounts and unchanged input. They assert each hop's
 balance and end-to-end arithmetic conservation. No stochastic loss model is used.
 
+## Continuous integration
+
+`.github/workflows/paid-transit.yml` runs these scoped tests on relevant pull
+requests targeting master and pushes to master. It uses Python 3.11 and pinned
+coverage 7.6.1, with an 80% minimum. This validates arithmetic only, not payment
+settlement or radio integration. A missing workflow run is not passing evidence.
+
 ## What this does not settle
 
 Conservation of quoted values does not prove a packet was delivered, payment was
