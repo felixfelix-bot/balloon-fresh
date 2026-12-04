@@ -106,9 +106,12 @@ BR_STAT=7, BR_EVT=8, BR_PING=9, BR_PONG=10.
 - Framing: magic A5 5A, kind byte, u16 LE length, payload, CRC16-CCITT
   (bridge_protocol.h:44–58). CRC over kind+len+payload (not magic).
 - HELLO_ACK payload: [proto=1, FW_VERSION[3], chipVersion[0..1], CAPS lo, CAPS hi]
-  (main.cpp:284–294), CAPS = 0x0001|0x0002|0x0004 (LF, HF, relay) (main.cpp:32).
-- Unknown-kind behavior: `default: break;` — SILENT DROP, no NAK (main.cpp:341–342).
+  (rp2040-bridge/src/main.cpp:394–405), CAPS = 0x0001|0x0002|0x0004 (LF, HF, relay)
+  (rp2040-bridge/src/main.cpp:32).
+- Unknown-kind behavior: `default: break;` — SILENT DROP, no NAK
+  (rp2040-bridge/src/main.cpp:436–454, default at 452).
   The RP2040 handleFrame() handles only BR_HELLO, BR_CFG, BR_TX, BR_PING.
+  Line numbers here are pinned to blob 4b3eff7f7805e0d401ec3201fa2bec410f7cfbe7.
 - IMPORTANT — protocol separation: balloon BR_HELLO_ACK (kind 2 in the A5 5A binary
   framing) is NOT the RNode KISS CMD_DETECT/DETECT_RESP exchange and must not be
   conflated with it. The esp32-uart-bridge firmware (v7, "BOOTSEL") is a plain
@@ -117,9 +120,14 @@ BR_STAT=7, BR_EVT=8, BR_PING=9, BR_PONG=10.
   bridge kinds and no HELLO_ACK; it transparently forwards KISS bytes between USB
   and the RP2040 UART. The line-oriented protocol is a THIRD protocol, distinct from
   both.
-- The "esp32-bridge main.cpp" named in the task brief maps to
-  `firmware/esp32-uart-bridge/src/main.cpp` on github/master (145 lines); no file
-  named `esp32-bridge/main.cpp` exists.
+- `firmware/esp32-bridge/main/main.cpp` DOES exist on github/master (ESP-IDF CMake,
+  includes ../../rp2040-bridge/src/bridge_protocol.h) and is a SECOND consumer of the
+  balloon BridgeKind framing. It handles BR_HELLO, BR_CFG, BR_CFG_EXT, BR_TX, BR_PING
+  and emits BR_STAT/BR_EVT/BR_RX/BR_HELLO_ACK/BR_CFG_ACK; its switch also ends in a
+  silent `default: break;`. So the balloon framing has two firmware implementations
+  (rp2040, esp32) plus the host Rust consumer — not the uart-bridge.
+  `firmware/esp32-uart-bridge/src/main.cpp` is a separate, THIRD device: an ASCII
+  line forwarder (BOOTSEL/RESET) with no binary kinds (its header, lines 1–16).
 
 ## 3. KISSInterface (RNS TNC-style KISS) — adjacent but not RNode
 
@@ -219,15 +227,17 @@ RNode KISS dialect, extension commands:
    BR_HELLO_ACK CAPS-bitmap pattern — add a vendor capability bit into a
    HELLO/HELLO_ACK-style handshake reply, so the extension is opt-in per
    device. The balloon bridge already does exactly this (CAPS = LF|HF|relay,
-  main.cpp:32).
+   rp2040-bridge/src/main.cpp:32).
 4. Required unknown-command behavior (MUST, for both dialects): devices
    MUST silently drop unknown command bytes and keep the link alive — never
    reset the session, never enter an error state, never NAK-crash-loop. This
    matches the balloon bridge's observed `default: break;` silent-drop
-   (main.cpp:341–342) and the modem-core sim's `_ => {}` (protocol.rs:267).
+   (rp2040-bridge/src/main.cpp:452) and the modem-core sim's `_ => {}`
+   (protocol.rs:267).
    The vendor-caps reply absence is the "unknown" signal, not an error frame.
 5. Do not put vendor extensions inside the balloon BridgeKind enum space
-   without bumping the HELLO_ACK protocol version byte (main.cpp:286 p[0]=1):
+   without bumping the HELLO_ACK protocol version byte
+   (rp2040-bridge/src/main.cpp:397 `p[0] = 1`):
    the RP2040 bridge silently drops kinds it doesn't handle, so a new kind
    only becomes usable once both ends agree via HELLO/CAPS negotiation, and
    the protocol-version byte in HELLO_ACK is the natural tie-breaker.
@@ -245,24 +255,32 @@ worktree is based on) and `~/repos/balloon-ci-hardening/reference/fips-lr2021`.
 Their `bridge_protocol.h` and `main.cpp` sha256 DIFFER (5532c63c… vs a17e40b6…;
 b523df6e… vs 49eaf17d…). The balloon-fresh master copy is the one this doc
 cites (worktree copy); the ci-hardening copy may be ahead or diverged.
-Citations in §2 were taken from the balloon-fresh github/master copy
-(see §Method) — wait, correction: line numbers for main.cpp HELLO_ACK/CAPS and
-handleFrame default: were taken from the balloon-ci-hardening copy. See §5 of
-the PR for the discrepancy note.
+## 7 note (RESOLVED — citations re-pinned)
+The first draft took its main.cpp line numbers from the balloon-ci-hardening
+copy, which differs from balloon-fresh github/master. Those citations did not
+resolve in the master copy (e.g. "284–294" pointed at frameLength(), and
+"341–342" missed the switch entirely). All main.cpp citations in §2 and §6 are
+now re-pinned to balloon-fresh github/master, rp2040-bridge/src/main.cpp,
+blob 4b3eff7f7805e0d401ec3201fa2bec410f7cfbe7:
+HELLO_ACK payload 394–405, CAPS 32, handleFrame 436–454 (default at 452),
+protocol version byte at 397.
 
-## 7 note (IMPORTANT correction)
-The §2 main.cpp citations (lines 284–294 handleHello/HELLO_ACK CAPS, 326–344
-handleFrame switch/default) are from the balloon-ci-hardening copy, which has
-422 lines; the balloon-fresh master copy has 422 lines too but different
-content. Before merging this PR, re-verify those line numbers against the
-balloon-fresh master copy in the same worktree (reference tree is tracked in
-the repo) and adjust if needed. This is a documented UNVERIFIED item.
+A SECOND error found in the same pass and corrected in §2: the draft asserted
+that no `esp32-bridge/main.cpp` exists and that the brief's reference meant
+the ASCII uart-bridge. `reference/fips-lr2021/firmware/esp32-bridge/main/main.cpp`
+does exist on github/master, includes bridge_protocol.h, and handles
+BR_HELLO/BR_CFG/BR_CFG_EXT/BR_TX/BR_PING. The balloon framing therefore has two
+firmware consumers plus the host Rust consumer.
+
+Still genuinely unverified: the PHYPRM 0x26 vs 0x2C conflict (§4), the
+defined-but-unobserved command bytes, and real-device unknown-command behaviour.
 
 ## 8. Sources cited
 
 - reticulum-rs @ d20ec10 (branch master): src/iface/rnode.rs, rnode-modem-core/src/protocol.rs, rnode-modem-core/src/modem.rs, src/iface/kiss.rs
 - balloon-fresh github/master @ 98e72291 (worktree 6143eaa1): firmware/esp32-uart-bridge/src/main.cpp, reference/fips-lr2021/firmware/rp2040-bridge/src/{bridge_protocol.h,main.cpp}
-- balloon-ci-hardening @ <unverified-sha>: reference/fips-l§2021/... — UNVERIFIED copy identity, see §7
+- balloon-ci-hardening @ <unverified-sha>: reference/fips-lr2021/... — copy identity NOT used
+  for any citation after the re-pin above
 - No vendored upstream RNode firmware or RNS Python sources found locally (find maxdepth 4, reticulum-rs + balloon-fresh/firmware) — negative result, quoted as scope limit.
 
 (End of doc. RECOMMENDATION sections are advisory only; nothing here allocates anything.)
