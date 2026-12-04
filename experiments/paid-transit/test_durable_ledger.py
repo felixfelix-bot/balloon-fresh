@@ -60,6 +60,27 @@ class DurableTests(unittest.TestCase):
         self.debit(book, Transaction('tx', 5, q), acceptance=accept(q, 5, clock=lambda: 90))
         self.assertEqual(book.balance, 0)
 
+    def test_hook_exception_before_commit_rolls_back(self):
+        book = self.Ledger(self.path, 12)
+        def fail(stage):
+            raise RuntimeError(stage)
+        with self.assertRaisesRegex(RuntimeError, 'before_commit'):
+            self.debit(book, checkpoint=fail)
+        self.assertEqual(book.balance, 12)
+        stages = []
+        self.assertEqual(self.debit(book, checkpoint=stages.append).balance_after, 6)
+        self.assertEqual(stages, ['before_commit', 'after_commit'])
+
+    def test_hook_exception_after_commit_is_recoverable(self):
+        book = self.Ledger(self.path, 12)
+        def fail(stage):
+            if stage == 'after_commit':
+                raise RuntimeError(stage)
+        with self.assertRaisesRegex(RuntimeError, 'after_commit'):
+            self.debit(book, checkpoint=fail)
+        self.assertEqual(book.balance, 6)
+        self.assertEqual(self.debit(book).balance_after, 6)
+
     def test_invalid_initial_balance(self):
         for bad in [-1, True, 1.5, '6', None]:
             with self.assertRaises(ValueError):
