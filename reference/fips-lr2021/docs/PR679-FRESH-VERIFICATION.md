@@ -113,6 +113,9 @@ profile behind those numbers is gone. Attribution stays pending.
   worktree with `CARGO_TARGET_DIR` preserved, then re-run the committed script —
   it needs no changes and prints the gate verdict from the new profdata.
 
+  **UPDATE (same day, quota ALLOW authorized): done — see §7. Real measurement:
+  66/91 = 72.53%, gate BELOW 80%.**
+
 ## 6. Scope of this report
 
 - §1 is the prior worker's self-report, attribution pending, nothing verified.
@@ -122,3 +125,84 @@ profile behind those numbers is gone. Attribution stays pending.
   no merge performed. Vendored bridge-core is INSIDE the gate denominator
   (scope stated in §3); canonical-parity evidence lives separately in
   `scripts/check-bridge-core-parity.sh` and is not part of the coverage number.
+
+## 7. Real coverage measurement (2026-12-04, quota-authorized run — supersedes §4/§5's "not established")
+
+One `cargo llvm-cov --release test` run, executed end-to-end on the SAME nested
+source (`8155e5ff` + patch 0002, identity re-verified before and after the run:
+`git apply --check -R` OK; sha256 `bridge.rs` b7d735ce…, vendored `lib.rs`
+ac8b886a…, adapter `5dcf0c75…`, patch `fed0ded1…` — unchanged).
+
+Toolchain (one coherent set, no external LLVM mixed in):
+
+- rustc/cargo 1.94.1 (rustup `stable`, pinned by nested `rust-toolchain.toml`),
+  cargo-llvm-cov 0.9.1
+- LLVM tools from the rustc sysroot only:
+  `~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin`
+  (`llvm-profdata` v11-compatible; no system llvm-* on PATH)
+- CC=clang CXX=clang++ for the C++ bridge-protocol TU (unused by these targets)
+
+Exact commands (isolated target dir, does not touch the repo's `target/`):
+
+```
+export CARGO_TARGET_DIR=~/worktrees/pr679-fresh-e2e/cov-run2-target
+cargo llvm-cov --release test -p fips-lr2021 -p bridge-core --tests
+python3 reference/fips-lr2021/scripts/measure-bridge-coverage.py \
+  --cov-dir  ~/worktrees/pr679-fresh-e2e/cov-run2-target/llvm-cov-target \
+  --patch    reference/fips-lr2021/fips/patches/0002-bridge-core-consumer.patch \
+  --out-dir  ~/worktrees/pr679-fresh-e2e/cov-run2-evidence
+```
+
+Run health: 25 unit + 6 adapter tests, all pass (console log preserved:
+`run2-console.log`). Fresh profile: `fips.profdata` 15928 B, **Total functions:
+92**, maximum function count 2064 — a real, v11 profile (run-1 without
+`-p bridge-core` produced 22 KB profdata but NO bridge-core object; including
+bridge-core guarantees every vendored function is instrumented and prevents
+linker-GC shrinking the denominator, so the `-p bridge-core` run is the
+authoritative one).
+
+Result (committed calculator, RUNTIME scope — vendored bridge-core included in
+the denominator, threshold unchanged at 80%):
+
+```
+crates/fips-lr2021/src/bridge.rs   changed=30 exec=7  cov=6  (85.71%)
+crates/bridge-core/src/lib.rs      changed=145 exec=84 cov=60 (71.43%)
+AGGREGATE (runtime)                exec=91 cov=66 => 72.53%
+tests/bridge_consumer_adapter.rs   exec=76 cov=76 => 100.00% (reported separately)
+HEADLINE (gate >= 80%): 66 / 91 = 72.53% — BELOW 80%
+```
+
+**Numerator/denominator: 66 covered / 91 executable changed runtime lines.**
+
+Uncovered executable changed lines (25 total):
+
+- `crates/fips-lr2021/src/bridge.rs`: **97** (`push` early-return path when
+  `bridge_core::BridgeDecoder::push` rejects oversized input)
+- `crates/bridge-core/src/lib.rs`: **56, 57** (`BridgeDecoder::push` buffer-full
+  reject+clear branch), **87, 88** (CRC mismatch → drain-one-byte resync loop
+  body), **115–127** (`CfgPayload::decode` body — never called by any host
+  test), **138–144** (`CfgExtPayload::decode` body — never called by any host
+  test)
+
+Reproduced from this run (no longer attribution-only): whole-crate TOTAL
+50.07%/2894 lines and `bridge.rs` 54.27% lines / 61.54% regions (run-1 numbers,
+identical rows); with bridge-core in scope TOTAL 50.94%/3035. The prior
+worker's §1 percentages are now REPRODUCED and re-attributed as real, but they
+are whole-file/whole-crate numbers — NOT the gate, which fails at 72.53%.
+
+Artifacts (committed under `docs/pr679-coverage-evidence-2026-12-04/`,
+sha256 recorded): `fips.profdata`
+`24e6df53ec597fabdc4d9f6385c4b2902a3710471b174ca816501e3663797e49`,
+`added-coverage.json`
+`ff5a7d185a0187ba3a1c70316e0c63897574c3ae4bdb71f37edad4ad00f14534`,
+`run2-console.log`
+`0442613386e8c522371602f2892362c73be19f74304623114de3d149deb2d494`,
+per-object `.lcov` exports (7) — plus the raw profraws and full target dir
+kept at `~/worktrees/pr679-fresh-e2e/cov-run2-target/` (not committed; ~GB
+scale, reproducible from the commands above).
+
+Gate verdict: **FAIL — 72.53% < 80%** (25 uncovered lines, listed above). No
+scope broadening, no new features, no merge; threshold unchanged. Unblocking
+paths (out of scope here): host tests for `CfgPayload::decode` /
+`CfgExtPayload::decode` (~13 lines), CRC-mismatch resync loop (~2 lines),
+`push` buffer-full path (~3 lines).
