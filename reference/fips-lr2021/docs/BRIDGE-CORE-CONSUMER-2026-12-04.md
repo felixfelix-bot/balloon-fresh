@@ -89,3 +89,69 @@ The whole nested change set is now carried as a tracked parent artifact:
 - reference/fips-lr2021/scripts/check-bridge-core-parity.sh (NEW, prior worker's)
 - reference/fips-lr2021/docs/BRIDGE-CORE-CONSUMER-2026-12-04.md (this report)
 - PROGRESS.md (root, appended entry)
+
+---
+
+## 7. Bootstrap + parity closure (2026-12-04, second session — gate 1 of §4 CLOSED)
+
+Missing-gate 1/2/4 from §4 are now closed. Work done on the same branch/PR (02dac25a +
+this commit), TDD-first: tests written and proven RED against the original scripts
+(6/6 failed), then scripts fixed, then 6/6 GREEN.
+
+### 7.1 bootstrap-fips.sh — patch now applied on bootstrap (safety contract)
+
+- Fresh clone at pin 8155e5ff now gets patch 0002 applied automatically (T1: vendored
+  lib.rs present and byte-identical to canonical after bootstrap).
+- Idempotent rerun: reverse-apply detection (`git apply --check --reverse`) proves
+  the patch is already present — including the patch-created UNTRACKED files — and
+  leaves the tree byte-untouched (T2 + real-tree run: nested `git status` snapshot
+  sha equal before/after).
+- Wrong pin (unknown commit) → non-zero BEFORE any patch application; tree
+  preserved (T3).
+- Dirty/conflicting tree (patch inapplicable, not fully applied) → REFUSED, cause
+  printed per Rule 32 (tail of `git apply --check` stderr), and NOTHING is reset,
+  force-checked-out or cleaned — user edits and untracked files survive byte-exact
+  (T4: full mtime/size tree snapshot identical before/after).
+- Never calls reset/clean/checkout -f. `FIPS_PIN` env override lets tests point at
+  a local bare fixture remote — fully offline, real checkout untouched.
+
+### 7.2 check-bridge-core-parity.sh — two defects fixed
+
+1. Undefined `$root` in the final OK line — script died under `set -u` (unbound
+   variable) after doing all the work; the pin in the message is now read from
+   `$fipsroot/fips/fips-pin.txt`.
+2. Cargo.toml normalization was asymmetric: vendored `[lib]` lines were stripped
+   but the canonical `[workspace]` line was not, so the documented transformation
+   ([workspace] -> [lib], D1) could never compare equal — parity on Cargo.toml
+   was unachievable by construction. Both sides are now normalized: vendored
+   strips `[lib]`+keys+blank, canonical strips `[workspace]`+blank; src/lib.rs
+   stays cmp -s byte-identical, no exceptions.
+
+### 7.3 gen-patch0002 determinism re-proven
+
+Regenerated from the preserved dirty checkout: sha256 fed0ded14477e31efc46569bce5a2ae6ca36ba68c5a14aa18910cc752673d98d,
+482 lines — byte-identical to the committed tracked patch (T: deterministic).
+
+### 7.4 Evidence (commands run this session)
+
+- RED: `git stash` both scripts to HEAD originals -> `pytest tests/test_bootstrap_fips.py`
+  -> 6/6 FAILED (fresh-apply absent, idempotence absent, wrong-pin not refused,
+  conflicting-tree not preserved, parity dies, drift undetected).
+- GREEN: `python3 -m pytest tests/test_bootstrap_fips.py -q` -> 6 passed in 2.73s.
+- Real tree: `bash reference/fips-lr2021/scripts/bootstrap-fips.sh` ->
+  "patch already applied … tree left untouched", exit 0, nested status snapshot
+  equal (095846d514abab2d before/after).
+- Real tree: `bash reference/fips-lr2021/scripts/check-bridge-core-parity.sh` ->
+  exit 0, "bridge-core parity: OK (vendored == canonical, pin 8155e5ffd4baada469ada15eeaa0a3d5bac83c6f)".
+- Regen: `bash reference/fips-lr2021/scripts/gen-patch0002-from-checkout.sh` ->
+  482 lines, sha256 == tracked (fed0ded1…), `git diff` on the patch file empty.
+
+### 7.5 Remaining gates (unchanged in substance, renumbered)
+
+1. Fresh-clone e2e beyond the test fixtures: bootstrap -> cargo test -p fips-lr2021
+   (25 unit + 6 adapter) + run_mock_e2e.sh on a real fresh clone (milestone: next).
+2. Coverage >= 80% on the added code (unmeasured).
+3. Cross-family cold review of PR 679 (advisory for this WIP lane; D-128 tiering
+   applies at merge time).
+4. No firmware/RF/CFGEXT work (out of scope by design; unchanged C++ header remains
+   the firmware codec, differential-tested only).
