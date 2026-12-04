@@ -206,3 +206,6 @@ scope broadening, no new features, no merge; threshold unchanged. Unblocking
 paths (out of scope here): host tests for `CfgPayload::decode` /
 `CfgExtPayload::decode` (~13 lines), CRC-mismatch resync loop (~2 lines),
 `push` buffer-full path (~3 lines).
+
+## Run 3: targeted behavioral tests
+Recovered worker artifacts: changed executable runtime lines91/91 (100%), including vendored core84/84 and adapter7/7. This is line coverage, not branch coverage. Evidence in pr679-coverage-evidence-2026-12-04/run3. Runtime sources unchanged; patch changes adapter tests only. Parent independently reran bootstrap fixtures6/6 PASS. Instrumented run attributed to worker; independent review remains required.
