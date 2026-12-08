@@ -263,6 +263,42 @@ else:
     sys.exit(1)
 
 # ---------------------------------------------------------------------------------------------
+# CLAIM PROVENANCE (2026-12-05). An audit was published from a checkout 1,953 commits behind
+# master because a long-lived clone's `origin` fetch had been failing silently, and every
+# conclusion it reached was wrong. A commit that adds a report/analysis must therefore prove it
+# was written against the published tip.
+#
+# WHY THE HOOK AND NOT JUST THE DOCS. The instruction "check your tree first" already existed in
+# spirit and was not followed. A guard nobody runs is not a guard, so this runs on every commit
+# that stages a file under docs/ — cheaply, without KiCad and without a board.
+# ---------------------------------------------------------------------------------------------
+_CLAIM_GATE = os.path.join(REPO, "scripts", "claim_provenance_check.py")
+if os.path.exists(_CLAIM_GATE):
+    _staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+                             cwd=REPO, capture_output=True, text=True).stdout.split()
+    _claim_like = [f for f in _staged
+                   if f.startswith("docs/") and f.endswith(".md")
+                   and any(k in f.lower() for k in ("analysis", "finding", "report",
+                                                     "assessment", "audit", "review"))]
+    if _claim_like:
+        _prov = subprocess.run([sys.executable, _CLAIM_GATE, "--tree", "--allow-dirty"],
+                               cwd=REPO, capture_output=True, text=True)
+        if _prov.returncode != 0:
+            print("board-gates: FAIL CLAIM PROVENANCE -- this commit stages a report/analysis,")
+            print("    but the tree it was written from is not the published tip.")
+            for line in (_prov.stdout or _prov.stderr or "").splitlines():
+                if line.strip():
+                    print("    " + line.strip()[:170])
+            print("    Fix: git fetch origin, then work from a worktree pinned to origin/master")
+            print("    (`git worktree add <path> --detach && git checkout --detach origin/master`).")
+            sys.exit(1)
+        print(f"board-gates: PASS CLAIM PROVENANCE ({len(_claim_like)} report file(s) staged)")
+else:
+    print("board-gates: REFUSED -- scripts/claim_provenance_check.py is missing, so a report")
+    print("    cannot be certified as written against the current tree. Restore it before committing.")
+    sys.exit(1)
+
+# ---------------------------------------------------------------------------------------------
 # ROUTER AGREEMENT TESTS (2026-10-22). A router change must not reach a board without proving that
 # the router's SEARCH still agrees with its VALIDATOR and with kicad-cli.
 #
