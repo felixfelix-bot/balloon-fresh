@@ -32,6 +32,16 @@ jobs:
           # convenience. (pcb-pipeline has fetched depth 0 since it needed history for board diffs.)
           fetch-depth: 0
 
+      # Second half of the same defect, measured after the first was fixed: on pull_request
+      # events checkout leaves a DETACHED head with no local branch refs, so the clone those tests
+      # build has no origin/master either, and the gate answers
+      #   VERDICT: CANNOT DETERMINE (exit 2) -- "no origin/master, origin/main or origin/HEAD"
+      # A local master ref is what makes the clone inherit origin/master.
+      - name: Materialise master so the provenance tests can resolve a published tip
+        run: |
+          git fetch --no-tags origin master:refs/heads/master
+          git rev-parse --verify refs/heads/master
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
