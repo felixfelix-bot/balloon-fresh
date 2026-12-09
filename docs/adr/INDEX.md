@@ -197,3 +197,7 @@ operator decision.
 
 - `adr-e-hash-relay-DECISIONS.md` — ADR: E-Hash Relay Transport — LOCKED DECISIONS LOG (own Status: UNKNOWN)
 
+
+| 157 | `157-byte-metered-billing.md` | Byte-metered billing for balloon transport; the unit is pluggable | Accepted (operator, 2026-12-04) |
+| 158 | `158-regulator-is-fixed-5v-tps62163.md` | The base-station regulator is the **fixed 5 V TPS62163**, `REG_FB` to GND, no divider. The board's TPS62162 (fixed 3.3 V) + 100k/22.6k network was wrong three ways: wrong voltage, a divider fixed parts ignore, and 4.34 V even if it were the adjustable part | Accepted — datasheet-derived; no operator choice existed |
+| 159 | `159-base-station-is-a-radio-modem.md` | The base station is a **radio modem with a tracker controller**, not a network switch. Ethernet is the modem **uplink to a host** (Banana Pi class), never a client LAN port: measured link goodput is ~1.4 Mbps against 1000BASE-T, a 1:700 mismatch. A Pi with two GbE ports does the LAN routing and multi-WAN bonding; the board aims the antenna and exposes the radios | Accepted (architecture); interface blocked on ADR-153 second transceiver and ADR-155 re-layout |
