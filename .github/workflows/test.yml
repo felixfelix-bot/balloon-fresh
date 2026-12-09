@@ -26,8 +26,15 @@ jobs:
       # A local master ref is what makes the clone inherit origin/master.
       - name: Materialise master so the provenance tests can resolve a published tip
         run: |
-          git fetch --no-tags origin master:refs/heads/master
-          git rev-parse --verify refs/heads/master
+          # On push events HEAD *is* master, so fetching into refs/heads/master fails with
+          # "refusing to fetch into branch ... checked out at". Only fetch when the ref is
+          # absent (the pull_request case); otherwise verify what is already there.
+          if git rev-parse --verify --quiet refs/heads/master >/dev/null; then
+              echo "refs/heads/master already present: $(git rev-parse refs/heads/master)"
+          else
+              git fetch --no-tags origin master:refs/heads/master
+              git rev-parse --verify refs/heads/master
+          fi
 
       - name: Install system dependencies
         run: |
