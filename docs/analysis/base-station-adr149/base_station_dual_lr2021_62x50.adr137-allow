@@ -1,0 +1,17 @@
+# ADR-137 / unwired-radio allowances for the ADR-153 dual-LR2021 placement board.
+#
+# This board is a PLACEMENT STUDY, not a deliverable. The two LR2021s are placed to prove two
+# modules fit and where, and their pads carry no net because the schematic does not yet contain
+# two LR2021 symbols -- there is no netlist to bind to. Recording that here makes the gate report
+# ONE honest blocking reason instead of a stack of them, exactly as the U_RADIO entry does on the
+# routed board.
+#
+# THIS FILE DOES NOT AUTHORISE READINESS. rf_handoff.py appends "historical .adr137-allow waiver
+# cannot authorize readiness" whenever an allow entry exists, so --readiness still exits non-zero.
+
+U_LR1    LoRa2021_Castellated, 18 pads and 0 netted: placed by apply_adr153.py to prove two modules
+         fit on a 62x50 outline. No schematic symbol yet, so no netlist exists to wire it to.
+         Placement study only -- must not be fitted, and the board is not orderable.
+
+U_LR2    LoRa2021_Castellated, 18 pads and 0 netted: same as U_LR1, the second direction
+         (RFO_HF 2450 MHz transmit). Placement study only.
