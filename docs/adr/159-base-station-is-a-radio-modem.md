@@ -203,3 +203,128 @@ assembled-board quote. JLCPCB charges an **extended-part loading fee per unique 
 outside its basic library, and the MagJack almost certainly is one. That fee is per order, not per
 board, so it is negligible at any quantity above a handful — but it is a real line and the first
 order will show it.
+
+---
+
+## 11. The outline, derived (was open in §10)
+
+Measured 2026-12-09 on the **current** board of record,
+`docs/analysis/base-station-adr149/base_station_dual_lr2021_62x50.kicad_pcb` (the ADR-153
+two-LR2021 layout), by `docs/analysis/base-station-adr149/derive_outline_adr159.py`:
+
+| quantity | measured |
+|---|---|
+| outline | **62.1 x 50.0 mm = 3,108 mm2** |
+| parts | 26 |
+| courtyard sum | **1,111 mm2 = 36 %** of the outline |
+| two LR2021s (`U_LR1`, `U_LR2`) | 21.8 x 15.6 mm each = **682 mm2 = 22 %** on their own |
+
+**The board is not full, and it is not uniformly empty either.** Band occupancy across the
+62 mm width:
+
+| band | occupied |
+|---|---|
+| y 0–5 | 25 % |
+| y 5–10 | 14 % |
+| y 10–15 | 15 % |
+| y 15–20 | **7 %** |
+| y 20–25 | 40 % |
+| y 25–40 | the two LR2021s, packed edge to edge |
+
+So the **radio block is genuinely tight** — the two modules sit side by side and consume their band
+almost completely — while the **25 mm strip above them is 7–25 % occupied**.
+
+### What the ADR-159 additions cost in area
+
+| addition | courtyard |
+|---|---|
+| MagJack C12074 (RJ45 with magnetics) | **16.0 x 21.5 = 344 mm2** |
+| tracker stepper drivers (2x A4988-class) | 20.0 x 16.0 = 320 mm2 |
+| tracker connector (2x10) | 26.0 x 6.0 = 156 mm2 |
+| PHY (C45223) + 25 MHz crystal + straps | 32 mm2 |
+| **total** | **852 mm2** |
+
+### The answer, and it is a floor
+
+Shelved packing of all 26 existing courtyards plus the six additions gives the smallest rectangle
+**47.0 x 75.2 mm = 3,536 mm2 — 14 % larger than today**, and **reoriented** (tall rather than wide),
+because two MagJacks-class connectors and a stepper block do not tile into a 62 x 50 landscape.
+
+**That number is a floor, not a placement.** It excludes, deliberately and explicitly: RF keepout
+between the two LR2021s, antenna clearance, connector edge access, the buck converter's switching
+loop, mounting holes, and the tracker's mechanical envelope. **The real board will be larger.**
+
+### The decision this supports
+
+**Do not try to hold 62 x 50 mm.** Three shapes are available, and the choice is a layout question
+that needs the tracker mechanics resolved first:
+
+1. **One board, ~60 x 80 mm.** Simplest assembly, one stencil, one order. Costs area and puts the
+   stepper drivers — the noisiest thing on the board — next to the radios.
+2. **Two boards: radio head + interface board.** The radio head keeps the tight 62 x 50 with the two
+   LR2021s and the buck; the interface board carries PHY, MagJack, tracker drivers and the connectors,
+   connected by a short ribbon or board-to-board header. **This is preferred**: it keeps the RF section
+   small and quiet, and it is the same split the ADR already describes logically (modem vs host).
+3. **Radio head + host does the tracker.** If the Banana Pi drives the steppers over USB/serial, the
+   board loses 476 mm2 of the 852 and stays near 62 x 50. Rejected: it puts a hard real-time control
+   loop on a Linux host and re-introduces the PC dependency the design is trying to remove.
+
+**Recommendation: shape 2.** It is the only one that both keeps the RF block compact and removes the
+host dependency for pointing. It also means the radio head is orderable *before* the tracker work is
+finished, which is the shortest path to something in the air.
+
+**Not yet decided, and it cannot be until the tracker mechanics are chosen:** the board-to-board
+connector and whether the interface board is the same outline as the head.
+
+---
+
+## 12. Regulator fix applied to the dual-LR2021 board, with one measured residue
+
+ADR-158 fixed `U_REG` on `base_station_routed_final.kicad_pcb` only. The **current** board of record
+carried the same defect, so it was fixed here too:
+
+- `U_REG` `TPS62162` (fixed **3.3 V**) -> `TPS62163DSGR` (fixed **5 V**)
+- `R_FB1` 100k / `R_FB2` 22.6k removed; `REG_FB` (pad 4) tied to **GND**
+- 7 orphaned track stubs and 1 orphaned via swept
+- on clean re-application from master, **5 further orphaned objects** went with the divider
+
+**Measured DRC, before -> after (same board, same tool):**
+
+| check | master | after |
+|---|---|---|
+| `track_dangling` | **2** | 1 |
+| `unconnected_items` | 0 | **1** |
+| `silk_overlap` | 10 | **8** |
+| `copper_edge_clearance` | 11 | 11 |
+| `silk_over_copper` / `silk_edge_clearance` / `lib_footprint_issues` | 4 / 4 / 3 | 4 / 4 / 3 |
+
+### The one residue, stated precisely
+
+`U_REG` pad 4 is **correctly on GND** (verified: `pad4 net = GND`) but has **no copper reaching the
+GND rail**. DRC reports one `unconnected_items` between pad 4 and the GND track at
+`(38.303, 19.153)`.
+
+**Why it cannot be closed by a track or a pour:**
+
+- U_REG is WSON-8 with pads at x=38.395 (left column) and x=40.295 (right column), y stepped every
+  **0.5 mm**: pad 2 GND @ 19.245, pad 3 **REG_SW** @ 18.745, pad 4 GND @ 18.245.
+- **`REG_SW` is sandwiched between the two GND pads.** Any direct link crosses the switch node.
+- An attempted 2-segment bridge at 0.20 mm produced **2 `clearance` + 1 `tracks_crossing`** —
+  measured, then reverted.
+- A GND pour on F.Cu and B.Cu (0.5 mm clearance, thermal spokes) **also failed to reach it**:
+  the pour cannot fit between pads on a 0.5 mm pitch. Measured, then reverted.
+
+**The correct fix is a via fanout from pad 4 to an inner GND plane** — the same defect class already
+recorded for `U_MCU`'s GND pads, where a per-pad legal-site search found no site at 0.4 mm pitch.
+This board has **no inner ground plane** and no room at 0.5 mm pitch.
+
+**This is a layout defect in the WSON-8 land pattern, not a routing problem.** The footprint's pad
+column ordering places the switching node between two same-net pads. Recorded here rather than
+papered over: the board is **not** in a state to be ordered, and the honest count is one unconnected
+net plus the pre-existing silk and edge-clearance classes.
+
+### What this changes about the recommendation in §11
+
+Nothing. Shape 2 (**radio head + interface board**) is now *more* clearly right: the radio head keeps
+the two LR2021s, the buck and this fanout problem, at a size where a proper inner GND plane fits;
+the interface board carries the PHY, MagJack and tracker drivers without competing for that plane.
