@@ -11,7 +11,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # The provenance gate judges the tree it runs in, so it needs what a default
+      # checkout does not provide: a remote default-branch ref (origin/master) and at
+      # least one parent commit. With a shallow, single-branch clone the gate reports
+      # "cannot determine the published tip (no origin/master, origin/main or
+      # origin/HEAD) -- refusing to certify this tree" and 5 provenance tests fail
+      # while passing locally, where the ref exists. That is the gate working: it
+      # refuses to certify a tree it cannot judge. The fix is to give it a real tree,
+      # not to relax the gate.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install system dependencies
         run: |
