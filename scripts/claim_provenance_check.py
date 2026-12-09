@@ -176,8 +176,73 @@ def load_registry() -> dict:
     return json.loads(REGISTRY.read_text())
 
 
+def _iter_params(registry: dict):
+    """Yield (id, entry) for every registered parameter.
+
+    The registry stores parameters as a LIST under `parameters`, each entry
+    carrying `id`, `owner`, `canonical`, `anchors`, `exempt` and a LIST of
+    `{id, regex, note}` forbids. The first implementation iterated the top level
+    and read `forbid` as a regex string, so it matched nothing and reported
+    "no un-owned parameter values found" for a file asserting a forbidden value
+    (measured 2026-12-05: `22 x 22 mm` passed). Accept both shapes so the gate
+    cannot go vacuous again if the schema moves.
+    """
+    container = registry.get("parameters", registry)
+    items = container.items() if isinstance(container, dict) else (
+        (e.get("id", f"param{i}"), e) for i, e in enumerate(container or [])
+    )
+    for name, entry in items:
+        if str(name).startswith("_") or not isinstance(entry, dict):
+            continue
+        if entry.get("forbid"):
+            yield str(name), entry
+
+
+def _forbid_patterns(entry: dict) -> list[tuple[str, str, str]]:
+    """Normalise a parameter's `forbid` into a list of (id, regex, note)."""
+    raw = entry.get("forbid")
+    out: list[tuple[str, str, str]] = []
+    if isinstance(raw, str):
+        out.append((entry.get("id", "forbid"), raw, ""))
+    elif isinstance(raw, dict):
+        raw = [raw]
+    if isinstance(raw, list):
+        for i, item in enumerate(raw):
+            if isinstance(item, str):
+                out.append((f"{entry.get('id', 'forbid')}-{i}", item, ""))
+            elif isinstance(item, dict) and item.get("regex"):
+                out.append((str(item.get("id", f"{entry.get('id', 'forbid')}-{i}")),
+                            str(item["regex"]), str(item.get("note", ""))))
+    return out
+
+
+def _exempt_globs(entry: dict) -> list[str]:
+    raw = entry.get("exempt") or []
+    if isinstance(raw, dict):
+        raw = [raw]
+    return [str(e.get("glob")) for e in raw if isinstance(e, dict) and e.get("glob")]
+
+
+def _is_annotated(line: str, markers: list[str]) -> bool:
+    for mk in markers:
+        try:
+            if re.search(mk, line, re.I):
+                return True
+        except re.error:
+            if mk.lower() in line.lower():
+                return True
+    return False
+
+
 def check_claim(path: Path, registry: dict) -> tuple[int, list[str]]:
-    """A claim file must not assert an un-owned or conflicting parameter value."""
+    """A claim file must not assert an un-owned parameter value.
+
+    Annotation is decided PER LINE. A file-wide marker is deliberately NOT
+    honoured: `file_markers` includes `CORRECTION`, `single source of truth` and
+    `INHERITED`, so trusting it for the whole file would let any document opt out
+    of the check by mentioning one of those words anywhere (measured 2026-12-05).
+    A file is exempt only when a parameter's own `exempt` glob names it.
+    """
     if not path.exists():
         return UNDETERMINED, [f"claim file not found: {path}"]
     try:
@@ -188,46 +253,48 @@ def check_claim(path: Path, registry: dict) -> tuple[int, list[str]]:
     markers = registry.get("line_markers", [])
     if isinstance(markers, dict):
         markers = list(markers.keys())
-    file_markers = registry.get("file_markers", [])
-    if isinstance(file_markers, dict):
-        file_markers = list(file_markers.keys())
-
-    annotated_file = any(re.search(m, text, re.I) for m in file_markers) if file_markers else False
+    lines = text.splitlines()
 
     msgs: list[str] = []
     code = PASS
+    checked = 0
 
-    for name, entry in registry.items():
-        if name.startswith("_"):
+    for name, entry in _iter_params(registry):
+        checked += 1
+        if any(path.match(g) for g in _exempt_globs(entry)) or any(
+            path.name == Path(g).name for g in _exempt_globs(entry)
+        ):
             continue
-        if not isinstance(entry, dict):
-            continue
-        forbid = entry.get("forbid")
-        if not forbid:
-            continue
-        try:
-            rx = re.compile(forbid, re.M)
-        except re.error:
-            msgs.append(f"[{name}] registry 'forbid' is not a valid regex — registry defect")
-            code = worst(code, UNDETERMINED)
-            continue
-        for m in rx.finditer(text):
-            line_no = text[: m.start()].count("\n") + 1
-            line = text.splitlines()[line_no - 1]
-            if annotated_file or any(
-                re.search(mk, line, re.I) for mk in (markers or [])
-            ):
+
+        for fid, pattern, note in _forbid_patterns(entry):
+            try:
+                rx = re.compile(pattern, re.M)
+            except re.error as exc:
+                msgs.append(f"[{name}/{fid}] registry regex is invalid ({exc}) — registry defect")
+                code = worst(code, UNDETERMINED)
                 continue
-            msgs.append(
-                f"[{name}] line {line_no} asserts a value the registry does not own: "
-                f"{line.strip()[:110]!r}. Canonical owner: {entry.get('owner', '?')} "
-                f"= {entry.get('value', '?')}. Either cite the owner or annotate the "
-                f"line as historical."
-            )
-            code = worst(code, INVALID)
+            for m in rx.finditer(text):
+                line_no = text[: m.start()].count("\n") + 1
+                line = lines[line_no - 1] if line_no <= len(lines) else ""
+                if _is_annotated(line, markers):
+                    continue
+                msgs.append(
+                    f"[{name}/{fid}] line {line_no} asserts a value the registry does not "
+                    f"own: {line.strip()[:110]!r}. {note} Canonical: "
+                    f"{str(entry.get('canonical', '?'))[:90]} (owner: {entry.get('owner', '?')}). "
+                    f"Cite the owner or annotate the line as historical."
+                )
+                code = worst(code, INVALID)
+
+    if checked == 0:
+        # A gate that cannot check must not look green (AGENTS.md rule 20).
+        return UNDETERMINED, [
+            "registry contains no parameter with a `forbid` pattern — the claim gate "
+            "would pass vacuously, so it refuses instead. Fix docs/ssot/parameters.json."]
 
     if not msgs:
-        msgs.append(f"no un-owned parameter values found in {path.name}")
+        msgs.append(f"no un-owned parameter values found in {path.name} "
+                    f"({checked} registered parameter(s) checked)")
     return code, msgs
 
 
