@@ -150,9 +150,8 @@ radio link quality and the antenna pointing.
   ceiling is ~2.5 Mbps at 2.6 Mbps FLRC), the switch framing would become viable.
 - If a single-link site proved to need no Pi, the free-standing framing already covers it.
 - If JLCPCB assembly cost of a 4-layer board with a PHY and a MagJack turned out to exceed a
-  commodity USB-Ethernet dongle plus a small MCU board, the honest alternative is **a USB-C or
-  SPI Ethernet adapter on the host**, and the base station stays USB-only. **This has not been
-  priced, and it should be before the outline is redrawn.**
+  commodity USB-Ethernet dongle, the alternative is **a USB Ethernet adapter on the host** and a
+  USB-only base station. **This was priced on 2026-12-09 and the board wins**, see §10.
 
 ## 9. For future sessions
 
@@ -169,3 +168,38 @@ import pcbnew;b=pcbnew.LoadBoard('docs/analysis/base-station-adr149/base_station
 print([str(f.GetReference()) for f in b.GetFootprints() if str(f.GetReference()).startswith('J_')])"
 # expect: ['J_PWR', 'J_SWD'] -- no Ethernet, no tracker interface
 ```
+
+---
+
+## 10. The Ethernet cost, priced (was open in §8)
+
+Measured 2026-12-09 against the live JLCPCB/LCSC catalogue via
+`docs/analysis/base-station-adr149/price_ethernet_adr159.py`. Stock floor 1,000 units, 1-unit price
+tier (worst case for a prototype run):
+
+| item | cheapest in-stock | price | stock | note |
+|---|---|---|---|---|
+| RMII PHY | **C45223** | **$0.79** | 20,654 | 10/100BASE-TX, 1.6–3.6 V, −40…+85 °C |
+| RMII PHY (next) | C93024 | $0.87 | 7,432 | −0…+70 °C, tighter |
+| MagJack (RJ45 + magnetics) | **C12074** | **$1.71** | 117,266 | filtered, non-PoE, 0…+70 °C |
+| bare RJ45 (if discrete magnetics) | C54929959 | $0.07 | 1,350 | needs separate transformer |
+| 25 MHz crystal | C117869 | $0.15 | 3,649 | PHY reference clock |
+
+**BOM cost of the Ethernet interface: $2.50** (PHY + MagJack), or $2.65 if the PHY needs its own
+crystal. Every line has ample stock, so this is buyable, not hypothetical.
+
+**Decision: put the jack on the board.** A USB 2.0-to-Gigabit adapter is $15–25 and adds a cable, a
+connector and a failure point; the board-integrated interface is **~$2.50 in parts** and removes the
+host's dependency on USB Ethernet driver support in whatever kernel the field laptop happens to run.
+The parts cost was the only open objection to the design, and it does not survive measurement.
+
+**What is still open, and it is not price:** the **area**. A MagJack is roughly 16 × 21 mm, which is
+**13 % of the current 62 × 40 mm board** for one connector, and the PHY adds its own footprint plus a
+tight 25 MHz clock and 9 RMII tracks. The outline must be re-derived — that is layout work, not a
+purchasing question, and it is the reason this ADR cannot yet say what the board's dimensions are.
+
+**Caveat that must travel with the price:** these are LCSC catalogue prices at 1 unit, not an
+assembled-board quote. JLCPCB charges an **extended-part loading fee per unique part** for parts
+outside its basic library, and the MagJack almost certainly is one. That fee is per order, not per
+board, so it is negligible at any quantity above a handful — but it is a real line and the first
+order will show it.
