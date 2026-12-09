@@ -328,3 +328,61 @@ net plus the pre-existing silk and edge-clearance classes.
 Nothing. Shape 2 (**radio head + interface board**) is now *more* clearly right: the radio head keeps
 the two LR2021s, the buck and this fanout problem, at a size where a proper inner GND plane fits;
 the interface board carries the PHY, MagJack and tracker drivers without competing for that plane.
+
+---
+
+## 13. Correction: the residue is closed, and one earlier claim was wrong
+
+§12 recorded an unreachable `U_REG` pad 4 and said *"this board has no inner ground plane and no room
+at 0.5 mm pitch"*, concluding it needed a via fanout to a plane that did not exist.
+
+**That claim was wrong.** This board has **4 copper layers**. The error was mine: I asserted "no inner
+plane" from a DRC symptom instead of reading `GetCopperLayerCount()`.
+
+Corrected measurement, and the fix:
+
+- In1/In2 are **not** ground planes here — they carry `+3V3_MCU`, `+5V_PCBA` and `REG_PG` tracks — so
+  a via fanout would still have had nowhere to land. The conclusion "no plane to fan out to" survives;
+  the reasoning that reached it did not.
+- **What actually blocked the route was `REG_SW`'s fanout, not the pitch.** `REG_SW` leaves pad 3
+  westward to x=37.752, then runs **south to y=17.327** before turning east to its via at
+  (41.084, 13.995). That vertical run walls pad 4 off from the **west**, and the diagonal walls off the
+  **north**.
+- Measured region occupancy (pads + tracks, all layers):
+  - north of pad 4 → `REG_SW` — **blocked**
+  - **east of pad 4 → EMPTY** — the only free way
+
+**The fix is two 0.20 mm segments on B.Cu:** east from pad 4 to (39.150, 18.245), then diagonally onto
+`U_REG` pad 9 — the GND thermal pad, 0.900 × 1.600 mm centred at (39.345, 18.995).
+
+A first attempt landed at y=17.995, which **overshot past pad 9 into empty copper** and was measured as
+`track_dangling`. Pad 9's bottom edge is y=18.195; the endpoint was corrected to (39.345, 18.400).
+
+### Measured DRC, master → after
+
+| check | master | after |
+|---|---|---|
+| `unconnected_items` | 0 | **0** |
+| `shorting_items` | 0 | **0** |
+| `clearance` | 0 | **0** |
+| `tracks_crossing` | 0 | **0** |
+| `track_dangling` | **2** | **1** (the pre-existing `+5V_PCBA` on In2.Cu, untouched) |
+| `silk_overlap` | 10 | **8** |
+
+**The switch node now has a real ground return and the board has one fewer defect than master.**
+
+### The lesson, recorded because it cost three wrong attempts
+
+Three fixes were proposed and each failed **for a different reason**, and only measurement said which:
+
+1. a straight bridge south/west → `REG_SW` crossing (2 clearance + 1 crossing)
+2. a ground pour on F.Cu/B.Cu → could not enter the 0.5 mm pad gaps
+3. an east route to a GND rail at y=17.995 → **the rail was not there**; my own new copper was the only
+   thing I had measured
+
+And the framing error: **"no inner plane" was asserted from a DRC message, not from the board.** One
+API call (`GetCopperLayerCount()`) would have shown 4 layers immediately.
+
+**A residue named honestly is worth more than a residue claimed fixed — but naming it is not the same as
+having diagnosed it.** The first write-up of this defect was accurate about the symptom and wrong about
+the cause.
