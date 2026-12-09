@@ -12,6 +12,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # tests/test_claim_provenance.py clones THIS repo and walks to HEAD~1 to build a
+          # deliberately stale tree. Under the default depth-1 checkout there is no HEAD~1, so the
+          # clone dies with "ambiguous argument 'HEAD~1'" and several of those tests fail for a
+          # reason unrelated to what they test.
+          fetch-depth: 0
+
+      # Second half of the same defect, measured after the first was fixed: on pull_request events
+      # checkout leaves a DETACHED head with no local branch refs, so the clone those tests build
+      # inherits no origin/master, and the gate answers
+      #   VERDICT: CANNOT DETERMINE (exit 2) -- "no origin/master, origin/main or origin/HEAD"
+      # A local master ref is what makes the clone inherit origin/master.
+      - name: Materialise master so the provenance tests can resolve a published tip
+        run: |
+          git fetch --no-tags origin master:refs/heads/master
+          git rev-parse --verify refs/heads/master
 
       - name: Install system dependencies
         run: |
