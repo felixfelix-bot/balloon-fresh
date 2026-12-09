@@ -23,6 +23,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Belt and braces for the provenance gate. `fetch-depth: 0` restores history
+      # (required: without it `git rev-parse HEAD~1` fails), but a pull_request
+      # checkout still leaves NO `origin/master` ref -- it checks out
+      # `refs/remotes/pull/<n>/merge` and never materialises the base branch. The
+      # gate accepts origin/master | origin/main | origin/HEAD and refuses with
+      # "cannot determine the published tip" when none exists, which is correct
+      # behaviour for a tree whose provenance is unknowable.
+      #
+      # So create the ref explicitly and PRINT it: a future failure then shows
+      # whether the ref is missing rather than costing another CI round trip to
+      # guess. The `||` makes this a no-op where the ref already exists.
+      - name: Ensure the base branch ref exists for the provenance gate
+        run: |
+          set -euo pipefail
+          git rev-parse --verify -q origin/master \
+            || git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+          echo "provenance base ref: $(git rev-parse --verify origin/master)"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
