@@ -386,3 +386,77 @@ API call (`GetCopperLayerCount()`) would have shown 4 layers immediately.
 **A residue named honestly is worth more than a residue claimed fixed — but naming it is not the same as
 having diagnosed it.** The first write-up of this defect was accurate about the symptom and wrong about
 the cause.
+
+---
+
+## 14. The radios are netted — from the vendor pin table, not from invention
+
+ADR-153 placed both LoRa2021s with **0 of 18 pads netted** and said so honestly: *"No net assignment
+to the new parts' SPI/RF pads — that is netlist work and needs the schematic."* The board therefore
+could not do anything, and the RF gate could only pass it via a recorded waiver.
+
+**The pin table was in the repository the whole time.**
+`docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf` §7 documents the exact module on the board
+(`LoRa2021_Castellated`, 18-pin, 19.81 × 14.98 mm, 1.29 mm pitch, 1.8–3.6 V).
+
+### The assignment (datasheet §7, verbatim roles)
+
+| pad | signal | net (LR1 / LR2) |
+|---|---|---|
+| 1 | VCC | `+3V3_MCU` |
+| 2, 8, 11, 12, 18 | GND | `GND` |
+| 3 | MISO | `SPI_MISO` (shared) |
+| 4 | MOSI | `SPI_MOSI` (shared) |
+| 5 | SCK | `SPI_SCK` (shared) |
+| 6 | NSS | `LR1_NSS` / `LR2_NSS` |
+| 7 | BUSY | `LR1_BUSY` / `LR2_BUSY` |
+| 9 | ANTA (sub-GHz) | `LR1_ANT_SUBGHZ` / `LR2_ANT_SUBGHZ` |
+| 10 | ANT 2.4/S_ANTA | `LR1_ANT_2G4` / `LR2_ANT_2G4` |
+| 13 | VTCXO | `+3V3_MCU` |
+| 14 | RST | `LR1_RST` / `LR2_RST` |
+| 15, 16, 17 | DIO9, DIO8, DIO7 | `LRn_DIO9/8/7` |
+
+**Both modules now report 18 of 18 pads netted.** Every pad was verified against the datasheet table
+by printing the assignment, not by trusting the script's count.
+
+### The stale waiver is deleted
+
+`base_station_dual_lr2021_62x50.adr137-allow` existed to record the unwired radios as an explicit
+non-orderable state. With the pads netted it is **obsolete**, so it is removed: measured, the gate
+still passes `RESULT: PASS` with the file gone. **A waiver that outlives its defect hides the next
+one.**
+
+`--readiness` now reports exactly one block, and it is a real one:
+
+```
+BLOCK ASSEMBLY: assembly evidence unreadable: ...radio-assembly.json
+ASSEMBLY EVIDENCE: BLOCKED
+CARRIER POLICY: PASS (not assembly readiness)
+```
+
+### DRC moved in the honest direction
+
+`unconnected_items` went **1 → 17**. That is not a regression: the radios now have 17 real nets with
+no copper connecting them, where before they had no nets at all. **0 of 18 netted was the worse
+state** — it looked cleaner only because nothing was asked of it.
+
+### Two more traps hit and recorded
+
+- **A near-miss with the wrong datasheet.** The first pin table I read was
+  `LoRa2021F33-2G4-datasheet-v1.1.pdf` — a **different module** (39 × 21 mm, 3.93 mm pitch, 18 pads
+  with `CE`, `IRQ`, dual antennas). Netting from it would have put VCC on the wrong pad. Caught by
+  measuring the footprint on the board (`1.29 mm` pitch) and matching it to the right document.
+- **`FindNet()` returns a dead proxy on pcbnew 9.0.9.** The script refused with *"cannot create net
+  'LR1_ANT_2G4'"* rather than silently assigning net 0 — the guard earned its keep. Nets are now
+  created with `NETINFO_ITEM` and re-fetched by name.
+
+### What is still NOT true
+
+**Pin-1 orientation is unverified.** The footprint carries no body outline and no pin-1 marker, and
+the vendor land file has none either — this was already recorded in
+`F33-LANDPATTERN-VERIFICATION.md` §7.2. Pads are netted **by number**, which is correct; what is not
+proven is which physical end is pin 1. **That must be confirmed against the module's own marking
+before any board is ordered**, because a vertical mirror would put `VCC` where `DIO7` belongs.
+
+The board still needs routing (17 unconnected), a via fanout for the radios' ground, assembly
+evidence, and re-verification of the whole outline. **Not orderable.**
