@@ -132,6 +132,63 @@ def test_annotated_history_is_tolerated(tmp_path: Path) -> None:
     assert p.returncode == PASS, p.stdout + p.stderr
 
 
+def _registry() -> dict:
+    return json.loads((REPO / "docs" / "ssot" / "parameters.json").read_text())
+
+
+def test_registry_schema_is_nested_under_parameters() -> None:
+    """Pin the shape the gate must read.
+
+    Regression (measured 2026-12-05): parameters live as a LIST under
+    `parameters`, each with `forbid` as a LIST of {id, regex, note}. The first
+    implementation iterated the top level and treated `forbid` as a string, so it
+    matched nothing and passed a file asserting `22 x 22 mm`.
+    """
+    reg = _registry()
+    assert "parameters" in reg and isinstance(reg["parameters"], list)
+    first = reg["parameters"][0]
+    assert {"id", "owner", "canonical", "forbid"} <= set(first)
+    assert isinstance(first["forbid"], list)
+    assert {"id", "regex"} <= set(first["forbid"][0])
+
+
+def test_claim_asserting_forbidden_value_fails(tmp_path: Path) -> None:
+    """The exact bypass: an unannotated forbidden value used to PASS."""
+    claim = tmp_path / "FINDING-x.md"
+    claim.write_text("# Finding\n\nThe hub board outline is 22 x 22 mm.\n")
+    p = run(["--claim", str(claim), "--tree", "--allow-dirty"], REPO)
+    assert p.returncode == INVALID, p.stdout + p.stderr
+    assert "hub_outline" in p.stdout
+
+
+def test_claim_reports_how_many_parameters_were_checked(tmp_path: Path) -> None:
+    """A vacuous pass must be impossible to mistake for a real one."""
+    claim = tmp_path / "CLEAN.md"
+    claim.write_text("# Finding\n\nNothing contested here.\n")
+    p = run(["--claim", str(claim), "--tree", "--allow-dirty"], REPO)
+    assert p.returncode == PASS, p.stdout + p.stderr
+    assert "registered parameter(s) checked" in p.stdout
+    assert "0 registered" not in p.stdout
+
+
+def test_line_annotation_exempts_but_file_marker_does_not(tmp_path: Path) -> None:
+    """History is tolerated on the line; a passing mention of CORRECTION is not.
+
+    Regression: `annotated_file` honoured `file_markers` (which include
+    'CORRECTION', 'single source of truth', 'INHERITED') for the WHOLE file, so
+    any document could opt out of the check with one word.
+    """
+    annotated = tmp_path / "A.md"
+    annotated.write_text("The hub was 22 x 22 mm in the v1-era prose.\n")
+    assert run(["--claim", str(annotated), "--tree", "--allow-dirty"], REPO).returncode == PASS
+
+    sneaky = tmp_path / "B.md"
+    sneaky.write_text("This is the single source of truth.\n\n"
+                      "The hub board outline is 22 x 22 mm.\n")
+    p = run(["--claim", str(sneaky), "--tree", "--allow-dirty"], REPO)
+    assert p.returncode == INVALID, p.stdout
+
+
 def test_exit_codes_are_the_documented_set() -> None:
     """Nothing outside {0,1,2} may escape: callers branch on these."""
     p = run(["--tree", "--allow-dirty"], REPO)
