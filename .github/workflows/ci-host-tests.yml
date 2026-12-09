@@ -24,6 +24,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # tests/test_claim_provenance.py clones THIS repo and then walks to HEAD~1 to build a
+          # deliberately stale tree. Under the default depth-1 checkout there is no HEAD~1, so the
+          # clone fails with "ambiguous argument 'HEAD~1'" and the gate that was merged claiming
+          # green cannot pass in the job it runs in. Full history is the requirement, not a
+          # convenience. (pcb-pipeline has fetched depth 0 since it needed history for board diffs.)
+          fetch-depth: 0
 
       - name: Install build dependencies
         run: |
