@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **151** distinct
-numbers, **151** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **150** distinct
+numbers, **150** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -124,10 +124,7 @@ None.
 | 088 | `088-prestretch-differential-pressure-qualification.md` | Differential-pressure basis and qualification before pump arm | ACCEPTED — explicit operator decision, 2026-11-10 |
 | 089 | `089-application-mcu-esp32-s3.md` | Application MCU is ESP32-S3-WROOM-1U — S3 supersedes the ADR-026 C3 choice | ACCEPTED |
 | 090 | `090-enforce-adr137-no-board-rf.md` | Enforce ADR-137: no antenna connector and no RF copper on our laminate | Accepted 2026-12-01 |
-| 091 | `091-balloon-base-station-is-an-ethernet-extender.md` | The balloon base station is an Ethernet extender, and that is a narrow claim | Accepted 2026-12-09 |
-| 092 | `092-base-station-is-not-a-banana-pi-shield.md` | Base station is a separate board, not a Banana Pi shield | Accepted 2026-12-09 |
-| 093 | `093-multi-wan-failover-not-bonding.md` | Multi-WAN failover, not bonding, with the balloon path as the resilient member | Accepted 2026-12-09 |
-| 094 | `094-mtu-clamping-and-link-gated-dhcp.md` | MTU clamping and link-gated DHCP are mandatory on a base station Ethernet edge | Accepted 2026-12-09 |
+| 094 | `094-mtu-clamping-and-link-gated-dhcp.md` | MTU clamping and link-gated DHCP are mandatory where the balloon link meets IP | Accepted 2026-12-09 |
 | 100 | `100-tollgate-over-fips-mesh-udp.md` | TollGate Payment Messages Transport Over FIPS Mesh UDP | ACCEPTED |
 | 101 | `101-lr2021-only-ban-sx1280.md` | REVISED — LR2021 SPI Protocol Clarification | SUPERSEDED by ADR-020 |
 | 102 | `102-version-tagging-policy.md` | Version Tagging Policy — Tag on Progress Without Regressions | Accepted |
@@ -185,7 +182,9 @@ None.
 | 155 | `155-esp32-s3-is-the-fleet-mcu.md` | The ESP32-S3 is the fleet MCU; the RP2040 is retired | accepted |
 | 156 | `156-combined-board-one-esp32-s3.md` | The combined board is ONE ESP32-S3; D2/D3 of ADR-150 are rewritten | accepted |
 | 157 | `157-byte-metered-billing.md` | Byte-metered billing for balloon transport, with the unit pluggable | accepted |
-| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 095 | — |
+| 158 | `158-regulator-is-fixed-5v-tps62163.md` | The regulator is the fixed 5 V TPS62163; the divider on the board is a defect | accepted |
+| 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
+| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 091 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
 
@@ -197,7 +196,3 @@ operator decision.
 
 - `adr-e-hash-relay-DECISIONS.md` — ADR: E-Hash Relay Transport — LOCKED DECISIONS LOG (own Status: UNKNOWN)
 
-
-| 157 | `157-byte-metered-billing.md` | Byte-metered billing for balloon transport; the unit is pluggable | Accepted (operator, 2026-12-04) |
-| 158 | `158-regulator-is-fixed-5v-tps62163.md` | The base-station regulator is the **fixed 5 V TPS62163**, `REG_FB` to GND, no divider. The board's TPS62162 (fixed 3.3 V) + 100k/22.6k network was wrong three ways: wrong voltage, a divider fixed parts ignore, and 4.34 V even if it were the adjustable part | Accepted — datasheet-derived; no operator choice existed |
-| 159 | `159-base-station-is-a-radio-modem.md` | The base station is a **radio modem with a tracker controller**, not a network switch. Ethernet is the modem **uplink to a host** (Banana Pi class), never a client LAN port: measured link goodput is ~1.4 Mbps against 1000BASE-T, a 1:700 mismatch. A Pi with two GbE ports does the LAN routing and multi-WAN bonding; the board aims the antenna and exposes the radios | Accepted (architecture); interface blocked on ADR-153 second transceiver and ADR-155 re-layout |
