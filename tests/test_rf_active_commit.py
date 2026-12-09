@@ -29,6 +29,12 @@ def test_active_commit_uses_index(tmp_path, staged, working, allowed):
         dst = repo / relative
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT / relative,dst)
+    # The active hook is fail-closed: a missing gate script REFUSES the commit rather than
+    # skipping it (measured -- the claim-provenance gate added in #783 refused this harness
+    # with "scripts/claim_provenance_check.py is missing"). A harness that only copies the
+    # hook under test therefore tests the wrong thing: it exercises another gate's refusal.
+    # Copy the real scripts/ tree so the hook sees the gates the repo actually ships.
+    shutil.copytree(ROOT / 'scripts', repo / 'scripts', dirs_exist_ok=True)
     gate = repo / 'tracker/hardware/rf_handoff.py'
     gate.parent.mkdir(parents=True)
     gate.write_text('import pathlib,sys\nsys.exit(1 if pathlib.Path(sys.argv[1]).read_text()=="bad" else 0)\n')
@@ -58,6 +64,8 @@ def _repo(tmp_path):
         dst = repo / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, dst)
+    # Fail-closed hook: every gate script it invokes must exist or the commit refuses.
+    shutil.copytree(ROOT / "scripts", repo / "scripts", dirs_exist_ok=True)
     return repo, git
 
 
