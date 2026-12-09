@@ -58,7 +58,7 @@
 | # | Komponente | Spezifikation | Menge | Preis | Lieferant |
 |---|-----------|---------------|-------|-------|-----------|
 | 19 | Yokohama 32" Crystal Clear | Nylon/PE, ventillos, 10er Pack | 1 Set | 105.95 EUR | yokohamaballoon.com |
-| 20 | He 99.6% (Bauhaus Party Factory) | 0.14 m³, Einweg | 1 | 27.50 EUR | Bauhaus |
+| 20 | **Helium He 4.6 (99.996 %) oder He 5.0 (99.999 %)** | **Ballongas, Industriequalitaet.** NICHT das Partygas | 1 | ~5-10 EUR/Fuellung | Linde / Air Liquide / Messer |
 | 21 | Impuls-Heissiegelgeraet | Fuer Yokohama Nahtversiegelung | 1 | ~15 EUR | Amazon |
 | 22 | Kapton Tape | Fuer Nahtverstaerkung | 1 Rolle | ~5 EUR | Amazon |
 | 23 | u-blox MAX-M10S GPS | UART, ~0.6g, 25 mW | 1 | ~15-20 EUR | DigiKey/Mouser |
@@ -74,8 +74,20 @@
 | Solar-Erweiterung (Prioritaet 2) | ~7 EUR |
 | Flight Minimal (Prioritaet 3) | ~20 EUR |
 | Komfort-Optionen (Prioritaet 4) | ~7 EUR |
-| Flug-Vorbereitung (Prioritaet 5) | ~170 EUR |
-| **Nachbeschaffung Gesamt** | **~209 EUR** |
+| Flug-Vorbereitung (Prioritaet 5) | ~155 EUR |
+| **Nachbeschaffung Gesamt** | **~343 EUR** |
+
+> **Korrektur 2026-12-05.** Diese Summe war falsch: die Zeilen ergaben 358 EUR,
+> gedruckt waren 209 EUR — die Tabelle hat sich um 149 EUR zu ihren Gunsten
+> verrechnet, genau den Inventar-Posten. Mit dem korrigierten Helium-Preis
+> (Position 5: 105.95 Ballons + 5–10 Gas + 15 Sealer + 5 Kapton + 15–20 GPS
+> = ~145–155 EUR) ergibt sich **~343 EUR**.
+>
+> **Position 20 war das teuerste Einzelrisiko im ganzen Projekt.** Sie kaufte
+> Partygas (99.6 %), und ADR-011s eigene Tabelle beziffert Partyhelium (~80 %)
+> mit 9 Fluegen und **null** Umrundungen gegenueber 2 von 3 bei He 99.999 %.
+> Der Preisunterschied betraegt ~10 EUR pro Fuellung — die billigste
+> Erfolgswahrscheinlichkeits-Aenderung, die dieses Projekt hat.
 
 ## Lieferanten
 
@@ -89,4 +101,5 @@
 | PCBWay | pcbway.com | Alternative PCB Fertigung |
 | NiceRF | nicerf.com | LoRa2021 Module |
 | Yokohama | yokohamaballoon.com | 32" Crystal Clear Ballons |
-| Bauhaus | bauhaus.info | Party Factory He 99.6% |
+| Linde / Air Liquide / Messer | linde.de, airliquide.de, messer.de | **Ballongas He 4.6 / 5.0**, Industriequalitaet |
+| ~~Bauhaus~~ | ~~bauhaus.info~~ | ~~Party Factory He 99.6%~~ NUR fuer Boden-Lecktest, **nicht fuer Fluege** (ADR-011: 0/9 Umrundungen) |

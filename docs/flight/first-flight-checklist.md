@@ -44,7 +44,12 @@
 
 ## Inflation (Outdoor or Well-Ventilated Area)
 
-- [ ] Bauhaus Party Factory He canister ready
+- [ ] **Ballongas He 4.6 (99.996 %) oder He 5.0 (99.999 %) bereit** — NICHT Partygas.
+      ADR-011 beziffert Partyhelium (~80 %) mit 9 Fluegen / **0 Umrundungen**, He 99.999 %
+      mit 2 von 3. Industriehelium: Linde / Air Liquide / Messer, ~5–10 EUR pro Fuellung.
+- [ ] Füllflasche: Fülldruck und Reinheit auf dem Kaufbeleg notiert (gehört ins Fluglog)
+- [ ] **Nur falls** ein Partygas-Restbestand existiert: ausschliesslich für den
+      Boden-Lecktest verwenden, nie für einen Flug
 - [ ] Inflate to ~85% initially, wait 1-2 hours, top up to ~90-95%
 - [ ] Do NOT overinflate — balloon should be soft, not taut
 - [ ] Measure neck opening, heat seal closed
