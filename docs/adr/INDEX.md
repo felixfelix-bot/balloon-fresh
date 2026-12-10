@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **150** distinct
-numbers, **150** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **151** distinct
+numbers, **151** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -124,6 +124,7 @@ None.
 | 088 | `088-prestretch-differential-pressure-qualification.md` | Differential-pressure basis and qualification before pump arm | ACCEPTED — explicit operator decision, 2026-11-10 |
 | 089 | `089-application-mcu-esp32-s3.md` | Application MCU is ESP32-S3-WROOM-1U — S3 supersedes the ADR-026 C3 choice | ACCEPTED |
 | 090 | `090-enforce-adr137-no-board-rf.md` | Enforce ADR-137: no antenna connector and no RF copper on our laminate | Accepted 2026-12-01 |
+| 091 | `091-ordinary-internet-over-slow-radio.md` | Ordinary Internet over slow radio, with Ethernet edges | Proposed — implementation and end-to-end qualification outstanding |
 | 094 | `094-mtu-clamping-and-link-gated-dhcp.md` | MTU clamping and link-gated DHCP are mandatory where the balloon link meets IP | Accepted 2026-12-09 |
 | 100 | `100-tollgate-over-fips-mesh-udp.md` | TollGate Payment Messages Transport Over FIPS Mesh UDP | ACCEPTED |
 | 101 | `101-lr2021-only-ban-sx1280.md` | REVISED — LR2021 SPI Protocol Clarification | SUPERSEDED by ADR-020 |
@@ -184,7 +185,7 @@ None.
 | 157 | `157-byte-metered-billing.md` | Byte-metered billing for balloon transport, with the unit pluggable | accepted |
 | 158 | `158-regulator-is-fixed-5v-tps62163.md` | The regulator is the fixed 5 V TPS62163; the divider on the board is a defect | accepted |
 | 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
-| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 091 | — |
+| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
 

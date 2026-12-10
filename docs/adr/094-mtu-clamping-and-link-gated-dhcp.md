@@ -9,6 +9,9 @@
 
 ---
 
+> **Correction 2026-12-10:** read §7 before applying D1–D3; local LAN DHCP
+> must not be gated on WAN readiness, and transport MTU is not verified IP PMTU.
+
 ## 1. Why this needs its own record
 
 ADR-159 decides the base station is a **radio modem presenting a transparent link**, with a host
@@ -114,3 +117,28 @@ an L3 router with a client-facing LAN. Both were wrong and are corrected here: t
 (verified in the patch above), and the base station is a **modem**, not a router (ADR-159). The
 draft's ADR-091/092/093 were deleted rather than merged, because ADR-159 governs those questions and
 leaving two records would have created an unnamed contradiction.
+
+## 7. Amendment — 2026-12-10: DHCP scope and MTU premise correction
+
+**Technical correction, not an implementation claim.** This section supersedes
+D2/D3's blanket WAN-readiness gating and §3's “all three are sequencing bugs” /
+“does not time out for a single client” claims. In ADR-159's routed topology,
+local LAN DHCP does not cross the radio: keep it available during WAN outage.
+Gate WAN forwarding/readiness indications instead. If DHCP is deliberately remote
+across L2 extension or a relay, loss, scheduling and outage can exhaust even one
+client's retries; RFC 2131 §4.1 requires backoff suited to the internetwork.
+Long leases do not repair packet loss or prove readiness. 2000 B / 812.5 B/s is
+2.462 s of ideal serialization against an average budget, not wall-clock assurance.
+
+This also supersedes D1's universal derivation from 1400, its unconditional large-
+packet-drop claim, and §4's fixed deployment premise. `LinkConfig.mtu = 1400` is
+a transport setting, not demonstrated IP PMTU. Account for encapsulation at the
+correct layer and test fragmentation/reassembly and PMTUD. Allow IPv4 ICMP type
+3/code 4 and ICMPv6 type 2; MSS affects TCP only (1400-byte verified IP PMTU yields
+base-header ceilings 1360 IPv4 / 1340 IPv6). Preserve the requirement to handle
+MTU and verify bulk traffic, and preserve the host/modem separation.
+
+[ADR-091](091-ordinary-internet-over-slow-radio.md) supplies primary protocol
+sources and proposes the service qualification contract. It does not assert
+acceptance or completion of that new policy. The earlier deleted draft numbered
+091 in §6 is not the newly allocated record linked here.
