@@ -1,9 +1,9 @@
-# QO-100 receive-first: optional ground-station path
+# QO-100 receive-first: acceptance gates
 
-**Status: proposal, not built or bench-verified here.** No purchase, hardware
+**Status: receive-first design direction accepted; hardware not built or bench-verified here.** No purchase, hardware
 actuation, transmission or service approval follows from this document.
-[ADR-159](../adr/159-base-station-is-a-radio-modem.md#amendment--2026-12-10-optional-qo-100-receive-first-path)
-owns the host/peripheral architecture; the [README diagram](../../README.md#radio-paths-capabilities-and-limits)
+[ADR-159](../adr/159-base-station-is-a-radio-modem.md#accepted-amendment--2026-12-10-receive-first-qo-100-path)
+owns the host/peripheral architecture; the [README diagram](../../README.md#receive-first-qo-100-and-balloon-paths)
 shows the independent receive, future transmit and developmental balloon paths.
 
 ## Receive first, without waiting for the carrier
