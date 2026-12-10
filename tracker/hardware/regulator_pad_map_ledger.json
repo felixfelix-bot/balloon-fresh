@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "note": "Boards whose U_REG pad->net map does not match TI SLVSAM2E section 6. An entry suppresses a known failure but is printed every run, and becomes a FAILURE if the board stops showing that exact defect. Entries are removed by repairing the board, never by widening them.",
+  "measured": {
+    "commit": "079be6f9aae93dc5f8416c7535535fb4fe7870ca",
+    "tool": "pcbnew 9.0.9 pad GetNetname()",
+    "date": "2026-12-11"
+  },
+  "known_defective": {
+    "docs/analysis/base-station-adr149/base_station_routed_final.kicad_pcb": {
+      "defect": "U_REG pad map is the pre-correction map carried over by the ADR-158 part/divider change; value reads TPS62163DSGR so the board looks corrected",
+      "pads": {
+        "1": {
+          "expected": "GND",
+          "actual": "VIN_GS_PROT"
+        },
+        "2": {
+          "expected": "VIN_PROT",
+          "actual": "GND"
+        },
+        "3": {
+          "expected": "REG_EN",
+          "actual": "REG_SW"
+        },
+        "5": {
+          "expected": "REG_FB",
+          "actual": "+5V_PCBA"
+        },
+        "6": {
+          "expected": "+5V_PCBA",
+          "actual": "GND"
+        },
+        "7": {
+          "expected": "REG_SW",
+          "actual": "REG_EN"
+        }
+      },
+      "blocker": "docs/analysis/regulator-pad-map-audit.md",
+      "not_repairable_here": "routed board: reassigning pads invalidates the surrounding copper, and pad 4 to the GND rail is already blocked by REG_SW between two same-net pads (ADR-159 section 12)"
+    },
+    "docs/analysis/base-station-adr149/base_station_dual_lr2021_62x50.kicad_pcb": {
+      "defect": "same pre-correction U_REG pad map as base_station_routed_final; dual-LR2021 variant of the same placement",
+      "pads": {
+        "1": {
+          "expected": "GND",
+          "actual": "VIN_GS_PROT"
+        },
+        "2": {
+          "expected": "VIN_PROT",
+          "actual": "GND"
+        },
+        "3": {
+          "expected": "REG_EN",
+          "actual": "REG_SW"
+        },
+        "5": {
+          "expected": "REG_FB",
+          "actual": "+5V_PCBA"
+        },
+        "6": {
+          "expected": "+5V_PCBA",
+          "actual": "GND"
+        },
+        "7": {
+          "expected": "REG_SW",
+          "actual": "REG_EN"
+        }
+      },
+      "blocker": "docs/analysis/regulator-pad-map-audit.md",
+      "not_repairable_here": "same routing dependency as base_station_routed_final"
+    },
+    "tracker/hardware/base_station/base_station_v1_placed_v2.kicad_pcb": {
+      "defect": "ADR-147 artifact of record: pre-correction pad map and a TPS62162 (fixed 3.3 V) value on a 5 V rail, with the 100k/22.6k divider still fitted",
+      "pads": {
+        "1": {
+          "expected": "GND",
+          "actual": "VIN_GS_PROT"
+        },
+        "2": {
+          "expected": "VIN_PROT",
+          "actual": "GND"
+        },
+        "3": {
+          "expected": "REG_EN",
+          "actual": "REG_SW"
+        },
+        "4": {
+          "expected": "GND",
+          "actual": "REG_FB"
+        },
+        "5": {
+          "expected": "REG_FB",
+          "actual": "+5V_PCBA"
+        },
+        "6": {
+          "expected": "+5V_PCBA",
+          "actual": "GND"
+        },
+        "7": {
+          "expected": "REG_SW",
+          "actual": "REG_EN"
+        }
+      },
+      "blocker": "docs/analysis/regulator-pad-map-audit.md",
+      "not_repairable_here": "placed-only board (0 tracks, 143 DRC violations); the base station needs a schematic-first regeneration, which is a separate bounded change"
+    }
+  }
+}
