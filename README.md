@@ -52,6 +52,17 @@ Remote RX alternative: BATC WebSDR -> Internet -> host browser
   Observing a separately permitted future TX experiment there can be useful;
   it grants no TX permission now and does not by itself qualify required monitoring.
 
+| Path | What it can support / what it does not establish |
+|---|---|
+| Local QO-100 RX | Accepted receive-first direction; exact LNB/SDR selection and bench verification remain open. With a 9.75 GHz LNB LO, the NB IF is 739.5–740 MHz. Reception rules require site-specific assessment. |
+| Internet WebSDR | Remote observation depends on Internet access and someone else's receiver; it is **not our own radio reception**. |
+| Future QO-100 TX / coordination | Proposal only: waveform, hardware, licence and operator approval are separate gates. NB signals must be **≤2.7 kHz** (some segments narrower); this is **not a high-rate FLRC/FIPS gateway**. Gateway/relaying restrictions apply; no encrypted or commercial gateway authority is inferred. |
+| Balloon relay | Separate developmental radio path; no ready service or end-to-end throughput promise. |
+| Coverage / availability | QO-100's GEO footprint is **not global**; line of sight and station/service availability matter. **No always-on guarantee.** |
+
+See the [receive-first acceptance gates](docs/analysis/QO100-RECEIVE-FIRST.md) for
+evidence still required; the receive-first direction is accepted, not bench verified.
+
 Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-station-is-a-radio-modem.md#accepted-amendment--2026-12-10-receive-first-qo-100-path),
 [hardware delivery roadmap](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md), and
 [AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/).

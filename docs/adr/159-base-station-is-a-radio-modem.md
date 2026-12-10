@@ -635,3 +635,19 @@ predeclared acceptance criteria. These hardware tests are **not run** here.
 For future sessions: preserve the independent RX/balloon/TX paths and the one
 router-to-host Ethernet link. Documentation checks validate links/fences and the
 frequency calculation, not reception, TX permission, power safety or readiness.
+
+### Additional acceptance boundaries
+
+Sharing an RX/TX dish requires a purpose-designed dual-band feed, never an
+ordinary splitter. LR2021 SDR operation at 2.4 GHz for a future QO-100 uplink
+remains **unverified**. The NB limit is 2.7 kHz (less in some segments), not a
+high-rate FLRC/FIPS transport path. Gateway/relaying outside the specifically
+permitted disaster arrangements is prohibited; those arrangements require
+operator and regulatory permission. Receive rules also need site-specific review.
+GEO coverage is footprint-limited, not global, and stationary pointing is not
+an always-on service guarantee.
+
+The [receive-first acceptance checklist](../analysis/QO100-RECEIVE-FIRST.md)
+details the outstanding RX safety, capture and host-integration evidence and
+separately gated future TX. It supplements this accepted direction without
+claiming hardware acceptance or replacing the delivery roadmap.
