@@ -41,6 +41,9 @@ def clone(tmp_path: Path) -> Path:
     # and red for the wrong reason against an unfixed one.
     src = REPO / ".githooks" / "pre-commit"
     (dest / ".githooks" / "pre-commit").write_bytes(src.read_bytes())
+    # The current hook needs its current dispatchers, including newly added ones.
+    for gate in (REPO / "scripts" / "git-hooks").glob("pre-commit-*.py"):
+        (dest / "scripts" / "git-hooks" / gate.name).write_bytes(gate.read_bytes())
     git(dest, "config", "user.email", "hook-test@localhost")
     git(dest, "config", "user.name", "hook test")
     git(dest, "update-ref", "refs/remotes/origin/master", git(dest, "rev-parse", "HEAD"))

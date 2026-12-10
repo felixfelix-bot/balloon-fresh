@@ -70,9 +70,14 @@ add("J_PWR", "VIN_GS 9-18V input",
 
 add("U_REG", "TPS62163DSGR fixed 5V buck (3-17V in, 1A out)",
     "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
-    # Fixed part: FB -> AGND, EN -> VIN per TI's typical application.
-    [("1", "VIN_PROT"), ("2", "GND"), ("3", "REG_EN"), ("4", "REG_FB"),
-     ("5", "REG_SW"), ("6", "+5V_PCBA"), ("7", "GND"), ("8", "REG_PG"), ("9", "GND")])
+    # TI SLVSAM2E §6 Pin Functions, DSG package. Transcribed from the datasheet,
+    # NOT counted around the package:
+    #   1 PGND  2 VIN  3 EN  4 AGND  5 FB  6 VOS  7 SW  8 PG  9 EP->AGND
+    # This table previously put VIN on pad 1 (PGND) and FB on pad 4 (AGND), which
+    # is an input-to-ground short through the exposed pad, and moved SW and the
+    # output sense onto the wrong pads. Fixed 5 V part: FB -> AGND via R_FB1.
+    [("1", "GND"), ("2", "VIN_PROT"), ("3", "REG_EN"), ("4", "GND"),
+     ("5", "REG_FB"), ("6", "+5V_PCBA"), ("7", "REG_SW"), ("8", "REG_PG"), ("9", "GND")])
 add("R_EN", "100k VIN->EN pull-up", "Resistor_SMD:R_0402_1005Metric",
     [("1", "VIN_PROT"), ("2", "REG_EN")])
 # Fixed 5 V part: the divider is GONE. REG_FB ties to GND, which is what a fixed unit expects.

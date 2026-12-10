@@ -339,6 +339,24 @@ jobs:
             --require test_impossible_requires_both_faces_covered \
             --require test_refuses_rather_than_passing_without_pcbnew
 
+      # ---------------------------------------------------------------------
+      # REGULATOR PIN MAP (ADR-158, ADR-161). Blocking and unconditional: it needs
+      # no board and no pcbnew, so there is nothing to skip it for.
+      #
+      # WHY IT EXISTS. The v2 generator put VIN on pad 1, which is PGND. The legacy
+      # test correctly covered the legacy generator/v1 netlist, but never exercised v2.
+      # This gate transcribes TI SLVSAM2E section 6 instead, and checks the source,
+      # the freshly generated netlist AND the committed artefact.
+      #
+      # pytest exits 5 when no tests are collected. The count assertion additionally
+      # rejects partial collection or skipped tests rather than accepting a subset.
+      # ---------------------------------------------------------------------
+      - name: Regulator pin map vs TI datasheet (blocking)
+        run: |
+          /usr/bin/python3 -m pytest tracker/hardware/base_station/test_regulator_pinmap_v2.py \
+            -q --tb=short --junitxml="$RUNNER_TEMP/regulator-pinmap.xml"
+          /usr/bin/python3 -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/regulator-pinmap.xml"); t=r.findall(".//testcase"); assert len(t) == 6, f"expected 6 regulator pin-map tests, collected {len(t)}"; assert not r.findall(".//skipped"), "regulator pin-map test skipped"'
+
       # Changed artifacts are blocked; unchanged historical failures are NOT orderable.
       # No alternate/empty carrier substitutes for the preserved legacy evidence.
       - name: RF handoff regression controls (unconditional)

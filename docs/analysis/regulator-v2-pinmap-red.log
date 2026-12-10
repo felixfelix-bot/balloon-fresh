@@ -1,0 +1,134 @@
+test_committed_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_committed_v2_netlist_matches_datasheet)
+The committed netlist must not disagree with its own generator. ... FAIL
+test_emitted_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_emitted_v2_netlist_matches_datasheet)
+Generate v2 into a THROWAWAY directory and check the emitted netlist. ... FAIL
+test_known_bad_mapping_is_rejected (__main__.RegulatorV2PinMap.test_known_bad_mapping_is_rejected)
+Control: the old wrong table must NOT equal the expected one. ... ok
+test_v2_source_does_not_put_supply_on_power_ground (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_supply_on_power_ground)
+Named regression for the specific defect: VIN on pad 1. ... FAIL
+test_v2_source_does_not_put_switch_node_on_sense_pin (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_switch_node_on_sense_pin)
+Pad 7 must be SW; pad 6 VOS was already correct and must remain so. ... FAIL
+test_v2_source_matches_datasheet (__main__.RegulatorV2PinMap.test_v2_source_matches_datasheet)
+The generator's own table must agree with TI §6. ... FAIL
+
+======================================================================
+FAIL: test_committed_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_committed_v2_netlist_matches_datasheet)
+The committed netlist must not disagree with its own generator.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/c08r4d0r/.hermes/cache/scratch/pr801-review/regulator-red-p6hn4jpe/test_regulator_pinmap_v2.py", line 143, in test_committed_v2_netlist_matches_datasheet
+    self.assertEqual(actual, EXPECTED)
+AssertionError: {'6': '+5V_PCBA', '2': 'GND', '7': 'GND', '[82 chars]ROT'} != {'1': 'GND', '2': 'VIN_PROT', '3': 'REG_EN'[82 chars]GND'}
++ {'1': 'GND',
+- {'1': 'VIN_PROT',
+? ^ ^
+
++  '2': 'VIN_PROT',
+? ^ ^
+
+-  '2': 'GND',
+   '3': 'REG_EN',
++  '4': 'GND',
+-  '4': 'REG_FB',
+?   ^
+
++  '5': 'REG_FB',
+?   ^
+
+-  '5': 'REG_SW',
+   '6': '+5V_PCBA',
+-  '7': 'GND',
++  '7': 'REG_SW',
+   '8': 'REG_PG',
+   '9': 'GND'}
+
+======================================================================
+FAIL: test_emitted_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_emitted_v2_netlist_matches_datasheet)
+Generate v2 into a THROWAWAY directory and check the emitted netlist.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/c08r4d0r/.hermes/cache/scratch/pr801-review/regulator-red-p6hn4jpe/test_regulator_pinmap_v2.py", line 127, in test_emitted_v2_netlist_matches_datasheet
+    self.assertEqual(actual, EXPECTED)
+AssertionError: {'6': '+5V_PCBA', '2': 'GND', '7': 'GND', '[82 chars]ROT'} != {'1': 'GND', '2': 'VIN_PROT', '3': 'REG_EN'[82 chars]GND'}
++ {'1': 'GND',
+- {'1': 'VIN_PROT',
+? ^ ^
+
++  '2': 'VIN_PROT',
+? ^ ^
+
+-  '2': 'GND',
+   '3': 'REG_EN',
++  '4': 'GND',
+-  '4': 'REG_FB',
+?   ^
+
++  '5': 'REG_FB',
+?   ^
+
+-  '5': 'REG_SW',
+   '6': '+5V_PCBA',
+-  '7': 'GND',
++  '7': 'REG_SW',
+   '8': 'REG_PG',
+   '9': 'GND'}
+
+======================================================================
+FAIL: test_v2_source_does_not_put_supply_on_power_ground (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_supply_on_power_ground)
+Named regression for the specific defect: VIN on pad 1.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/c08r4d0r/.hermes/cache/scratch/pr801-review/regulator-red-p6hn4jpe/test_regulator_pinmap_v2.py", line 85, in test_v2_source_does_not_put_supply_on_power_ground
+    self.assertEqual(pads["1"], "GND",
+AssertionError: 'VIN_PROT' != 'GND'
+- VIN_PROT
++ GND
+ : pad 1 is PGND; VIN_PROT is an unsafe assignment
+
+======================================================================
+FAIL: test_v2_source_does_not_put_switch_node_on_sense_pin (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_switch_node_on_sense_pin)
+Pad 7 must be SW; pad 6 VOS was already correct and must remain so.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/c08r4d0r/.hermes/cache/scratch/pr801-review/regulator-red-p6hn4jpe/test_regulator_pinmap_v2.py", line 91, in test_v2_source_does_not_put_switch_node_on_sense_pin
+    self.assertEqual(pads["7"], "REG_SW", "pad 7 is the switch node")
+AssertionError: 'GND' != 'REG_SW'
+- GND
++ REG_SW
+ : pad 7 is the switch node
+
+======================================================================
+FAIL: test_v2_source_matches_datasheet (__main__.RegulatorV2PinMap.test_v2_source_matches_datasheet)
+The generator's own table must agree with TI §6.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/c08r4d0r/.hermes/cache/scratch/pr801-review/regulator-red-p6hn4jpe/test_regulator_pinmap_v2.py", line 77, in test_v2_source_matches_datasheet
+    self.assertEqual(u_reg_pads(GEN_V2), EXPECTED)
+AssertionError: {'1': 'VIN_PROT', '2': 'GND', '3': 'REG_EN', '4'[77 chars]GND'} != {'1': 'GND', '2': 'VIN_PROT', '3': 'REG_EN', '4'[77 chars]GND'}
++ {'1': 'GND',
+- {'1': 'VIN_PROT',
+? ^ ^
+
++  '2': 'VIN_PROT',
+? ^ ^
+
+-  '2': 'GND',
+   '3': 'REG_EN',
++  '4': 'GND',
+-  '4': 'REG_FB',
+?   ^
+
++  '5': 'REG_FB',
+?   ^
+
+-  '5': 'REG_SW',
+   '6': '+5V_PCBA',
+-  '7': 'GND',
++  '7': 'REG_SW',
+   '8': 'REG_PG',
+   '9': 'GND'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.038s
+
+FAILED (failures=5)

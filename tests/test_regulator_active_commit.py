@@ -1,0 +1,108 @@
+"""Real commits through the shipped hook, using real regulator inputs (no validator stub)."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+HW = "tracker/hardware/base_station/"
+GEN = HW + "gen_base_station_netlist_v2.py"
+NET = HW + "base_station_v2.net"
+PINMAP = HW + "test_regulator_pinmap_v2.py"
+CONTRACT = "tests/test_netlist_v2_contract.py"
+
+
+def repo_fixture(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = dict(os.environ, TMPDIR=str(tmp_path), SKIP_FAB_GUARD="1")
+    for key in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE"):
+        env.pop(key, None)
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=repo, env=env,
+                              text=True, capture_output=True)
+
+    assert git("init").returncode == 0
+    for key, value in (("user.name", "Test"), ("user.email", "test@example.invalid"),
+                       ("core.hooksPath", ".githooks"), ("commit.gpgsign", "false")):
+        assert git("config", key, value).returncode == 0
+    shutil.copytree(ROOT / "scripts", repo / "scripts")
+    for name in (".githooks/pre-commit", GEN, NET, PINMAP, CONTRACT):
+        dst = repo / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / name, dst)
+    assert git("add", ".").returncode == 0
+    # Only bootstrap bypasses hooks; every tested candidate is a real normal commit.
+    assert git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture").returncode == 0
+    return repo, git
+
+
+def poison_generator(text):
+    good = '[("1", "GND"), ("2", "VIN_PROT"), ("3", "REG_EN"), ("4", "GND"),'
+    bad = '[("1", "VIN_PROT"), ("2", "GND"), ("3", "REG_EN"), ("4", "REG_FB"),'
+    assert good in text
+    text = text.replace(good, bad)
+    return text.replace('("5", "REG_FB"), ("6", "+5V_PCBA"), ("7", "REG_SW")',
+                        '("5", "REG_SW"), ("6", "+5V_PCBA"), ("7", "GND")')
+
+
+@pytest.mark.parametrize("bad,working_good", [(False, True), (True, False), (True, True)])
+def test_generator_commit_uses_index(tmp_path, bad, working_good):
+    repo, git = repo_fixture(tmp_path)
+    path = repo / GEN
+    good = path.read_text()
+    path.write_text(poison_generator(good) if bad else good + "\n# clean change\n")
+    assert git("add", GEN).returncode == 0
+    if working_good:
+        path.write_text(good)
+    result = git("commit", "-m", "candidate generator")
+    output = result.stdout + result.stderr
+    assert (result.returncode == 0) == (not bad), output
+    assert "regulator-hook:" in output, output
+
+
+def test_staged_bad_netlist_worktree_good_refused(tmp_path):
+    repo, git = repo_fixture(tmp_path)
+    gen = repo / GEN
+    good_gen = gen.read_text()
+    good_net = (repo / NET).read_text()
+    gen.write_text(poison_generator(good_gen))
+    result = subprocess.run(["/usr/bin/python3", str(gen)], capture_output=True)
+    assert result.returncode == 0
+    gen.write_text(good_gen)
+    assert git("add", NET).returncode == 0
+    (repo / NET).write_text(good_net)
+    result = git("commit", "-m", "candidate netlist")
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "regulator-hook: REFUSED" in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("defect", ["value", "ground"])
+def test_staged_bad_feedback_tie_refused(tmp_path, defect):
+    repo, git = repo_fixture(tmp_path)
+    path = repo / NET
+    good = path.read_text()
+    if defect == "value":
+        bad = good.replace('0R REG_FB->GND', '10k REG_FB->GND')
+    else:
+        bad = good.replace('(node (ref "R_FB1") (pin "2"))', '')
+    assert bad != good
+    path.write_text(bad)
+    assert git("add", NET).returncode == 0
+    path.write_text(good)
+    result = git("commit", "-m", "bad indexed feedback tie")
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "regulator-hook: REFUSED" in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("missing", [GEN, NET, PINMAP, CONTRACT])
+def test_missing_staged_input_refused(tmp_path, missing):
+    repo, git = repo_fixture(tmp_path)
+    assert git("rm", "--cached", missing).returncode == 0
+    # Input still exists in the working tree, but not in the candidate commit.
+    result = git("commit", "-m", "missing staged input")
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "regulator-hook: REFUSED" in result.stdout + result.stderr
