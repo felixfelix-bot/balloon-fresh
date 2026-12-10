@@ -531,3 +531,38 @@ Ethernet edges, optional separately qualified L2 extension and explicit future
 network tests. Its new service policy remains Proposed. Existing hardware
 amendments, routing/assembly blockers and the modem/tracker responsibility split
 are not superseded by this correction.
+
+## Accepted requirements — 2026-12-10: initial ground station and upgrade path
+
+**User decision; documentation only, not a component selection or build approval.**
+
+- Start with Yagi antennas on a partly 3D-printed azimuth/elevation tracker.
+  No additional external power amplifier or large dish is required initially;
+  retain a later upgrade path rather than making either a prerequisite.
+- Mount the radio near the antenna and use short coax. Preserve ADR-137's
+  purchased-radio RF handoff: the custom carrier owns digital control, power
+  and ground, not antenna feeds or coax launches.
+- Ground-station size and weight are not limiting requirements. Do not retain
+  an earlier compact outline as a binding constraint or apply flight mass
+  constraints to this station.
+- Support the small **LoRa2021** and large **LoRa2021F33-2G4** as alternative
+  radio populations, **one fitted module per channel**, not both at once.
+  These are distinct modules, not interchangeable pin tables or proven drop-in
+  footprints. Retain the existing channel roles/count; support for alternatives
+  still requires exact-variant power, control, connector, pinout and mechanical
+  verification before schematic/layout changes.
+- **ESP32-S3 lacks native EMAC. A PHY-only Ethernet proposal is invalid.**
+  Ethernet requires external MAC and PHY functionality; §5's correction stands.
+  No Ethernet controller, bus pin allocation or complete BOM is selected here.
+- **Slow radio does not forbid L2 bridging.** The previous amendment stands:
+  the modem/tracker versus host split is an architecture choice, while an
+  optional L2 extension requires adaptation and qualification, not Ethernet-rate
+  radio throughput.
+
+This decision supersedes any reading of earlier outline/packing estimates as
+mandatory ground-station limits, not the existing readiness blockers. Tracker
+geometry, printed material, drives, pointing accuracy, antenna models/gain,
+coax type/length/loss, power/thermal budget and later PA/dish interfaces remain
+unselected or unverified. No measured geometry, link margin, throughput or
+order-readiness result is asserted; validate these before selecting parts or
+implementing upgrades.
