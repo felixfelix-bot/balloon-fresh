@@ -17,6 +17,9 @@ Tracking reference supplied by operator: `t_2301ab69`. Card-system state must be
 Status: OPEN, fabrication blocked. V2 generator mapping still disagrees with TI TPS6216x DSG section 6 at this baseline. Legacy-only passing tests do not cover v2 or the board.
 
 - [ ] Reproduce failures against current source and emitted netlist using manufacturer pin functions, not a copied generator table.
+- [x] Correct v2 source against TI §6, per ADR-161 (pin maps are transcribed, not counted
+      around the package). Source, generated netlist and the committed artefact all verified;
+      6 tests with a named negative control.
 - [ ] Correct v2 source; test fixed-output FB connection, enable bias and supply limits.
 - [ ] Audit every affected board independently; net-name changes must not preserve old wrong-net copper.
 - [ ] Add positive and single-fault negative controls, CI and actual hook integration.
