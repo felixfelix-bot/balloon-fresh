@@ -96,6 +96,41 @@ native DRC on this file is **81 unconnected items and 18 copper-edge
 violations** — an open routing backlog, not a released board
 ([V11-VERDICT](docs/analysis/V11-VERDICT.md)).*
 
+### How these current facts were verified
+
+Every claim above that has a number, a package name or a file path was checked
+against the tree, not carried over. The audit trail with one row per claim lives
+in [`docs/analysis/readme-fact-audit-20261210/REPORT.md`](docs/analysis/readme-fact-audit-20261210/REPORT.md);
+the reproducible commands are:
+
+```bash
+git ls-remote --heads origin                      # no feat/2g4-sweep branch exists
+dpkg -S /usr/bin/arm-none-eabi-gcc                # package is gcc-arm-none-eabi
+grep -c '(comp (ref' tracker/hardware/base_station/base_station_v2.net   # 25 components
+find hardware -name '*.kicad_pcb'                 # empty: boards live in tracker/hardware/
+python3 scripts/param_ssot_check.py               # fail-closed parameter registry
+python3 docs/visuals/check_visuals.py             # README links, image hashes, topology
+```
+
+Board counts come from `pcbnew` on the committed files:
+
+```bash
+/usr/bin/python3 - <<'PY'
+import pcbnew
+b = pcbnew.LoadBoard('tracker/hardware/hub_board_v11_stage1.kicad_pcb')
+print(len(b.GetFootprints()), len(b.GetTracks()))          # 49 782
+print(b.GetConnectivity().GetUnconnectedCount(False))      # 81
+PY
+```
+
+The legacy base-station placement measures 44 footprints and **0** tracks, and
+still contains an `RP2040-QFN-56` footprint — so it is not the ESP32-S3 v2
+design, and the `_v2` in its filename does not mean otherwise.
+
+Two claims are deliberately recorded as **open**, not resolved: the E28
+SX1280/SX1281 chip identity, and which v11 candidate (if either) is canonical.
+Neither is presented as settled above.
+
 ## Received v10 batch — builder report, 24 November 2026
 
 **Five partially populated boards have arrived, as reported by the builder. These are prototypes, not flight-qualified hardware.**
@@ -179,6 +214,7 @@ current renders still need reconciliation; see the [README audit](docs/visuals/R
 | see what is still missing | [`docs/fab/ASTRA-GAP-ANALYSIS.md`](docs/fab/ASTRA-GAP-ANALYSIS.md) |
 | see per-board renders + measured state | [`docs/boards/GALLERY.md`](docs/boards/GALLERY.md) |
 | read the wing interface decision record | [`docs/adr/046-wing-board-interface.md`](docs/adr/046-wing-board-interface.md) |
+| check how the current-claim numbers were verified | [README fact audit, 10 Dec 2026](docs/analysis/readme-fact-audit-20261210/REPORT.md) |
 
 ### ⚠️ Historical fabrication review (v9-era artifacts)
 
