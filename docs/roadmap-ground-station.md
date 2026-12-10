@@ -29,3 +29,15 @@
    homing, repeatability, limits and cable-wrap bench evidence. Simulation and
    protocol tests cannot close these gates. No actuation, printing or procurement
    is authorized by this roadmap.
+6. **REQUIRED, not optional: output-axis encoders (operator decision 2026-12-10).**
+   One absolute encoder per axis on the **output shaft**, so backlash and motor slip
+   are measured rather than assumed. Homing switches remain limits/reference only.
+   Applies to all three layers, and each is a deliverable:
+   - **Mechanical:** encoder mount, diametrically-magnetised magnet carrier, air-gap
+     tolerance and cable routing in the tracker CAD.
+   - **Electrical:** per-axis sensor connectors plus the address-collision fix — two
+     same-address I²C sensors need separate buses, a mux, or selectable-address parts.
+   - **Firmware/test:** closed loop compares measured vs commanded angle; RED/GREEN
+     tests for encoder dropout, stale sample, axis disagreement and unreachable target.
+   The host must never present a commanded angle as a measured one. Encoders still do
+   not prove wind holding or power-loss hold — those stay with item 5.

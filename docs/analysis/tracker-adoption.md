@@ -43,6 +43,57 @@ Reuse upstream `stepper_motor_controller/stepper_motor_controller.ino` and
 hardware/configuration verification, not by flashing the current ESP32 board.
 Protocol acknowledgement, stop semantics and fragmented-input robustness need tests.
 
+## Operator decision: output-axis encoders are REQUIRED, not optional
+
+**2026-12-10, operator (Felix):** *"Write the Axis encoders what we need… make sure that
+it's included in the thing we design and Included in what we build."*
+
+So absolute axis feedback is a **design requirement for our tracker**, not an upgrade:
+
+- **Two encoders, one per axis** (azimuth and elevation), reading the **output shaft** so
+  gearbox backlash and any motor slip appear in the measurement.
+- **Absolute sensing** — position is known at power-up without a homing move. Homing switches
+  stay as a reference/limit function, not the only position source.
+- **Feedback loop closes between encoder and motor** inside the tracker controller. The
+  ESP32 sends target angles; it does not drive steps.
+- The host must distinguish **commanded** angle, **measured** angle and **stale/unknown**
+  state. Never report commanded position as if it were measured.
+
+### Candidate part, and the trap that decides the wiring
+
+The pinned upstream firmware (`59882109`) carries an **AS5601** magnetic rotary driver. That
+is evidence the part class fits that controller, **not** evidence the selected revision is
+fitted with it, nor that both axes are wired to it.
+
+If we use AS5601/AS5600-class sensors, the fixed I²C address is the real constraint:
+
+```
+two sensors, same address  ->  one bus cannot host both
+option A: separate I²C bus per axis
+option B: I²C multiplexer on one bus
+option C: a sensor family with selectable address
+```
+
+Also required: a **diametrically magnetised magnet** on the shaft end, correct air gap,
+off-axis tolerance, and the magnet mechanically secured so it cannot shift under wind
+vibration. A loose magnet reads a plausible wrong angle, which is worse than no encoder.
+
+These are verification items — the datasheet tolerance figures are not yet checked in-repo.
+
+### What this changes
+
+- **Mechanical:** encoder mounts, magnet carriers and cable routing become part of the
+  tracker CAD; they are no longer a later addition.
+- **Electrical:** axis sensor connectors and any mux/bus split belong on the tracker
+  controller interface, not only on a bench harness.
+- **Firmware/test:** the closed-loop path needs tests for the cases that matter — encoder
+  disagreement, encoder dropout, stale sample, and a target unreachable by commanded motion.
+- **Still unqualified:** wind rating, power-loss hold and backlash figures remain open
+  physical gates. An encoder proves *where the axis is*; it does not prove the drive can
+  hold it.
+
+
+
 ## Existing code: actual integration seams
 
 Under `tracker/ground-station/antenna-tracker/`:
