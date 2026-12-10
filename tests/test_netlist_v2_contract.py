@@ -32,14 +32,19 @@ RETIRED = ["FLT_433_A", "FLT_433_B", "U_DET", "U_VGA", "TEE1", "TEE2", "Q_LNA_SW
            "FB_DET", "FB_VGA", "R_LNA_ILIM", "J_LNA_FEED"]
 
 
-@pytest.fixture(scope="module")
-def netlist():
-    """Regenerate, then return the emitted file. A stale .net passes tests about old content."""
-    if not os.path.exists(GEN):
-        pytest.skip("generator not present")
-    r = subprocess.run([sys.executable, GEN], capture_output=True, text=True)
+@pytest.fixture(scope="module", params=["committed", "generated"])
+def netlist(request, tmp_path_factory):
+    """Check both the committed artifact and isolated output; never overwrite either."""
+    assert os.path.isfile(GEN), "generator missing"
+    assert os.path.isfile(NET), "committed netlist missing"
+    if request.param == "committed":
+        return open(NET).read()
+    directory = tmp_path_factory.mktemp("v2-contract")
+    generator = directory / os.path.basename(GEN)
+    generator.write_text(open(GEN).read())
+    r = subprocess.run([sys.executable, str(generator)], capture_output=True, text=True)
     assert r.returncode == 0, "generator failed:\n" + (r.stderr or "")
-    return open(NET).read()
+    return (directory / "base_station_v2.net").read_text()
 
 
 def comps(net):
@@ -105,8 +110,13 @@ def test_regulator_is_fixed_and_has_no_divider(netlist):
     assert "TPS62163" in netlist, "expected the fixed TPS62163"
     assert "TPS62162" not in netlist, "the fixed-3.3V TPS62162 is still present"
     # A fixed part needs REG_FB at GND and no second divider resistor to the rail.
-    fb = pad_map(netlist, "U_REG").get("4")
-    assert fb == "REG_FB", "U_REG pad 4 (FB) is %r, expected REG_FB" % fb
+    # TI SLVSAM2E section 6: pad 4 is AGND; pad 5 is FB.
+    regulator = pad_map(netlist, "U_REG")
+    assert regulator.get("4") == "GND", "U_REG pad 4 (AGND) must be GND"
+    assert regulator.get("5") == "REG_FB", "U_REG pad 5 (FB) must be REG_FB"
+    assert pad_map(netlist, "R_FB1") == {"1": "REG_FB", "2": "GND"}
+    value = re.search(r'\(comp \(ref "R_FB1"\)\s*\(value "([^"]+)"\)', netlist)
+    assert value and value.group(1).split()[0] == "0R", "FB tie must be zero ohms"
     # A fixed part ties FB to GND with ONE resistor. A divider would put a second resistor from
     # REG_FB toward the rail, which is what "wrong three ways" on the old board looked like.
     nodes = re.findall(r'\(node \(ref "([^"]+)"\) \(pin "[^"]+"\)\)',
