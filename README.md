@@ -8,29 +8,22 @@
 local QO-100 reception first; any transmit experiment is separate and **not approved
 or implemented**. The host (Banana Pi or computer) joins these independent paths:
 
-```text
-Router <==== ONE Ethernet link ====> Host (Banana Pi / computer)
+[![Receive-first topology: local RX, separate balloon controls and gated future TX](figures/receive-first-topology.png)](figures/receive-first-topology.svg)
 
-Local QO-100 RX (fixed pointing):
-  Fixed dish -> compatible PLL LNB
-                  | RF down the IF coax
-                  v
-  Protected LNB DC injector <- suitable protected LNB supply
-                  | DC-blocked SDR port: IF RF out
-                  v
-               USB SDR -> USB receive samples -> Host
-  Injector -> DC up the same coax to LNB (opposite RF direction)
+*Proposed wiring for the accepted receive-first direction, not tested hardware.
+Solid lines: proposed RX/data; amber: LNB DC only; dashed: pending or gated.*
 
-Host <--> custom ESP32-S3 / LR2021 balloon board
-Host <--> balloon tracker (separate control interface; selection pending)
-          Moving balloon antenna is independent of the fixed QO-100 dish
+![3D perspective concept of a fixed dish, open station enclosure, router, separate Yagi tracker, balloons and distant GEO inset](figures/station-concept.png)
 
-Optional FUTURE QO-100 TX (not approved or implemented):
-Host -> supported TX interface -> 2.4 GHz filter / PA if needed
-     -> appropriate uplink feed / dish -> satellite
+**Concept render — not a photograph; not to scale; hardware unverified.**
+Reused concepts: host/router and separate balloon radio/tracker roles. Proposed:
+local dish/LNB/injector/SDR receiver. Exact parts, enclosure and mechanics are
+illustrative, not CAD-qualified. The SDR is drawn exploded above the enclosure
+(badge 02a) so its seat stays visible; use the topology above for wiring, not
+the scene. The GEO inset is deliberately separate; distances are compressed and
+no balloon-to-satellite link is implied.
+[Sources, reproduction commands, hashes and review limits](docs/visuals/README.md).
 
-Remote RX alternative: BATC WebSDR -> Internet -> host browser
-```
 
 - **Local RX:** the LNB downconverts roughly 10.49 GHz. With a 9.75 GHz LO,
   10.4895–10.4900 GHz becomes **739.5–740 MHz IF**; choose an SDR covering that
@@ -67,7 +60,16 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 [hardware delivery roadmap](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md), and
 [AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/).
 
-## Current hardware status — 24 November 2026
+## Architecture, artifacts and readiness
+
+| Evidence layer | What is established |
+|---|---|
+| Architecture chosen | **ESP32-S3-WROOM-1U** for new fleet designs ([ADR-155](docs/adr/155-esp32-s3-is-the-fleet-mcu.md)); C3/RP2040 bench hardware below is historical, not the new fleet MCU. |
+| PCB implemented | **No canonical current PCB is established.** Two distinct v11 hub candidates exist (`tracker/hardware/hub_board_v11_stage1.kicad_pcb`, `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb`); no schematic/pinmap/board parity is proven for either. The base-station placement/schematic files still contain RP2040, superseded by ADR-155. See [README audit](docs/visuals/README-AUDIT.md) for per-product evidence and SHA256 values. |
+| Physical boards received | Builder-reported partially populated **v10** batch below; not evidence that v11 or the chosen base-station architecture was manufactured. |
+| Verified readiness | Bring-up, radio operation and flight qualification for the received batch remain unverified. See [delivery gates](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md). |
+
+## Received v10 batch — builder report, 24 November 2026
 
 **Five partially populated boards have arrived, as reported by the builder. These are prototypes, not flight-qualified hardware.**
 
@@ -77,7 +79,7 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 - The intended minimum relay population is **one high-power F33 LR2021 transmitter plus one low-power LR2021 receiver**, with the MCU and required power/support components. GPS, barometer, SX1280 ranging and the additional radio are optional.
 - Historical documents below describe earlier design states. Their quantities, routing counts and readiness statements are not acceptance evidence for the delivered batch; the manufactured archive still needs reconciliation with the received hardware.
 
-![Delivered v10 boards: underside above, component side below](docs/boards/arrival-v10.jpg)
+[Historical arrival photograph of the received v10 batch](docs/boards/arrival-v10.jpg)
 
 *Builder-supplied arrival photograph; visible assembly is not evidence of electrical or flight qualification.*
 
@@ -101,12 +103,10 @@ These existing v10 plots are **historical model outputs, not current supplier qu
 
 ---
 
-![system diagram](docs/boards/system-diagram.png)
-
-A flight hub carries a 2.4 GHz FLRC radio, GNSS and a solar harvester, and carries four solar wings. Two
-ground base stations reach each other **only through the balloon** — there is no ground-to-ground path.
-Each base station has cellular backhaul — LTE Cat 4 (SIM7600E-H), not 5G. See
-`docs/TELCO-BACKHAUL-DECISIONS.md` R3: "LTE Cat-4 now. Do NOT buy 5G."
+The [historical relay-system illustration](docs/boards/system-diagram.png)
+is retained as an archive, not a current hardware rendering. Current proposed
+station roles are shown at the top of this README. Do not infer present radio
+population, MCU, cellular modem or qualified throughput from the older image.
 
 **This README has two parts.** The relay system (below) is the current programme. The E80-STM32 range
 test bench further down is the bench instrumentation used to characterise the radio link.
@@ -124,27 +124,21 @@ group is end-to-end encrypted, which suits a hardware project where measurements
 discussed before anything is public. If the invite link has expired, open an issue and ask for a
 fresh one.
 
-*New here?* The honest current state of the board — what works, what is open, and what is explicitly
-not yet done — is in the **⚠️ Honest state** section just below. Please read it before asking
-"is it ready to fly?", because the answer there is kept current and this README is the canonical
-place for it.
+*New here?* Start with **Architecture, artifacts and readiness** above and the
+linked delivery gates. The fabrication review below is historical; it is not
+proof that the received boards or current designs are ready to fly.
 
 ---
 
 ## 🛰 The relay system
 
-### Board status
+### Board status and historical gallery
 
-**Generated** — `docs/boards/GALLERY.md` has renders and a measured table. Regenerate with
-`python3 tracker/hardware/make_board_gallery.py`.
-
-| board | footprints | nets routed | tracks | what it is |
-|---|---|---|---|---|
-| **hub v9** | 59 | **57 / 59** | 834 | flight hub: SX1280 FLRC, GNSS, solar harvester, 4 wing sockets |
-| **wing v9** | 15 | **4 / 6** | 20 | wing solar array + cut driver + hub tab |
-| **base station** | 44 | **0 / 44** | 0 | ground: SIM7600E-H LTE Cat 4, FLRC to the hub |
-
-Read the `nets routed` column, **not** the amount of copper in a render — a copper pour is not routing.
+The [v9 gallery](docs/boards/GALLERY.md) is a **historical snapshot**, not the
+current product gallery. Its hub, wing and base-station pictures and routing
+counts must not be used as evidence for v10 boards received, v11 source, or the
+ESP32-S3 base-station redesign. Canonical per-product source hashes and matching
+current renders still need reconciliation; see the [README audit](docs/visuals/README-AUDIT.md).
 
 ### Start here by goal
 
@@ -157,9 +151,11 @@ Read the `nets routed` column, **not** the amount of copper in a render — a co
 | see per-board renders + measured state | [`docs/boards/GALLERY.md`](docs/boards/GALLERY.md) |
 | read the wing interface decision record | [`docs/adr/046-wing-board-interface.md`](docs/adr/046-wing-board-interface.md) |
 
-### ⚠️ Honest state
+### ⚠️ Historical fabrication review (v9-era artifacts)
 
-**Fit to show a fabricator for review. Not fit to order.** Open items:
+**Historical review only; not current release evidence. Not fit to order.**
+The following old artifact-specific findings require fresh reconciliation; they
+are not a current fleet status report:
 
 - **`U1.41`** — the radio's exposed ground pad ~~**has no net** (pad-number mismatch)~~ — **CORRECTED
   2026-10-17:** measured, `U1`'s 13 pads numbered `41` are **all on `GND`** (thermal-via array, correct
@@ -202,10 +198,10 @@ ground-to-ground link its own label denied. Both survived reading the generator 
 
 ## 🧪 E80-STM32 range test bench
 
-Ultralight (<15 g) pico-balloon tracker (ESP32-C3 + Semtech LR2021) with a
-dedicated **E80-STM32 bench firmware** for distributed LoRa/FLRC range
-testing.  Two boards, two laptops, one `make` command each — that's all
-it takes to run a full PER / RSSI / SNR sweep.
+The **historical E80-STM32 bench firmware** supports distributed LoRa/FLRC
+range experiments. It is separate from the chosen ESP32-S3 fleet architecture.
+The commands below are legacy bench instructions, not current flight-readiness
+or a promise that an arbitrary pair of boards will work without qualification.
 
 ---
 
@@ -233,7 +229,7 @@ make range-merge RX=rx-log.csv TX=tx-log.csv
 start time (T0), beeps a countdown, and writes results to CSV.
 
 > **Want the minimal package?** Download the pre-built
-> [range-test ZIP](../../releases) — contains only the files you need to
+> [range-test ZIP](https://github.com/felixfelix-bot/balloon-fresh/releases) — contains only the files you need to
 > flash + run TX/RX. See [Part 4](#4-minimal-range-test-zip) below.
 
 ---
@@ -259,10 +255,10 @@ start time (T0), beeps a countdown, and writes results to CSV.
 
 This repository hosts **two related projects**:
 
-1. **Pico-Balloon Tracker** — An ESP32-C3 + Semtech LR2021 ultra-light
-   balloon tracker (<15 g) with multi-band LoRa (2.4 GHz + Sub-GHz), FLRC
-   high-speed mode, 3D PCB-Yagi antenna array, solar/supercap power, and
-   BMP280 sensing.
+1. **Pico-Balloon Tracker** — Developmental relay programme with the
+   **ESP32-S3-WROOM-1U** chosen for new fleet designs (ADR-155) and LR2021
+   radio paths. Part population, power and flight qualification remain gated;
+   historical weight and antenna concepts below are not verified performance.
 
 2. **E80 Range Test Bench** — A STM32F103C8T6 based firmware (`firmware/e80-stm32-bench/`)
    for the E80-900MBL-02 board, used for distributed LoRa/FLRC range
@@ -289,7 +285,7 @@ This repository hosts **two related projects**:
 - **CH340** — USB-serial chip for host communication
 - **Raspberry Pi Pico** (CMSIS-DAP) — SWD probe for flashing + board reset
 
-### Pico-Balloon Hardware
+### Historical C3 tracker concept (not current fleet BOM)
 
 | Component | Spec |
 |-----------|------|
@@ -374,7 +370,7 @@ make range-merge RX=rx-log.csv TX=tx-log.csv
 For operators who just want the files needed to flash + run TX/RX without
 cloning the whole repo:
 
-**Download:** See [GitHub Releases](../../releases) for `e80-range-test-*.zip`.
+**Download:** See [GitHub Releases](https://github.com/felixfelix-bot/balloon-fresh/releases) for `e80-range-test-*.zip`.
 
 **Build your own:**
 
@@ -506,21 +502,25 @@ Fields: `mod` (flrc/lora), `sf` (LoRa spreading factor), `bw` (bandwidth kHz),
 
 ## 9. Development & Testing
 
+All commands below run from the repository root; none flashes a board or keys a radio.
+
 ```bash
-# Firmware build
-cd firmware/e80-stm32-bench
-make firmware          # Cross-compile with arm-none-eabi-gcc
+# Firmware build (cross-compile with arm-none-eabi-gcc)
+make -C firmware/e80-stm32-bench firmware
 
 # Host unit tests (uses system gcc)
-make test-host
+make -C firmware/e80-stm32-bench test-host
 
-# Run pytest suite
-cd firmware/e80-stm32-bench/tools
-python3 -m pytest ../tests/ -v
+# Bench pytest suites (they live in the bench tools/ tree, not tests/)
+python3 -m pytest firmware/e80-stm32-bench/tools/ -v
 
-# Run a dry-run of the range test (prints schedule, no hardware)
-make range-dry-run
+# Dry-run of the range test (prints the schedule only, no hardware)
+make -C firmware/e80-stm32-bench range-dry-run
 ```
+
+Two bench tests currently fail on `master` for unrelated reasons
+(`test_giftwrap_single_path.py::test_kind_constant_definitions_are_pinned` and a
+`cvm_relay_test.py` fixture error); they are not caused by this README change.
 
 ---
 
@@ -541,7 +541,13 @@ See individual source files and `firmware/e80-stm32-bench/third_party/`
 for licensing details. Third-party drivers retain their original licenses
 (Semtech BSD, ST BSD-3-Clause).
 
-## Cross-Board Bench — dieser Branch (`range-tests`)
+## Historical Cross-Board Bench notes (`range-tests`)
+
+> Archived branch-specific instructions below, **not descriptions of current
+> `master`**. Preserve genuine ESP32-C3 and RP2040 bench identities; neither is
+> the chosen MCU for new fleet designs. Start with the
+> [harmonized package](docs/harmonized/HARMONIZED-BENCH-PACKAGE.md) instead.
+
 Dieser Branch ist die Range-Test-Spur der harmonisierten Cross-Board-Messungen
 (E80 STM32+LR2021 / ESP32-C3+LR2021 / RP2040+LR2021). Einstiegspunkt für alles
 Weitere ist `docs/harmonized/HARMONIZED-BENCH-PACKAGE.md` im Branch **`main`** desselben
