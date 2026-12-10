@@ -8,6 +8,10 @@
 
 ---
 
+> **Correction 2026-12-10:** the final dated amendment retracts speed-mismatch
+> arguments against bridging/Internet and unconditional bonding/rate predictions.
+> The modem/tracker versus host separation survives.
+
 ## 1. The question, in three parts
 
 The operator asked three separate things, and they do not have the same answer:
@@ -460,3 +464,26 @@ before any board is ordered**, because a vertical mirror would put `VCC` where `
 
 The board still needs routing (17 unconnected), a via fanout for the radios' ground, assembly
 evidence, and re-verification of the whole outline. **Not orderable.**
+
+## Amendment — 2026-12-10: slow Internet is not an Ethernet impossibility
+
+**Technical correction; no new hardware acceptance or readiness claim.** Retract
+§§1–2 and §8's implication that speed mismatch makes bridging or Internet
+impossible or requires ≥100 Mbps. Ethernet speed is local; an adapted L2 frame
+transport can bridge unequal-rate links. The modem/tracker versus host routing
+split in §§3, 6 and 9 remains the architecture choice, not a physical prohibition
+on an optional host-managed L2 extension. Byte metering is also possible at L2.
+
+The ~1.4 Mbps figure is bench RX evidence, not measured two-hop Internet goodput.
+Retract §2's unsupported “few hundred kbps” ceiling and §4's unconditional bonding
+benefit: shared airtime, reverse ACKs, losses, duplex isolation and scheduling
+must be measured. Bonding requires independently available capacity and suitable
+cooperating endpoints; it may help, do nothing or regress performance. Control
+traffic is not literally free (§6). No previous radio-profile table is legal
+approval; occupied bandwidth and all other applicable limits need local review.
+
+[ADR-091](091-ordinary-internet-over-slow-radio.md) proposes routed Internet with
+Ethernet edges, optional separately qualified L2 extension and explicit future
+network tests. Its new service policy remains Proposed. Existing hardware
+amendments, routing/assembly blockers and the modem/tracker responsibility split
+are not superseded by this correction.
