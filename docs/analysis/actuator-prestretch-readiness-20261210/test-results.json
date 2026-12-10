@@ -1,0 +1,94 @@
+[
+  {
+    "argv": [
+      "kicad-cli",
+      "sch",
+      "export",
+      "netlist",
+      "--format",
+      "kicadxml",
+      "-o",
+      "/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/docs/analysis/actuator-prestretch-readiness-20261210/fresh-core.xml",
+      "/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/tracker/hardware/pressure-controller-core/core.kicad_sch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3",
+      "scripts/check_prestretch_actuator_presence.py",
+      "/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/docs/analysis/actuator-prestretch-readiness-20261210/fresh-core.xml"
+    ],
+    "exit": 1,
+    "stdout": "{\n  \"verdict\": \"BLOCKED\",\n  \"component_count\": 26,\n  \"required_roles\": 7,\n  \"present_role_count\": 0,\n  \"defects\": [\n    \"F_PUMP: required actuator role absent\",\n    \"K_CUTOFF: required actuator role absent\",\n    \"J_PUMP: required actuator role absent\",\n    \"Q_PUMP: required actuator role absent\",\n    \"R_PD: required actuator role absent\",\n    \"R_GATE: required actuator role absent\",\n    \"D_PUMP: required actuator role absent\"\n  ],\n  \"limitations\": \"No load ratings, cutoff behavior, source, MCU, relief, copper or arm permission verified.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_prestretch_actuator_presence.py",
+      "-v"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "test_actual_core_is_blocked (test_prestretch_actuator_presence.PresenceTests.test_actual_core_is_blocked) ... ok\ntest_duplicate_net_name_refused (test_prestretch_actuator_presence.PresenceTests.test_duplicate_net_name_refused) ... ok\ntest_every_missing_role_rejected (test_prestretch_actuator_presence.PresenceTests.test_every_missing_role_rejected) ... ok\ntest_every_pin_fault_rejected (test_prestretch_actuator_presence.PresenceTests.test_every_pin_fault_rejected) ... ok\ntest_missing_and_malformed_refused (test_prestretch_actuator_presence.PresenceTests.test_missing_and_malformed_refused) ... ok\ntest_synthetic_good_is_presence_only (test_prestretch_actuator_presence.PresenceTests.test_synthetic_good_is_presence_only) ... ok\ntest_wrong_device_and_dnp_rejected (test_prestretch_actuator_presence.PresenceTests.test_wrong_device_and_dnp_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 2.116s\n\nOK\n"
+  },
+  {
+    "argv": [
+      "/home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3",
+      "-O",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_prestretch_actuator_presence.py",
+      "-v"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "test_actual_core_is_blocked (test_prestretch_actuator_presence.PresenceTests.test_actual_core_is_blocked) ... ok\ntest_duplicate_net_name_refused (test_prestretch_actuator_presence.PresenceTests.test_duplicate_net_name_refused) ... ok\ntest_every_missing_role_rejected (test_prestretch_actuator_presence.PresenceTests.test_every_missing_role_rejected) ... ok\ntest_every_pin_fault_rejected (test_prestretch_actuator_presence.PresenceTests.test_every_pin_fault_rejected) ... ok\ntest_missing_and_malformed_refused (test_prestretch_actuator_presence.PresenceTests.test_missing_and_malformed_refused) ... ok\ntest_synthetic_good_is_presence_only (test_prestretch_actuator_presence.PresenceTests.test_synthetic_good_is_presence_only) ... ok\ntest_wrong_device_and_dnp_rejected (test_prestretch_actuator_presence.PresenceTests.test_wrong_device_and_dnp_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 2.377s\n\nOK\n"
+  },
+  {
+    "argv": [
+      "make",
+      "test-unit"
+    ],
+    "exit": 0,
+    "stdout": "python3 -m pytest tests/test_phase_sync.py tests/test_rmc_parser.py tests/test_c_host.py \\\n\ttests/test_flrc_bt05_parity.py tests/test_c3_tx_hotloop_p02.py tests/test_pcb_track_import.py -v --tb=short -m \"not hardware\"\n============================= test session starts ==============================\nplatform linux -- Python 3.11.15, pytest-9.1.1, pluggy-1.7.0 -- /home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3\ncachedir: .pytest_cache\nrootdir: /home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210\nconfigfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)\nplugins: anyio-4.15.1, labgrid-26.0.1, timeout-2.4.0, asyncio-1.4.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 94 items\n\ntests/test_phase_sync.py::TestPhaseComputation::test_interleave_phase_count PASSED [  1%]\ntests/test_phase_sync.py::TestPhaseComputation::test_cycle_length_consistent PASSED [  2%]\ntests/test_phase_sync.py::TestPhaseComputation::test_phase_from_utc PASSED [  3%]\ntests/test_phase_sync.py::TestPhaseComputation::test_phase_advances_with_time PASSED [  4%]\ntests/test_phase_sync.py::TestPhaseComputation::test_phase_wraps_correctly PASSED [  5%]\ntests/test_phase_sync.py::TestInterleaveDefault::test_tx_interleave_default PASSED [  6%]\ntests/test_phase_sync.py::TestInterleaveDefault::test_rx_interleave_default PASSED [  7%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_with_fix PASSED [  8%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_without_fix PASSED [  9%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_minimal_fields PASSED [ 10%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_malformed PASSED [ 11%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_empty PASSED [ 12%]\ntests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_date_extraction_without_fix PASSED [ 13%]\ntests/test_c_host.py::TestErasure::test_erasure_host PASSED              [ 14%]\ntests/test_c_host.py::TestTDMA::test_tdma_host PASSED                    [ 15%]\ntests/test_c_host.py::TestNostrStore::test_nostr_store_host PASSED       [ 17%]\ntests/test_c_host.py::TestMicroECC::test_micro_ecc_host PASSED           [ 18%]\ntests/test_c_host.py::TestFIPSTransport::test_fips_transport_host PASSED [ 19%]\ntests/test_c_host.py::TestUartTelemetryProtocol::test_uart_telemetry_host PASSED [ 20%]\ntests/test_c_host.py::TestWirehair::test_wirehair_host PASSED            [ 21%]\ntests/test_c_host.py::TestPipeline::test_pipeline_host PASSED            [ 22%]\ntests/test_c_host.py::TestTelemetry::test_telemetry_host PASSED          [ 23%]\ntests/test_c_host.py::TestGPS::test_gps_nmea_host PASSED                 [ 24%]\ntests/test_c_host.py::TestFrag::test_frag_host PASSED                    [ 25%]\ntests/test_c_host.py::TestBMP280::test_bmp280_host PASSED                [ 26%]\ntests/test_c_host.py::TestAntennaSwitch::test_antenna_switch_host PASSED [ 27%]\ntests/test_c_host.py::TestSKY66112::test_sky66112_host PASSED            [ 28%]\ntests/test_c_host.py::TestCLI::test_cli_host PASSED                      [ 29%]\ntests/test_c_host.py::TestPowerManager::test_power_manager_host PASSED   [ 30%]\ntests/test_c_host.py::TestPowerManager::test_power_manager_guard_v1 PASSED [ 31%]\ntests/test_c_host.py::TestPowerManager::test_power_manager_guard_v2 PASSED [ 32%]\ntests/test_c_host.py::TestMeshAdapter::test_mesh_adapter_host PASSED     [ 34%]\ntests/test_c_host.py::TestEndToEnd::test_e2e_host PASSED                 [ 35%]\ntests/test_c_host.py::TestBlossomDatagram::test_blossom_datagram_host PASSED [ 36%]\ntests/test_c_host.py::TestStratoRelayMesh::test_stratorelay_mesh_host PASSED [ 37%]\ntests/test_c_host.py::TestRp2040PRBS::test_rp2040_prbs PASSED            [ 38%]\ntests/test_c_host.py::TestRp2040PRBS6Wiring::test_rp2040_prbs6_wiring PASSED [ 39%]\ntests/test_c_host.py::TestE28RangeConsole::test_e28_range_console_host PASSED [ 40%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_tx_source_exists PASSED [ 41%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_rx_source_exists PASSED [ 42%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_tx_uses_bt05 PASSED [ 43%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_rx_uses_bt05 PASSED [ 44%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_rp2040_rx_raw_uses_bt05 PASSED [ 45%]\ntests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_no_bt10_left_in_the_three_link_files PASSED [ 46%]\ntests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_all_flrc_mod_params_are_bt05 PASSED [ 47%]\ntests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_esp32_and_rp2040_bt_and_cr_match PASSED [ 48%]\ntests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_esp32_matches_rp2040_exactly PASSED [ 50%]\ntests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_byte3_decodes_to_cr_none_and_bt05 PASSED [ 51%]\ntests/test_flrc_bt05_parity.py::TestP05Docs::test_no_doc_claims_bt10_is_the_value_in_use PASSED [ 52%]\ntests/test_flrc_bt05_parity.py::TestP05Docs::test_spi_protocol_reference_states_bt05_on_both_platforms PASSED [ 53%]\ntests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_clear_errors_is_unconditional PASSED [ 54%]\ntests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_clears_irq_latch PASSED [ 55%]\ntests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_clears_tx_fifo PASSED [ 56%]\ntests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_records_failure_evidence PASSED [ 57%]\ntests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_region_reaches_past_the_poll PASSED [ 58%]\ntests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_does_not_clear_errors_or_fifo_per_packet PASSED [ 59%]\ntests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_keeps_clear_irq_before_write PASSED [ 60%]\ntests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_has_exactly_one_clear_irq_and_no_other_clear PASSED [ 61%]\ntests/test_c3_tx_hotloop_p02.py::TestP02HeaderMatchesCode::test_header_does_not_claim_an_irq_bit_poll PASSED [ 62%]\ntests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_strip_comments_keeps_string_literals_intact PASSED [ 63%]\ntests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_strip_comments_handles_block_comments_and_escapes PASSED [ 64%]\ntests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_brace_span_ignores_braces_in_comments_and_literals PASSED [ 65%]\ntests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_tx_done_stats_marker_present PASSED [ 67%]\ntests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_tx_done_stats_reports_failure_detail PASSED [ 68%]\ntests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_progress_line_every_250_packets_restored PASSED [ 69%]\ntests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_reset_tx_result_marker_present PASSED [ 70%]\ntests/test_pcb_track_import.py::TestCoordinateTransform::test_dsn_um_to_kicad_nm_inverts_y PASSED [ 71%]\ntests/test_pcb_track_import.py::TestCoordinateTransform::test_transform_reproduces_every_placed_footprint PASSED [ 72%]\ntests/test_pcb_track_import.py::TestDegenerateCollapse::test_dsn_really_contains_degenerate_geometry PASSED [ 73%]\ntests/test_pcb_track_import.py::TestDegenerateCollapse::test_histogram_partitions_without_overlap PASSED [ 74%]\ntests/test_pcb_track_import.py::TestDegenerateCollapse::test_collapse_threshold_has_margin PASSED [ 75%]\ntests/test_pcb_track_import.py::TestDegenerateCollapse::test_collapse_drops_stubs_and_keeps_real_vertices PASSED [ 76%]\ntests/test_pcb_track_import.py::TestSegments::test_no_zero_length_segments PASSED [ 77%]\ntests/test_pcb_track_import.py::TestSegments::test_every_segment_meets_minimum_length PASSED [ 78%]\ntests/test_pcb_track_import.py::TestSegments::test_every_segment_is_inside_the_board PASSED [ 79%]\ntests/test_pcb_track_import.py::TestSegments::test_every_segment_has_a_net_and_a_layer PASSED [ 80%]\ntests/test_pcb_track_import.py::TestSegments::test_all_dsn_nets_exist_on_the_target_board PASSED [ 81%]\ntests/test_pcb_track_import.py::TestSegments::test_off_boundary_export_spurs_are_clipped PASSED [ 82%]\ntests/test_pcb_track_import.py::TestVias::test_dsn_vias_are_parsed PASSED [ 84%]\ntests/test_pcb_track_import.py::TestSesIsTheRouteOfRecord::test_dsn_segments_are_not_the_route PASSED [ 85%]\ntests/test_pcb_track_import.py::TestSesBuild::test_build_reports_ses_as_its_source PASSED [ 86%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_builds_and_loads PASSED [ 87%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_has_no_degenerate_tracks PASSED [ 88%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_has_14_vias PASSED [ 89%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_tracks_are_inside_the_outline PASSED [ 90%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_tracks_do_not_cross_each_other PASSED [ 91%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_placement_is_frozen PASSED [ 92%]\ntests/test_pcb_track_import.py::TestSesBuild::test_board_zone_is_preserved PASSED [ 93%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_missing_explicit_ses_is_refused PASSED [ 94%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_dsn_fallback_exits_nonzero PASSED [ 95%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_fallback_allowed_when_asked_for_by_name PASSED [ 96%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_ses_path_is_the_default_and_stays_exit_zero PASSED [ 97%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_unparseable_ses_is_a_clean_refusal PASSED [ 98%]\ntests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_library_call_is_guarded_too PASSED [100%]\n\n============================= 94 passed in 11.54s ==============================\n",
+    "stderr": "Makefile:393: warning: overriding recipe for target 'decode'\nMakefile:248: warning: ignoring old recipe for target 'decode'\nMakefile:403: warning: overriding recipe for target 'decode-hex'\nMakefile:259: warning: ignoring old recipe for target 'decode-hex'\nMakefile:419: warning: overriding recipe for target 'zip-capture'\nMakefile:269: warning: ignoring old recipe for target 'zip-capture'\nMakefile:720: warning: overriding recipe for target 'debug-esp32'\nMakefile:643: warning: ignoring old recipe for target 'debug-esp32'\nMakefile:774: warning: overriding recipe for target 'sweep-esp32'\nMakefile:697: warning: ignoring old recipe for target 'sweep-esp32'\n"
+  },
+  {
+    "argv": [
+      "python3",
+      "scripts/param_ssot_check.py"
+    ],
+    "exit": 0,
+    "stdout": "param_ssot_check \u2014 registry: docs/ssot/parameters.json\n  ok   [esp32s3_flash_size] anchor ok: docs/adr/029-dual-band-flight-board.md asserts '8\\\\s*MB'\n  ok   [esp32s3_flash_size] anchor ok: tracker/firmware/sdkconfig.defaults.esp32s3 asserts 'CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y'\n  ok   [esp32s3_flash_size] anchor ok: tracker/firmware/sdkconfig asserts 'CONFIG_ESPTOOLPY_FLASHSIZE=\"8MB\"'\n  ok   [esp32s3_flash_size] exempt (reasoned): docs/analysis/onboard-storage.md\n  ok   [v9_2g4_rx_radio] anchor ok: docs/adr/034-radio-band-split-433-tx-2g4-rx.md asserts '\\\\|\\\\s*RX\\\\s*\\\\|\\\\s*bare'\n  ok   [v9_2g4_rx_radio] anchor ok: docs/V9-RADIO-SITE-MATRIX.md asserts 'one LP on 433 TX, one LP on 2\\\\.4 RX'\n  ok   [wing_plane_orientation] anchor ok: docs/adr/049-wing-architecture.md asserts 'Wing plane orientation is VERTICAL'\n  ok   [wing_plane_orientation] anchor ok: docs/adr/046-wing-board-interface.md asserts 'wing plane normal to the hub plane'\n  ok   [hub_outline] anchor ok: tracker/hardware/hub_board_v9.kicad_pcb asserts '\\\\(end\\\\s+70\\\\s+70\\\\)'\n  ok   [hub_outline] anchor ok: tracker/hardware/build_hub_board_v9.py asserts 'DEFAULT_W,\\\\s*DEFAULT_H\\\\s*=\\\\s*70\\\\.0,\\\\s*70\\\\.0'\n  ok   [hub_outline] anchor ok: docs/adr/068-hub-v9-outline-60x60.md asserts '70\\\\s*(?:x|\\\\u00d7)\\\\s*70'\n  ok   [hub_outline] anchor ok: docs/fab/hub-v9/SEAT-PROBE-RESULT.md asserts '70\\\\s*\\\\u00d7\\\\s*70'\n  ok   [f33_castellation_land_size] anchor ok: scripts/gen_f33_landpattern.py asserts 'D \\\\+ 2\\\\s*\\\\*\\\\s*0\\\\.25 = 0\\\\.80 \\\\+ 0\\\\.50 = 1\\\\.30'\n  ok   [f33_castellation_land_size] exempt (reasoned): docs/f33-module/F33-LANDPATTERN-VERIFICATION.md\n  ok   [e28_2g4m27s_chip] anchor ok: docs/OPEN-ITEMS-E28-CHIP-IDENTITY.md asserts 'Status: UNRESOLVED'\n  ok   [hub_v10_board_extent] anchor ok: docs/analysis/FINDING-board-extent-centreline-vs-bbox.md asserts '72\\\\.000.*80\\\\.000'\n  ok   [hub_v10_board_extent] anchor ok: docs/analysis/FINDING-cpl-coordinate-transform.md asserts '72\\\\.00 x 80\\\\.00'\n  ok   [application_mcu] anchor ok: docs/adr/089-application-mcu-esp32-s3.md asserts 'ESP32-S3-WROOM-1U'\n  ok   [application_mcu] anchor ok: tracker/hardware/connectivity/v11_pinmap.reg asserts 'ESP32-S3-WROOM-1U'\nVERDICT: PASS (exit 0)\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "kicad-cli",
+      "sch",
+      "export",
+      "svg",
+      "-e",
+      "-o",
+      "/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/docs/analysis/actuator-prestretch-readiness-20261210",
+      "/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/tracker/hardware/pressure-controller-core/core.kicad_sch"
+    ],
+    "exit": 0,
+    "stdout": "Plotted to '/home/c08r4d0r/worktrees/balloon-actuator-prestretch-20261210/docs/analysis/actuator-prestretch-readiness-20261210/core.svg'.\nDone.\n",
+    "stderr": ""
+  }
+]
