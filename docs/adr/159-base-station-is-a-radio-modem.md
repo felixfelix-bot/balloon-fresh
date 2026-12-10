@@ -2,6 +2,8 @@
 
 - **Status:** accepted (architecture); interface selection **blocked on the LR2021 second-transceiver
   layout** (ADR-153) and on the ESP32-S3 re-layout (ADR-155)
+- **Correction (2026-12-10):** §5 retracts the internal-MAC/RMII premise and marks
+  dependent Ethernet pin, area, BOM and capacity claims for revalidation.
 - **Date:** 2026-12-09
 - **Relates:** ADR-155 (ESP32-S3), ADR-156 (one MCU on the combined board), ADR-153 (two LR2021 for
   full duplex), ADR-137 (no RF on our laminate), ADR-150 (inflator + radio on one board)
@@ -97,6 +99,42 @@ peripheral"*. That relationship is adopted; the Arduino shield **form factor** i
 
 ## 5. What Ethernet costs on an ESP32-S3, stated plainly
 
+### Factual correction (2026-12-10; clarifies, does not replace the architecture decision)
+
+**The ESP32-S3 has no integrated Ethernet MAC.** Espressif's
+[ESP32-S3 ESP-IDF documentation, MAC Address section](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/system/misc_system_api.html#mac-address)
+states: "Although ESP32-S3 has no integrated Ethernet MAC", an Ethernet MAC address
+can be used with "an external ethernet interface such as an SPI-Ethernet device".
+A MAC *address* does not imply a hardware MAC peripheral.
+
+The earlier internal-MAC/native-RMII premise below is **retracted**. A bare RMII PHY
+is insufficient: Ethernet on this MCU requires external MAC and PHY functionality,
+for example an external SPI Ethernet MAC+PHY controller. This correction selects no
+part, allocates no pins, and establishes no throughput or latency result.
+
+The **radio-modem + tracker controller / Ethernet host-uplink decision stands**.
+The following dependent claims elsewhere in this ADR require revalidation:
+
+- **§3 and §6:** the diagram's `ESP32-S3 + PHY` omits the external MAC. The 100 Mbps
+  seam, utilisation/headroom and "control plane is free" statements are not measured
+  end-to-end capacity of an ESP32-S3/external-controller implementation.
+- **§5, §7 and §8:** the nine RMII signals, PHY-only clocking and component/area budget are
+  not a valid ESP32-S3 interface design. Revalidate the host-bus/pin budget, clocking,
+  firmware integration and complete MAC+PHY BOM; do not allocate from the old list.
+- **§8 and §10:** the $2.50/$2.65 PHY-plus-jack estimate omits the external MAC. It is
+  not a complete ESP32-S3 Ethernet BOM, and the price comparison does not establish
+  that the integrated board wins. Component selection and costing remain open.
+- **§10–§12:** the PHY-only footprint/clock/RMII routing assumptions, 852 mm2 addition
+  total, packing floor and candidate outlines require revalidation with the complete
+  interface. Existing-board measurements remain historical measurements, not proof
+  that the corrected Ethernet design fits. References to an interface-board "PHY"
+  must include external MAC functionality; no PCB or board split is changed here.
+
+### Historical premise and estimates — invalidated by the correction above
+
+The following original text is retained as decision history, **not implementation
+guidance**; its internal-MAC claim and dependent estimates must not be used:
+
 The ESP32-S3 has an **internal MAC but no PHY**, and ESP-IDF supports **RMII only** — MII is
 explicitly not supported (`esp_eth` documentation, ESP-IDF v6.1). So:
 
@@ -177,6 +215,9 @@ print([str(f.GetReference()) for f in b.GetFootprints() if str(f.GetReference())
 
 ## 10. The Ethernet cost, priced (was open in §8)
 
+> **Historical incomplete BOM:** the §5 correction supersedes the PHY-only cost
+> conclusion below; external MAC+PHY selection and pricing require revalidation.
+
 Measured 2026-12-09 against the live JLCPCB/LCSC catalogue via
 `docs/analysis/base-station-adr149/price_ethernet_adr159.py`. Stock floor 1,000 units, 1-unit price
 tier (worst case for a prototype run):
@@ -211,6 +252,9 @@ order will show it.
 ---
 
 ## 11. The outline, derived (was open in §10)
+
+> **Historical interface-area estimate:** the §5 correction invalidates the
+> PHY-only addition budget and dependent packing/outline estimates below.
 
 Measured 2026-12-09 on the **current** board of record,
 `docs/analysis/base-station-adr149/base_station_dual_lr2021_62x50.kicad_pcb` (the ADR-153
