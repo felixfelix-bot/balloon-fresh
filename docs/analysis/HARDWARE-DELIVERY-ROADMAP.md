@@ -14,16 +14,22 @@ Deliver source-labelled visuals to the originating Signal conversation in Englis
 
 Tracking reference supplied by operator: `t_2301ab69`. Card-system state must be verified separately; the reference is not evidence of completion.
 
-Status: OPEN, fabrication blocked. PR #801 repairs the v2 mapping, pending review and merge. Legacy-only passing tests did not cover v2 or the board. Actual staged-index pre-commit enforcement remains missing.
+Status: OPEN, fabrication blocked. PR #801 repaired the v2 **source and netlist** mapping and is now merged on the default branch (ADR-161). **The boards were never corrected:** on 2026-12-11 three boards of record were measured with `pcbnew` and still carry the pre-correction `U_REG` pad map — the 9–18 V input on PGND, ground on VIN. See `docs/analysis/regulator-pad-map-audit.md`. A board-level gate (`tracker/hardware/regulator_pad_map.py`, blocking CI step, staged-index pre-commit hook) now enforces the datasheet map and fails closed; it is ledgered for exactly those three boards and cannot be widened.
 
-- [ ] Reproduce failures against current source and emitted netlist using manufacturer pin functions, not a copied generator table.
-- [ ] Review and merge the v2 source/netlist mapping repair in PR #801 (ADR-161);
-      six-test RED/GREEN evidence is recorded in REGULATOR-V2-PINMAP-VERIFICATION.md.
-      Implementation and local tests are not completion before merge.
-- [ ] Correct v2 source; test fixed-output FB connection, enable bias and supply limits.
+- [x] Reproduce failures against current source and emitted netlist using manufacturer pin functions, not a copied generator table (`REGULATOR-V2-PINMAP-VERIFICATION.md`).
+- [x] Review and merge the v2 source/netlist mapping repair (ADR-161, merged).
+- [x] Correct v2 source; test fixed-output FB connection, enable bias and supply limits.
 - [ ] Audit every affected board independently; net-name changes must not preserve old wrong-net copper.
-- [ ] Add positive and single-fault negative controls, CI and actual hook integration.
-- [ ] Independently review and merge; record post-merge checks.
+      **Measured per board, not yet repaired** — see `docs/analysis/regulator-pad-map-audit.md`:
+      `base_station_routed_final` and `base_station_dual_lr2021_62x50` wrong on pads 1,2,3,5,6,7;
+      `tracker/hardware/base_station/base_station_v1_placed_v2.kicad_pcb` wrong on 1–7 and still
+      valued TPS62162 (3.3 V) with the 100k/22.6k divider fitted. All three NOT order-ready.
+- [x] Add positive and single-fault negative controls, CI and actual hook integration (board-level
+      `regulator_pad_map.py` + 10 controls + blocking CI step + `.githooks/pre-commit` staged-index gate).
+- [ ] **Repair the three boards** (board change, not a check): reassigning pads invalidates surrounding
+      copper on the routed boards, and pad 4 → GND is blocked by `REG_SW` between two same-net pads at
+      0.5 mm pitch, which points at a land-pattern change. Base station needs schematic-first
+      regeneration (ADR-114). Each repair must delete its ledger entry in the same commit.
 - [ ] Qualify current/thermal capacity for permitted small/F33 population modes. Physical power-up remains pending until circuit is independently approved.
 
 ## Priority 2 — tracker adaptation (SOON; parallel source/software work)

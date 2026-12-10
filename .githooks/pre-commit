@@ -32,6 +32,9 @@ python3 "$ROOT/scripts/git-hooks/pre-commit-regulator.py" || exit 1
 python3 "$ROOT/scripts/git-hooks/pre-commit-power-budget.py" || exit 1
 # Readiness enforcement is independent of fab overrides; checks the index.
 python3 "$ROOT/scripts/git-hooks/pre-commit-prestretch.py" || exit 1
+# The source check above reads an AST and a netlist. This one opens the STAGED boards: on
+# 2026-12-10 two boards reading "TPS62163DSGR" still carried the input on PGND and ground on VIN.
+python3 "$ROOT/scripts/git-hooks/pre-commit-regulator-boards.py" || exit 1
 
 # CLAIM PROVENANCE (2026-12-05). An audit was published from a checkout 1,953 commits behind master
 # because a long-lived clone's `origin` fetch had been failing silently, and every conclusion it
