@@ -66,8 +66,35 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 |---|---|
 | Architecture chosen | **ESP32-S3-WROOM-1U** for new fleet designs ([ADR-155](docs/adr/155-esp32-s3-is-the-fleet-mcu.md)); C3/RP2040 bench hardware below is historical, not the new fleet MCU. |
 | PCB implemented | **No canonical current PCB is established.** Two distinct v11 hub candidates exist (`tracker/hardware/hub_board_v11_stage1.kicad_pcb`, `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb`); no schematic/pinmap/board parity is proven for either. The base-station placement/schematic files still contain RP2040, superseded by ADR-155. See [README audit](docs/visuals/README-AUDIT.md) for per-product evidence and SHA256 values. |
+| Netlist exists (unrouted) | `tracker/hardware/base_station/base_station_v2.net` — 25 components: ESP32-S3-WROOM-1U, two LR2021 sites (433 MHz receive, 2.45 GHz transmit), 9–18 V input. A **netlist**, not a PCB: no routed base-station v2 board exists. |
 | Physical boards received | Builder-reported partially populated **v10** batch below; not evidence that v11 or the chosen base-station architecture was manufactured. |
 | Verified readiness | Bring-up, radio operation and flight qualification for the received batch remain unverified. See [delivery gates](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md). |
+
+### Photographs and board imagery — what is genuine
+
+- **Genuine hardware photograph:** only the builder-supplied
+  [v10 arrival photo](docs/boards/arrival-v10.jpg) (five partially populated
+  boards, received 24 Nov 2026). Provenance: supplied by the builder and
+  committed as-is; it shows assembly, not electrical qualification.
+- **No genuine photograph of the whole setup exists** in this repository — no
+  image of an assembled ground station with dish, LNB, injector, SDR, host,
+  router and balloon tracker together. The concept render at the top of this
+  README says so in its caption and must not be used as such a photograph. No
+  third-party equipment photo has been relabelled as our station.
+- **Latest board geometry, honestly labelled:** the measured footprint figure
+  below is generated from the current v11 stage-1 board file with `pcbnew` — it
+  shows placement only. It is **not** a routed board, not a 3D assembly and not
+  order-ready. Older v9 renders remain archived in `docs/boards/` and are not
+  presented as current.
+
+![Measured v11 stage-1 footprint geometry — placement only, not routing or fabrication sign-off](docs/analysis/figures/hub-v11-measured-layout.png)
+
+*49 footprints, 72.1 × 80.1 mm outline, 53 % courtyard union. Every part is drawn
+from `pcbnew` bounding boxes, because the 3D render omits U2 and U_E28 entirely
+(see [the figure's method](docs/analysis/hub-layout-figure.md)). The recorded
+native DRC on this file is **81 unconnected items and 18 copper-edge
+violations** — an open routing backlog, not a released board
+([V11-VERDICT](docs/analysis/V11-VERDICT.md)).*
 
 ## Received v10 batch — builder report, 24 November 2026
 
@@ -76,7 +103,9 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 - The F33 LR2021 module fits mechanically; electrical operation has not yet been verified on the arrived boards.
 - The builder reports that the small LR2021 modules do **not** fit the U3/U_C sites. Footprint identification and a mounting solution remain open; do not force-fit or buy replacements from the historical BOM alone.
 - Powered ESP32 bring-up, radio operation and flight readiness remain unverified for this batch.
-- The intended minimum relay population is **one high-power F33 LR2021 transmitter plus one low-power LR2021 receiver**, with the MCU and required power/support components. GPS, barometer, SX1280 ranging and the additional radio are optional.
+- The intended minimum relay population is **one high-power F33 LR2021 transmitter plus one low-power LR2021 receiver**, with the MCU and required power/support components. GPS, barometer, 2.4 GHz ranging and the additional radio are optional.
+- **Ranging module identity is unresolved.** The `E28-2G4M27S` we hold is described as **SX1281** by EBYTE's product page and family table but as **SX1280** three times in its own user manual; only the SX1280 has ranging. Treat "SX1280 ranging" as unconfirmed until [the chip-identity open item](docs/OPEN-ITEMS-E28-CHIP-IDENTITY.md) closes — it is not an automatic part choice, and the exact station assembly that carries it is still undetermined.
+- **2.4 GHz is one exclusive slot, not several radios at once.** At most one 2.4 GHz radio may transmit or receive at any instant — this covers ranging against the LR2021 links too (`docs/fab/V9-RADIO-SLOT-CONSOLIDATION.md`, R7). 433 MHz and 2.4 GHz may run together.
 - Historical documents below describe earlier design states. Their quantities, routing counts and readiness statements are not acceptance evidence for the delivered batch; the manufactured archive still needs reconciliation with the received hardware.
 
 [Historical arrival photograph of the received v10 batch](docs/boards/arrival-v10.jpg)
@@ -210,7 +239,6 @@ or a promise that an arbitrary pair of boards will work without qualification.
 ```bash
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 # One-time: flash the board (needs both USB cables connected)
 make flash
@@ -305,13 +333,16 @@ This repository hosts **two related projects**:
 
 ```bash
 # Install toolchain
-sudo apt install cmake arm-none-eabi-gcc openocd python3 python3-pip
-pip install pyserial
+# `gcc-arm-none-eabi` is the Ubuntu/Debian package name; `arm-none-eabi-gcc`
+# is the compiler binary it installs, not an installable package.
+sudo apt install cmake gcc-arm-none-eabi openocd python3 python3-venv
+python3 -m venv ~/venvs/balloon-bench
+source ~/venvs/balloon-bench/bin/activate
+python3 -m pip install pyserial pytest
 
 # Clone & build
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 # Add user to dialout group (needed for serial port access)
 sudo usermod -aG dialout "$USER"
@@ -326,7 +357,9 @@ make flash
 ```bash
 # Install toolchain
 brew install cmake gcc-arm-embedded openocd python3
-pip3 install pyserial
+python3 -m venv ~/venvs/balloon-bench
+source ~/venvs/balloon-bench/bin/activate
+python3 -m pip install pyserial pytest
 
 # Clone & build
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
@@ -395,10 +428,11 @@ The ZIP contains:
 | `tools/gps_stitch.py` | Stitch GPS track onto RX packet log |
 | `tools/merge_csvs.py` | Merge TX + RX logs into PER report |
 | `tools/countdown.py` | Countdown timer with beeps |
-| `configs/envelope-4cfg-max.json` | Default range test preset (4 configs, max payload) |
-| `configs/outdoor-10.json` | Outdoor range test preset (10 pkts per config) |
+| `configs/outdoor-10.json` | The **only** preset staged — `envelope-4cfg-max.json` is in the repo but not in this ZIP |
 | `docs/RANGE-TEST-GUIDE.md` | Full operator guide |
-| `README-RANGE-TEST.txt` | Quick start card |
+| `README-RANGE-TEST.txt` | Quick start card, generated by the builder |
+
+Verified by unzipping a locally built archive (11 files + `src/` and `third_party/` trees).
 
 ---
 
@@ -496,7 +530,7 @@ Each JSON config specifies a list of modulation configurations:
 
 Fields: `mod` (flrc/lora), `sf` (LoRa spreading factor), `bw` (bandwidth kHz),
 `br` (bitrate kbps), `pa` (TX power dBm), `freq` (Hz), `plen` (payload bytes),
-`gap` (inter-packet gap ms), `n_pkts` (packets per config).
+`gap` (inter-packet gap **µs**), `n_pkts` (packets per config).
 
 ---
 
@@ -528,7 +562,8 @@ Two bench tests currently fail on `master` for unrelated reasons
 
 | Directory | Description |
 |-----------|-------------|
-| `hardware/` | PCB design files (KiCad), enclosure CAD |
+| `hardware/` | Enclosure CAD only (`enclosure/`, `ground-station/dish/`); contains **no** `.kicad_pcb` |
+| `tracker/hardware/` | The actual KiCad boards and generators used above |
 | `bom/` | Bill of materials |
 | `docs/pcb/` | PCB design documentation |
 | `docs/hardware-reference/` | Hardware reference materials |
