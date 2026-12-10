@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **151** distinct
-numbers, **151** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **152** distinct
+numbers, **152** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -185,6 +185,7 @@ None.
 | 157 | `157-byte-metered-billing.md` | Byte-metered billing for balloon transport, with the unit pluggable | accepted |
 | 158 | `158-regulator-is-fixed-5v-tps62163.md` | The regulator is the fixed 5 V TPS62163; the divider on the board is a defect | accepted |
 | 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
+| 160 | `160-axis-encoders-measure-output-shaft.md` | Azimuth and elevation are measured at the output axis, not inferred from motor steps | accepted |
 | ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
