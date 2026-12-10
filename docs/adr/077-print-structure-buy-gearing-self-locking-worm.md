@@ -131,3 +131,24 @@ brake, never as the only brake** (ADR-076 INV-3).
   **covers are printed**, and a **self-locking worm reducer is mandatory** with a separate
   mechanical hold (ADR-076).
 - **Reproduce:** `python3 docs/analysis/positioner_lowcost_model.py`.
+
+## Amendment — 2026-12-10: candidate Yagi tracker, not outdoor qualification
+
+Operator direction (Felix): “perhaps 3D printed antenna trackers then take it
+from there”. This qualifies the earlier printed-positioner commitment as a
+**candidate prototype**, not a selected product or approval for unattended use;
+see [ADR-071's Yagi-first amendment](071-ground-station-gateway-design-basis.md#amendment--2026-12-10-yagi-first-measurement-baseline).
+
+**Resolve the existing D1/D4 contradiction in favour of D4 and INV-4:** printed
+covers, guides and non-load-bearing geometry are allowed; load-bearing brackets,
+shafts, bearings, fasteners and bearing inserts are metal. D1 is not permission
+for an all-plastic structural load path. Purchased self-locking gearing, position
+feedback and independent mechanical hold constraints remain; no reducer or motor
+is selected by this amendment. Earlier dish-derived torque figures do not size
+this Yagi prototype: measure its actual geometry and loading first.
+
+Before unattended outdoor operation, qualify wind loading and safe parking
+(including power/control loss), creep, weather exposure, backlash, homing and
+limits, and cable-wrap management on the assembled prototype. Record measured
+pointing repeatability and holding behaviour; no wind rating or readiness is
+claimed here. ADR-076's proposed numerical wind envelope is not a tested rating.
