@@ -187,3 +187,39 @@ an off-branch record disagree, **the new record wins** and this table says so.
 - **Reproduce anything** with the command on the record that owns it; the umbrella makes no
   measurements of its own.
 
+## Amendment — 2026-12-10: Yagi-first measurement baseline
+
+**Accepted direction by Felix (operator), not implemented or qualified by this
+amendment:** start with band-specific Yagis and potentially a 3D-printed azimuth/
+elevation tracker; iterate from measurements. No additional PA or dish initially.
+This selects a starting architecture, not a purchased antenna, motor or BOM tier.
+
+**Precedence:** this baseline replaces ADR-009's ground helical default and
+ADR-078 D3 / ADR-081 D3's initial omni/panel or named-tier recommendations;
+those remain historical alternatives, not the current build instruction.
+ADR-071 D3's shared, boresighted positioner survives, but its dish assumption
+is not the initial build. Full-duplex/band-split constraints are unchanged.
+The prior large/small LR2021 optional-population decision is separate and is
+not changed by this ground antenna/tracker choice; no balloon redesign follows.
+
+Ground-station size and weight are not binding optimisation constraints here;
+wind area, structural loading and safe handling still require qualification.
+Keep radio hardware near the antennas with short coax; use Ethernet plus power
+for the longer run to the host. This preserves ADR-159's modem/tracker versus
+host split and its external-MAC correction; it selects no Ethernet hardware.
+
+Point from balloon position plus surveyed/verified ground coordinates to derive
+azimuth/elevation. RSSI fine adjustment is optional, never the sole tracking
+input. Validate position age, pointing calibration and loss-of-position safe
+behaviour before autonomous tracking. Tracker qualification is specified in
+[ADR-077's amendment](077-print-structure-buy-gearing-self-locking-worm.md#amendment--2026-12-10-candidate-yagi-tracker-not-outdoor-qualification).
+
+Measure antenna match, polarisation/fade behaviour, feedline loss, pointing
+repeatability and bidirectional link performance before choosing upgrades.
+No gain, motor torque, exact operating frequency or legal transmit power is
+established here: use validated governing decisions or mark verification required.
+In particular, the legal-ceiling conflict in this record's Open items remains
+unresolved; historical range/gain tables are not regulatory or performance proof.
+Dish/extra-PA upgrades need measured justification and applicable legal review;
+receive-side LNA/filter constraints are not removed by the no-extra-PA baseline.
+
