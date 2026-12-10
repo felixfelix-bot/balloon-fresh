@@ -1,5 +1,29 @@
 # HIERARCHY ROLE: SUB-PROJECT MANAGER
 
+## REQUIRED — Visual progress updates to the originating Signal chat
+
+During active balloon hardware work, proactively deliver visual updates to the
+originating Signal conversation, in English. Do not wait for another request.
+
+- Send the current baseline at session start, a fresh visual after each meaningful
+  layout/routing milestone, and a visual in the final hardware progress report.
+- During sustained work, target an update every 15 minutes, checked at tool/task
+  boundaries. If a long-running tool delays delivery, send at the first opportunity.
+  This is an active-session duty, not unattended background scheduling.
+- Show challenges too: annotate the actual board region for blockers and design
+  choices. Label conceptual diagrams as proposals, not built hardware.
+- Deliver images natively here in Signal using `MEDIA:/absolute/path/to/image.png`.
+  Generating, viewing, or linking a file is not the same as delivering the image.
+  Subagents return their images to the parent for delivery to this conversation.
+- Caption each image with board identity, source commit/hash, what changed, and
+  the remaining blocker. Explain missing or unresolved 3D models. Net assignment
+  is not routing; neither a render nor a passing policy check proves order readiness.
+- Inspect readability before delivery. If rendering fails, send a genuine alternative
+  view or report the rendering blocker; never invent visual evidence.
+- Keep reproducible generation instructions and relevant images in `docs/analysis/`,
+  not the repository root. Do not present an unchanged image as new progress.
+
+
 ## ⛔ STEP 0 — PROVE THE TREE IS CURRENT BEFORE YOU READ ANYTHING (added 2026-12-05)
 
 **Every fact you take from this repo is invalid if the working tree is behind the
