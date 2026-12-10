@@ -100,7 +100,7 @@ violations** — an open routing backlog, not a released board
 
 Every claim above that has a number, a package name or a file path was checked
 against the tree, not carried over. The audit trail with one row per claim lives
-in [`docs/analysis/readme-fact-audit-20261210/REPORT.md`](docs/analysis/readme-fact-audit-20261210/REPORT.md);
+in [`docs/analysis/readme-fact-audit-20261210/AUDIT.md`](docs/analysis/readme-fact-audit-20261210/AUDIT.md);
 the reproducible commands are:
 
 ```bash
@@ -214,7 +214,7 @@ current renders still need reconciliation; see the [README audit](docs/visuals/R
 | see what is still missing | [`docs/fab/ASTRA-GAP-ANALYSIS.md`](docs/fab/ASTRA-GAP-ANALYSIS.md) |
 | see per-board renders + measured state | [`docs/boards/GALLERY.md`](docs/boards/GALLERY.md) |
 | read the wing interface decision record | [`docs/adr/046-wing-board-interface.md`](docs/adr/046-wing-board-interface.md) |
-| check how the current-claim numbers were verified | [README fact audit, 10 Dec 2026](docs/analysis/readme-fact-audit-20261210/REPORT.md) |
+| check how the current-claim numbers were verified | [README fact audit, 10 Dec 2026](docs/analysis/readme-fact-audit-20261210/AUDIT.md) |
 
 ### ⚠️ Historical fabrication review (v9-era artifacts)
 
