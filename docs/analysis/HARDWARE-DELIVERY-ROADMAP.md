@@ -1,6 +1,6 @@
 # Balloon hardware delivery roadmap
 
-User-authorised scope: base station, power management, pre-stretch controller and Yagi tracker. Planning baseline: 9ec58c38. This document does not certify any hardware.
+User-authorised scope: base station, power management, pre-stretch controller, Yagi tracker and the planned QO-100 receive-only stepping stone below. Original planning baseline: 9ec58c38; QO-100 addition baseline: 10ad99f8. This document does not certify any hardware.
 
 ## Completion contract
 
@@ -41,6 +41,78 @@ Status: OPEN. Reuse an existing design rather than inventing the mechanism. SatN
 - [ ] Create visual mounting concept and load budget from selected antenna geometry; no invented load ratings.
 - [ ] Bench-test actual controller, then loaded mechanics and outdoor limits. Simulation cannot qualify unpowered holding or wind resistance.
 - [ ] Review, merge, verify default-branch tests and attach evidence. Software completion does not close pending physical tests.
+
+## Early stepping stone — QO-100 receive-only station (PLANNED)
+
+User-authorised roadmap addition, 2026-12-10; source baseline `10ad99f8`.
+Build receive experience before balloon operation, without displacing the regulator
+repair. **Not implemented or qualified; no purchase, transmission or airborne
+uplink is authorised.** This is scoped planned work, not an accepted hardware ADR
+or a replacement for the balloon gateway architecture.
+
+Conceptual interface diagram — proposal, not built hardware. `[S1]` is the AMSAT-DL
+NB frequency/operating source below; `[S2]` is the BATC remote receiver; `[P]` marks
+project-proposed interfaces whose selected hardware still needs verification.
+
+```text
+QO-100 NB downlink [S1] (~10.4895 GHz at lower beacon)
+  -> independent fixed dish + QO-100-compatible PLL LNB [P]
+  -> IF coax carrying LNB DC in the opposite direction [P]
+  -> protected DC injector / bias tee [P] <- suitable protected LNB supply [P]
+  -> DC-blocked IF output [P] -> IF-capable SDR receiver [P] -> USB -> host [P]
+
+BATC WebSDR [S2] -> Internet -> host browser (remote RX alternative only)
+Balloon antenna/tracker [existing scope] -> separate pointing path
+```
+
+A typical **9.75 GHz LNB LO** gives `10,489.5 - 9,750 = 739.5 MHz` IF at the
+lower beacon; this is arithmetic using an assumed LO, not a selected-part claim.
+Verify actual LO, IF tuning coverage, stability, polarisation/band selection,
+supply voltage/current, connector compatibility and SDR maximum input level
+against specific hardware later. A 10 GHz SDR is **not** required after the LNB.
+Do not assume a USB SDR's built-in bias tee can power the LNB: verify the protected
+injection path and DC isolation at the SDR before connection.
+
+- [ ] Select and document dish/site visibility, PLL LNB, protected injection and
+  IF SDR-to-host interfaces; seek separate purchase approval if needed.
+- [ ] Measure receive stability (warm-up and temperature drift, frequency error,
+  SNR, dropouts and USB capture continuity) and decode an identified QO-100 beacon.
+  Record equipment/revisions, settings, duration, logs and actual decode results;
+  define acceptance thresholds before testing. These tests are **not run**.
+- [ ] For simultaneous balloon tracking and QO-100 reception, retain an independent
+  fixed dish: do not promise both targets from one moving antenna. Check actual
+  site coverage and obstructions; neither satellite service nor local reception
+  has guaranteed availability.
+- [ ] Use BATC WebSDR for an early remote-receive comparison if available. It is
+  Internet-dependent and cannot prove the local dish/LNB/SDR chain works.
+
+### Later investigation — bidirectional discovery/rendezvous, not TX approval
+
+Record the user's interest in low-rate bidirectional discovery. A small rendezvous
+exchange is technically plausible; do **not** reject it merely for low bitrate or
+because the satellite is a relay rather than a peer. That does not make the
+proposed traffic permissible, or establish FIPS transport compatibility.
+
+- [ ] Check the actual message/traffic model against current operator rules and
+  jurisdiction-specific licensing, airborne operation, automation and traffic
+  approvals **before any transmission**. [S1] explicitly prohibits gateway traffic
+  and relaying outside its disaster-communication exceptions; those exceptions
+  require the applicable operator/regulatory permissions and are not assumed here.
+- [ ] Treat compatibility of FIPS encrypted transport with amateur-service rules
+  as a **separate unresolved blocker**, not something solved by reducing bitrate.
+  Do not describe this as an approved Internet gateway or encrypted FIPS bearer.
+- [ ] If a lawful, operator-permitted experiment is established later, specify a
+  compliant NB waveform and station design: [S1] limits conventional NB signals
+  to **2.7 kHz maximum bandwidth** and requires **full-duplex monitoring of one's
+  own downlink while transmitting**. Standard balloon LoRa/FLRC waveforms are not
+  eligible NB waveforms. A receive-only demonstrator closes none of these TX gates.
+
+Sources checked 2026-12-10 (re-check before design or operation):
+
+- **[S1] Primary operator guidance:** [AMSAT-DL P4-A NB transponder bandplan and operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/).
+- **[S2] Remote receiver:** [BATC / AMSAT-UK QO-100 NB WebSDR](https://eshail.batc.org.uk/nb/).
+- Reproduce source retrieval with `curl -fLsS <source-URL>`; availability of the
+  page proves neither reception nor permission for a proposed traffic model.
 
 ## Subsequent release dependencies
 
