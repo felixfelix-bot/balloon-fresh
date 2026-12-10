@@ -58,7 +58,7 @@
 | # | Komponente | Spezifikation | Menge | Preis | Lieferant |
 |---|-----------|---------------|-------|-------|-----------|
 | 19 | Yokohama 32" Crystal Clear | Nylon/PE, ventillos, 10er Pack | 1 Set | 105.95 EUR | yokohamaballoon.com |
-| 20 | **Zertifiziertes Helium He 4.6 (99.996 %) oder He 5.0 (99.999 %)** | Reinheitsnachweis erforderlich; kein unzertifiziertes Partygas fuer Fluege | Bedarf/Fuellmenge TBD | **TBD (Angebot ausstehend)** | Linde / Air Liquide / Messer (Anfragekandidaten) |
+| 20 | **Zertifiziertes Helium He 4.6 (99.996 %) oder He 5.0 (99.999 %)** | Fuer Yokohama-Dauerfluege: Reinheitsnachweis erforderlich, kein unzertifiziertes Partygas. Flasche/Regler nach Lieferantenanweisung, gesichert, geeignet belueftet fuellen (ADR-011 §2) | Bedarf/Fuellmenge TBD | **TBD (Angebot ausstehend)** | Linde / Air Liquide / Messer (Anfragekandidaten) |
 | 21 | Impuls-Heissiegelgeraet | Fuer Yokohama Nahtversiegelung | 1 | ~15 EUR | Amazon |
 | 22 | Kapton Tape | Fuer Nahtverstaerkung | 1 Rolle | ~5 EUR | Amazon |
 | 23 | u-blox MAX-M10S GPS | UART, ~0.6g, 25 mW | 1 | ~15-20 EUR | DigiKey/Mouser |
@@ -87,8 +87,17 @@ verifiziertes Gesamtangebot. Das bereits bezahlte Inventar (~149 EUR) bleibt
 separat. Die urspruenglichen ~209 EUR waren korrekt als Nachbeschaffung
 abgegrenzt: 5 + 7 + 20 + 7 + 170 = 209 EUR; sie enthielten das Inventar nicht.
 
-**Gas-Policy und Evidenzgrenze:** Fuer Fluege bleibt zertifiziertes He 4.6
-(99.996 %) oder He 5.0 (99.999 %) mit Reinheitsnachweis vorgeschrieben.
+**Gas-Policy und Evidenzgrenze:** Fuer **Yokohama-Dauerfluege** ist zertifiziertes
+He 4.6 (99.996 %) oder He 5.0 (99.999 %) mit Reinheitsnachweis vorgeschrieben
+(ADR-011 §2). Diese Vorgabe gilt fuer Dauerfluege und ist **keine Flugfreigabe**:
+Flugfreigabe regelt das Flight-Readiness-Verfahren, nicht diese BOM.
+
+Die **bestehende, separat geregelte Ausnahme fuer kurze DecoGlee-Shakedowns**
+(Partygas-Restbestand, nur kurze Shakedowns, nie ein Yokohama-Dauerflug) bleibt
+unveraendert und wird hier nur querverwiesen — siehe
+`docs/prestretch/PRE-STRETCHING-PROTOCOL.md` §B.5 (Party Helium Limitation) und `docs/flight/first-flight-checklist.md`.
+Diese BOM erweitert diese Ausnahme nicht und schafft keine neue Erlaubnis.
+
 Die fruehere BOM-Angabe „Bauhaus Party Factory 99.6 %“ ist hier nicht verifiziert
 und darf nicht mit der in ADR-011 genannten US-Party-Store-Stichprobe (~80 %)
 gleichgesetzt werden. Die dort berichteten 0/9 bzw. 2/3 Umrundungen sind kleine,

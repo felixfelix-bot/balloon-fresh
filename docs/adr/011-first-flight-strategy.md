@@ -47,20 +47,31 @@ Hydrogen provides ~8% more lift (1.10 g/L vs 1.02 g/L) and is cheaper, but:
 - Transport restrictions (ADR hazardous goods)
 - Static spark ignition risk
 
-**Helium — nonflammable, not hazard-free.** Helium is inert and cannot burn or
-explode, which is why it is preferred over hydrogen for a first flight. It is still a
-compressed, asphyxiant gas, and it is stored at high pressure:
+**Helium — nonflammable, not hazard-free.** Helium is inert: it does not burn and
+does not form a flammable atmosphere, which is why it is preferred over hydrogen for a
+first flight. Nonflammable is not the same as safe. A helium cylinder is a pressurised
+vessel, and a damaged, overheated or unsecured cylinder — or one whose fittings are
+mishandled — can rupture and release its contents violently. Helium is also an
+asphyxiant. Handle it as a compressed gas, not as a benign one:
 
-- **Pressure:** cylinders and regulators are pressure vessels; use an undamaged
-  cylinder secured against falling, a regulator rated for the cylinder's service
-  pressure, and never a regulator fitted for another gas. Helium leaks readily
-  through small gaps, so leak-check joints before opening the valve fully.
-- **Asphyxiation:** helium displaces breathing air in low, enclosed spaces and gives
-  no warning symptom. Fill in a ventilated area (outdoors or a well-ventilated room,
-  door/window open), never in a closed room, cellar, or vehicle, and never breathe
-  from the cylinder or a filled balloon.
-- **Handling:** no oil or grease on fittings, open the valve slowly, and vent or
-  transport cylinders per the supplier's instructions.
+- **Pressure:** cylinders and regulators are pressure vessels. Use an undamaged,
+  upright cylinder secured against falling (chain, strap or stand), a regulator rated
+  for that cylinder's service pressure and compatible with helium, and never a
+  regulator fitted for another gas. Helium leaks readily through small gaps, so
+  leak-check the joints before opening the valve fully.
+- **Asphyxiation:** helium can displace the oxygen in an enclosed space, and it has no
+  odor that would warn of that displacement. Never breathe from the cylinder or from a
+  filled balloon, and do not fill one in a closed room, cellar or vehicle.
+- **Ventilation and handling:** follow the supplier's safety instructions for the
+  cylinder, fill in an appropriate ventilated area (outdoors or a space with general
+  ventilation), and use trained handling for moving, securing and connecting the
+  cylinder. **An open door or window by itself does not demonstrate that ventilation is
+  adequate** — the space must actually be ventilated, not merely not-sealed. Never fill
+  in a closed room, cellar or vehicle.
+- **Handling detail:** no oil or grease on fittings, open the valve slowly, secure the
+  cylinder before attaching the regulator, and vent or transport cylinders per the
+  supplier's instructions. Do not leave a filled balloon or an open valve unattended in
+  a sealed space.
 - Cylinders may be rented or exchanged; the pressure reducer may be integrated into
   the supplier's filling system (as with Air Liquide ALbee Fly) or bought separately.
 - ~7% less lift than H2 (negligible with the 32" Yokohama's 250 g+ gross lift)
@@ -100,10 +111,26 @@ Use one Yokohama 32" Sphere Balloon per flight. **Order valveless version** (no 
 
 ### 2. Certified Balloon-Grade Helium (Not Hydrogen)
 
-**Policy (unchanged):** any flight uses a **certified** helium grade — He 4.6
-(99.996 %) or He 5.0 (99.999 %) — with a purity certificate from the supplier, from a
-Linde, Air Liquide or Messer quotation. Supplier names are inquiry candidates until a
-quote exists.
+**Policy (unchanged in substance, now scoped):** a **Yokohama duration flight** uses a
+**certified** helium grade — He 4.6 (99.996 %) or He 5.0 (99.999 %) — with a purity
+certificate from the supplier, from a Linde, Air Liquide or Messer quotation. Supplier
+names are inquiry candidates until a quote exists.
+
+**Scope of this policy.** It governs Yokohama long-duration flights, which is what this
+ADR decides. It does **not** grant, extend or reopen permission for anything else:
+
+- **Pre-existing short DecoGlee shakedown exception — preserved exactly as it was.**
+  The already-owned party-store helium (and the foil DecoGlee envelopes) remain usable
+  **only** for short shakedown tests, as previously recorded. That allowance predates
+  this ADR, is governed and bounded elsewhere (`docs/prestretch/PRE-STRETCHING-PROTOCOL.md`
+  §B.5 "Party Helium Limitation", `docs/balloon-test-results.md`), and is unchanged by
+  this document.
+- **No general permission for non-certified gas.** Nothing here makes below-grade
+  helium acceptable for a Yokohama flight, and a shakedown does not establish flight
+  suitability or qualify a grade.
+
+This section therefore does not create or withdraw a flight authorization. Flight
+approval is governed by the flight-readiness process, not by this gas policy.
 
 **Rationale:** Safety and convenience outweigh the ~8 % lift advantage of H2 for
 initial flights, and the Ruthroff log's only long-duration flights used ultra-pure
@@ -111,7 +138,7 @@ helium. That is an operational preference, not a pure-grade success rate: the 2/
 observation is a three-flight He 5.0 sample and says nothing about He 4.6 or about
 this project (see Gas Choice above).
 
-Below-grade gas is excluded from flights, including:
+Below-grade gas is excluded from **Yokohama duration flights**, including:
 
 - party-store helium (US label "not less than 80 %", balance air);
 - retail/supplier listings offering ">= 98 %" or "99.6 %" without naming a certified
@@ -119,14 +146,14 @@ Below-grade gas is excluded from flights, including:
   4.6 grade, and they are not the party-store sample either;
 - any cylinder without a purity certificate on the purchase receipt.
 
-**Existing exception — short shakedown only (unchanged, not extended):** any remaining
-party-store helium already on hand may be used **only** for the short DecoGlee
-shakedown tests, never for a Yokohama flight. This is the pre-existing scope of that
-allowance; it is not a general permission for non-certified gas, and a shakedown does
-not establish flight suitability.
+The short DecoGlee shakedown allowance above is a **separate, pre-existing carve-out**
+from this exclusion list; it is not an exception this ADR creates, and it is not
+available to Yokohama flights.
 
 **Gas procurement sequence:**
-1. Use remaining party-store He only for the short DecoGlee shakedown tests
+1. The pre-existing party-store He remainder stays available only for the short
+   DecoGlee shakedown tests (see above); it is not a flight gas and this sequence
+   does not extend it
 2. Obtain quotations for He 4.6 or He 5.0 with a purity certificate (Linde, Air
    Liquide, Messer) — quantity, cylinder, deposit/rental, regulator, transport, taxes
 3. Flight gas is purchased only from an accepted quotation with a named grade
@@ -193,8 +220,8 @@ regulator, transport and taxes are quoted.
 
 ## DECISIONS — evidence correction, 2026-12-10
 
-Scope: this ADR only. `bom/BOM.md` and `docs/flight/first-flight-checklist.md` were
-already corrected in the two preceding commits on this branch and are unchanged here.
+Scope: this ADR plus the matching safety/scope edits in `bom/BOM.md` and
+`docs/flight/first-flight-checklist.md`, all in this branch.
 
 1. **Purity-grade attribution.** He 4.6 = 99.996 % and He 5.0 = 99.999 % stay as the
    two accepted flight grades (policy unchanged). The Ruthroff 2/3-circumnavigation
@@ -220,18 +247,20 @@ already corrected in the two preceding commits on this branch and are unchanged 
    keeping a planning number with a caveat — an unquoted unit price in an ADR reads
    as evidence.
 6. **Safety wording.** "Inert, zero explosion risk / can be handled indoors" replaced
-   by nonflammability **plus** compressed-gas pressure precautions, asphyxiation risk
-   in enclosed spaces, ventilation, secured cylinders and a regulator rated for the
-   cylinder service pressure and for helium. Rejected alternative: keeping "can be
-   handled indoors" — true only with ventilation, and it read as unconditional.
-7. **Existing shakedown exception preserved, not extended.** Remaining party-store
-   helium stays restricted to short DecoGlee shakedown tests, explicitly not a flight
-   clearance and not a general permission for non-certified gas. No new allowance was
-   created.
+   by nonflammability **plus** pressurized-cylinder rupture risk, asphyxiation risk in
+   enclosed spaces, supplier safety instructions, appropriate ventilation, trained
+   handling, secured cylinders and a regulator rated for the cylinder service pressure
+   and compatible with helium. Two absolutes were removed deliberately: (a) helium
+   "cannot … explode" — it does not burn, but a pressurized cylinder can rupture;
+   (b) that an open door/window proves
+   adequate ventilation — ventilation must be actually adequate, and a trained operator
+   judges it. Rejected alternative: keeping "can be handled indoors" — true only with
+   ventilation, and it read as unconditional.
+7. **Shakedown exception preserved and separated.** Remaining party-store helium stays
+   restricted to short DecoGlee shakedown tests. That allowance is **pre-existing and
+   governed elsewhere** — `docs/prestretch/PRE-STRETCHING-PROTOCOL.md` §B.5 ("Party
+   Helium Limitation") — and this ADR only cross-references it: it creates no new
+   permission and no new flight authorization. Certified He 4.6/5.0 is scoped to
+   Yokohama duration flights.
 8. **Price inconsistency fixed.** The Immediate section quoted the Yokohama 10-pack at
    €96.95 while §4 and the BOM say €105.95; aligned to €105.95 (the BOM figure).
-
-Residual gap, recorded not hidden: the first-flight checklist's inflation section
-carries the corrected grade/price wording but not this ADR's pressure/asphyxiation
-precautions; it is outside this task's allowed edit scope and is flagged for the
-parent.
