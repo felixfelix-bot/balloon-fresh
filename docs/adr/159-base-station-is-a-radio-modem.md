@@ -566,3 +566,46 @@ coax type/length/loss, power/thermal budget and later PA/dish interfaces remain
 unselected or unverified. No measured geometry, link margin, throughput or
 order-readiness result is asserted; validate these before selecting parts or
 implementing upgrades.
+
+## Amendment — 2026-12-10: optional QO-100 receive-first path
+
+**Status: proposed optional extension; not hardware acceptance or TX approval.**
+The modem/tracker versus host split stands. A fixed-dish, off-the-shelf QO-100
+receiver may attach directly to the Linux host (including a suitable Banana Pi)
+without depending on the custom carrier or its unfinished Ethernet interface.
+One bidirectional host-to-LAN Ethernet connection can serve the receiver and a
+future transmitter; it does not mean the RX and TX RF chains are interchangeable.
+
+The proposed receive chain is dish → compatible PLL LNB → properly rated LNB
+power injector with DC-blocked SDR output → USB SDR → host. Converted RF and
+LNB supply DC share coax **only on the LNB leg**; no DC may reach an unprotected
+SDR. A normal SDR bias tee is insufficient for a typical LNB. Exact parts,
+voltage/current, polarisation, isolation and stability remain to be verified.
+This is local reception; Internet WebSDR observation uses a remote receiver and
+requires Internet access. Receive rules must be assessed for the actual site.
+
+Future TX has a separate chain: host → compatible modem → filtering/PA if
+justified → suitable 2.4 GHz feed. **LR2021 SDR operation at 2.4 GHz is UNVERIFIED**
+for this purpose; frequency overlap is not waveform compatibility. Sharing a
+dish requires a purpose-designed dual-band feed, never an ordinary splitter.
+
+Any narrowband coordination service remains a proposal requiring operator and
+regulatory assessment, not an authorised encrypted/commercial gateway. The
+[AMSAT-DL NB guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/)
+limit signals to 2.7 kHz (less in some segments), require appropriate operating
+practice and prohibit gateway traffic/relaying outside the specifically permitted
+disaster arrangements. Those arrangements require operator and regulatory
+permission, not merely a licence. Qualify waveform, occupied bandwidth, spectral
+purity, power control and simultaneous downlink monitoring before any TX approval.
+High-rate FLRC/FIPS transport is not enabled by this proposal.
+
+**Scope clarification:** a receive-only option is not ruled out by the existing
+balloon modem's capabilities or carrier readiness. This does not revise the
+balloon-only topology into an operational satellite relay. GEO coverage is
+footprint-limited, not global, and stationary pointing is not an always-on service
+guarantee. No such service or hardware readiness is established here.
+
+[Receive-first design and acceptance gates](../analysis/QO100-RECEIVE-FIRST.md)
+and the [README path overview](../../README.md#radio-paths-capabilities-and-limits)
+carry the implementation boundaries; the existing balloon Yagi/tracker requirements
+and all earlier hardware blockers remain unchanged.

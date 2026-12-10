@@ -2,6 +2,48 @@
 
 **A pico-balloon relay system: balloons acting as a bent pipe between base stations.**
 
+## Radio paths: capabilities and limits
+
+**Conceptual architecture, not a built or bench-verified station.** The optional
+QO-100 receiver uses off-the-shelf equipment independently of our carrier board.
+Solid arrows show proposed receive/data flow; dashed arrows show future TX or
+other developmental paths, not available services.
+
+```mermaid
+flowchart TD
+    SAT["QO-100 NB downlink: 10.4895–10.490 GHz"] --> DISH["Fixed receive dish"]
+    DISH --> LNB["Compatible PLL LNB; exact model unselected"]
+    LNB -->|"Coax: converted RF + DC only on LNB leg"| INJ["Properly rated LNB power injector"]
+    PSU["LNB supply: voltage/current/polarisation verified"] --> INJ
+    INJ -->|"DC-blocked RF; no DC into unprotected SDR"| SDR["USB SDR covering converted IF"]
+    SDR -->|"USB"| HOST["Linux host / Banana Pi"]
+    HOST <-->|"One bidirectional Ethernet connection"| LAN["LAN"]
+    HOST -.-> TX["Future compatible TX modem; LR2021 SDR at 2.4 GHz UNVERIFIED"]
+    TX -.-> FILTER["Filtering / PA only if justified and qualified"]
+    FILTER -.-> FEED["Suitable 2.4 GHz TX feed"]
+    FEED -.-> UP["QO-100 uplink: separate TX approval gates"]
+    RADIO["Existing project transceivers"] -.-> RELAY["Balloon relay: developmental"]
+    RELAY -.-> PEER["Peer station: not a ready service"]
+```
+
+Separate receive and transmit RF chains may share the host and its Ethernet
+connection. Sharing a dish requires a **purpose-designed dual-band feed**, never
+an ordinary splitter. A normal SDR bias tee is insufficient for a typical LNB;
+verify the selected supply and DC isolation before connecting equipment.
+
+| Path | What it can support / what it does not establish |
+|---|---|
+| Local QO-100 RX | Proposed receive-only observation; exact LNB/SDR selection and bench verification remain open. With a 9.75 GHz LNB LO, the NB IF is 739.5–740 MHz. Reception rules require site-specific assessment. |
+| Internet WebSDR | Remote observation depends on Internet access and someone else's receiver; it is **not our own radio reception**. |
+| Future QO-100 TX / coordination | Proposal only: waveform, hardware, licence and operator approval are separate gates. NB signals must be **≤2.7 kHz** (some segments narrower); this is **not a high-rate FLRC/FIPS gateway**. Gateway/relaying restrictions apply; no encrypted or commercial gateway authority is inferred. |
+| Balloon relay | Separate developmental radio path; no ready service or end-to-end throughput promise. |
+| Coverage / availability | QO-100's GEO footprint is **not global**; line of sight and station/service availability matter. **No always-on guarantee.** |
+
+See the [receive-first design and acceptance gates](docs/analysis/QO100-RECEIVE-FIRST.md)
+and [ADR-159 amendment](docs/adr/159-base-station-is-a-radio-modem.md#amendment--2026-12-10-optional-qo-100-receive-first-path).
+Sources: [AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/)
+and [BATC receiving/alignment guidance](https://wiki.batc.org.uk/Es%27hail-2_Basic_Information).
+
 ## Current hardware status — 24 November 2026
 
 **Five partially populated boards have arrived, as reported by the builder. These are prototypes, not flight-qualified hardware.**
