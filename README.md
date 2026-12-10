@@ -2,6 +2,60 @@
 
 **A pico-balloon relay system: balloons acting as a bent pipe between base stations.**
 
+## Receive first: QO-100 and balloon paths
+
+**PROPOSED wiring, not built or order-ready hardware.** The accepted progression is
+local QO-100 reception first; any transmit experiment is separate and **not approved
+or implemented**. The host (Banana Pi or computer) joins these independent paths:
+
+```text
+Router <==== ONE Ethernet link ====> Host (Banana Pi / computer)
+
+Local QO-100 RX (fixed pointing):
+  Fixed dish -> compatible PLL LNB
+                  | RF down the IF coax
+                  v
+  Protected LNB DC injector <- suitable protected LNB supply
+                  | DC-blocked SDR port: IF RF out
+                  v
+               USB SDR -> USB receive samples -> Host
+  Injector -> DC up the same coax to LNB (opposite RF direction)
+
+Host <--> custom ESP32-S3 / LR2021 balloon board
+Host <--> balloon tracker (separate control interface; selection pending)
+          Moving balloon antenna is independent of the fixed QO-100 dish
+
+Optional FUTURE QO-100 TX (not approved or implemented):
+Host -> supported TX interface -> 2.4 GHz filter / PA if needed
+     -> appropriate uplink feed / dish -> satellite
+
+Remote RX alternative: BATC WebSDR -> Internet -> host browser
+```
+
+- **Local RX:** the LNB downconverts roughly 10.49 GHz. With a 9.75 GHz LO,
+  10.4895–10.4900 GHz becomes **739.5–740 MHz IF**; choose an SDR covering that
+  range. No 10 GHz SDR or custom PCB is needed for the initial receiver. Verify
+  LNB supply, stability, polarisation, SDR input limits and DC isolation before
+  connecting; do not assume the SDR's own bias tee can power the LNB.
+- **Balloon path:** remains separate from satellite reception. LR2021 cannot
+  directly receive 10.49 GHz; downconversion can bring a signal into its tuning
+  range, but decoding also depends on modulation, bandwidth and stability and is
+  **unverified**. The first practical QO-100 receiver is the USB SDR, not a claim
+  that LR2021 cannot support any narrowband mode. Existing balloon LoRa/FLRC
+  waveforms are not eligible QO-100 NB waveforms.
+- **TX boundary:** a receive LNB does not transmit. A future uplink needs its own
+  compatible hardware, waveform, licensing and operator-rule review. Low-rate
+  public coordination/discovery is technically plausible, not permission for
+  automated discovery, encrypted transport or a commercial Internet gateway.
+- **Remote RX:** [BATC WebSDR](https://eshail.batc.org.uk/nb/) is an
+  Internet-dependent alternative, not validation of the local receive chain.
+  Observing a separately permitted future TX experiment there can be useful;
+  it grants no TX permission now and does not by itself qualify required monitoring.
+
+Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-station-is-a-radio-modem.md#accepted-amendment--2026-12-10-receive-first-qo-100-path),
+[hardware delivery roadmap](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md), and
+[AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/).
+
 ## Current hardware status — 24 November 2026
 
 **Five partially populated boards have arrived, as reported by the builder. These are prototypes, not flight-qualified hardware.**

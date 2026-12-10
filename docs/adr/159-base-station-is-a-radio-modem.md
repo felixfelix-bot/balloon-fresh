@@ -566,3 +566,72 @@ coax type/length/loss, power/thermal budget and later PA/dish interfaces remain
 unselected or unverified. No measured geometry, link margin, throughput or
 order-readiness result is asserted; validate these before selecting parts or
 implementing upgrades.
+
+## Accepted amendment — 2026-12-10: receive-first QO-100 path
+
+**User-authorised progression; documentation only. Wiring remains PROPOSED, not
+built, tested or order-ready. No purchase or transmission is authorised.** This
+amendment owns the QO-100 receive-first decision and supersedes any reading of the
+older Ethernet/shield discussion as requiring a second Ethernet hop or a custom
+PCB for initial satellite reception. It does not replace balloon/tracker work.
+
+### Decision and boundaries
+
+1. Start with an **external, independent fixed dish**, compatible PLL LNB,
+   protected LNB DC injector with a **DC-blocked SDR port**, IF-capable USB SDR
+   and host (Banana Pi or computer). The router has **one Ethernet link to the
+   host**. The host separately connects to the custom ESP32-S3/LR2021 balloon
+   board and tracker; their interface selection/qualification remains open.
+   The [README path diagram](../../README.md#receive-first-qo-100-and-balloon-paths)
+   shows RF, DC, USB and future TX separately.
+2. The receive LNB downconverts rather than transmits. For a **9.75 GHz LO**,
+   the 10.4895–10.4900 GHz NB downlink becomes **739.5–740 MHz IF**. This is
+   frequency arithmetic, not qualification of a selected LNB. No 10 GHz SDR or
+   custom PCB is required after that downconversion. DC travels from the
+   injector to the LNB along the coax, opposite received RF. Verify supply
+   requirements, protection, isolation, SDR input limits, LO stability and
+   polarisation/band selection before connecting anything; the SDR bias tee
+   must not be assumed suitable as an LNB supply.
+3. **Correct capability boundary:** LR2021 cannot directly receive 10.49 GHz.
+   Downconversion can put the signal inside its tuning range, but successful
+   decoding depends on modulation, bandwidth, stability and implementation;
+   narrowband compatibility is **unverified**. Do not equate tuning range with
+   decoding or claim that LR2021 is incapable of every narrowband mode. The
+   first practical receiver is the SDR. Existing balloon LoRa/FLRC waveforms
+   are not eligible QO-100 NB waveforms.
+4. Keep QO-100 fixed pointing independent of the moving balloon tracker for
+   simultaneous service. The earlier initial-Yagi decision remains the balloon
+   path, not a requirement to receive QO-100 using that Yagi or moving mount.
+5. A future TX branch would be **host -> supported TX interface -> 2.4 GHz
+   filter/PA if needed -> appropriate uplink feed/dish**. It is neither approved
+   nor implemented. A separately lawful, operator-permitted TX experiment
+   observed via [BATC WebSDR](https://eshail.batc.org.uk/nb/) is a valid future
+   experiment, not permission now. WebSDR depends on Internet access, cannot
+   validate the local receiver, and must not be assumed to satisfy operational
+   monitoring requirements without checking availability, latency and rules.
+6. Receive-first acceptance is **not encrypted-transport or commercial-gateway
+   approval**. Public low-rate coordination/discovery is technically plausible;
+   the actual traffic model, automation, operator rules and licensing are
+   independent gates. Consult the current [AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/)
+   before any TX, including waveform/bandwidth, gateway/relaying restrictions
+   and monitoring one's own downlink. No exemption or licence is assumed.
+
+### Consequences and verification still required
+
+Choose external RX first rather than delaying learning for a new PCB, attempting
+direct 10 GHz reception on LR2021, or treating an unverified narrowband decoder as
+the initial receiver. A demonstrated compliant decoder and qualified hardware
+could justify a later alternative; tuning arithmetic alone cannot.
+
+The [hardware delivery roadmap](../analysis/HARDWARE-DELIVERY-ROADMAP.md) remains
+the implementation checklist. Its receive-only expansion is tracked separately
+in [PR #802](https://github.com/felixfelix-bot/balloon-fresh/pull/802) (pending at
+this amendment's authoring); this accepted decision does not assert that work is
+merged or tested. Before declaring local RX working, select and document the
+actual chain, verify electrical safety/DC isolation, then record beacon reception
+and decoding, frequency drift, SNR, dropouts and USB capture continuity against
+predeclared acceptance criteria. These hardware tests are **not run** here.
+
+For future sessions: preserve the independent RX/balloon/TX paths and the one
+router-to-host Ethernet link. Documentation checks validate links/fences and the
+frequency calculation, not reception, TX permission, power safety or readiness.
