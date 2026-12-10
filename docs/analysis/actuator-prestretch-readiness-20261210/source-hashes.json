@@ -1,0 +1,6 @@
+{
+  "tracker/hardware/pressure-controller-core/generate.py": "7aa5878c5f6e22adf41c3b78310a03ba7ee41511ace015868270d080d5e06109",
+  "tracker/hardware/pressure-controller-core/core.kicad_sch": "6fd10237092f8046982cd1ba71fb3568b5273cf7c16e0f6344d0ece9fc4804c5",
+  "tracker/hardware/pressure-controller-core/core.xml": "3bfacefd6bfe6e253fb18d347425cf94afc477bc60e5d9720f7b98eeec0f2476",
+  "tracker/hardware/pressure-controller-core/routing/batch6.kicad_pcb": "1749eda03ac89f1d3d8d32c40758cdc68b58a7126513b61daa134ee4c5ce15c6"
+}
