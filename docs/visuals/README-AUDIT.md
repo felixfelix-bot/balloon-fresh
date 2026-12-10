@@ -3,6 +3,9 @@
 Scope: entire 594-line baseline README read at `a99d6ea1`; open PR list
 searched (up to 500 entries) for README/visual/QO/tracker overlaps: none found.
 This bounded image checkpoint is **not a completed per-product hardware audit**.
+Update 2026-12-10 (second pass): one targeted scene fix plus a read-only
+canonical-artifact evidence pass at `91971d9f`. The table below now records
+which products the evidence resolves and which stay explicitly unresolved.
 No PCB, firmware, physical hardware or other worktree was changed.
 
 ## Corrected in this checkpoint
@@ -35,23 +38,29 @@ No PCB, firmware, physical hardware or other worktree was changed.
 
 | Product / subject | Evidence to reconcile next |
 |---|---|
-| Flight hub | ADR-155 identifies v11 S3, while received boards are v10. Compare `tracker/hardware/hub_board_v11_stage1.kicad_pcb`, `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb`, v11 schematic, SSOT pinmap and manufactured v10 archive. Establish one canonical current artifact; these are candidates, not an asserted winner. |
-| Wing | `docs/boards/GALLERY.md` depicts `tracker/hardware/wing_board/wing_board_v9.kicad_pcb`. Reconcile later wing revisions, ADR-049 and actual manufactured batch; do not promote the old render. |
-| Base station | Gallery points to v1 placement; ADR-155 retires RP2040 routed boards. Reconcile current S3 schematic/netlist/PCB parity and regulator-v2 repairs with the live delivery roadmap. No current source-hashed PCB render is certified by this checkpoint. |
-| Power/regulator | Read current v2 source, netlist and independent board mapping against ADR-161 and `REGULATOR-V2-PINMAP-VERIFICATION.md`; inspect PR #807 power-budget independently. Do not copy roadmap PR-state prose as live truth. |
-| Pre-stretch | Roadmap explicitly requires `tracker/hardware/pressure-controller-core/routing/batch6.kicad_pcb`, not only earlier placement. Reconcile with accepted MCU and actuator-readiness gates. |
-| Moving tracker | Pin selected mechanics/controller revisions and licences, both-axis output feedback and interface decision. Scene is deliberately generic and is not a SatNOGS mechanical model. |
-| Current gallery | Once canonical artifacts are established, export matching board views with full source SHA256, command/tool versions and readiness captions. No source-qualified *current* gallery was generated here. Keep old gallery as archive. |
-| Historical tests/bench instructions | Check `feat/2g4-sweep` availability, release ZIP existence, make targets, serial timing claims and run-command working directories. README's test snippet nests `cd firmware/e80-stm32-bench/tools` after already entering the bench directory; repair in a separately exercised bench-doc pass. No flashing or RF run was attempted. |
+| Flight hub — **evidence checked, still unresolved** | ADR-155 establishes S3-WROOM-1U. Both v11 candidates carry that footprint but are not interchangeable: `tracker/hardware/hub_board_v11_stage1.kicad_pcb` (`09ae5819…578309`, 49 footprints / 730 segments) and `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb` (`84be500e…4d4dde`, 49 footprints / 2931 segments). Schematic `tracker/hardware/schematics/flight_board/v11_flight.kicad_sch` and `tracker/hardware/connectivity/v11_pinmap.reg` both name 1U, but no schematic/pinmap/board parity is proven. **No canonical winner; README now says so instead of implying v11 is done.** |
+| Wing — **unresolved, unchanged** | `docs/boards/GALLERY.md` depicts `tracker/hardware/wing_board/wing_board_v9.kicad_pcb` (`34f10377…fcd2fa`, 15 footprints / 20 segments). No later `wing_board_v*` exists; `wing_interconnect_v1.kicad_pcb` is a different board, not a successor. ADR-049 is **Proposed, not human-accepted**. Keep the v9 render archived, not canonical. |
+| Base station — **resolved as unresolved** | `base_station_v2.net` (`0710bd6d…58278b`) contains S3-WROOM-1U, but `base_station_v1_placed.kicad_pcb` and `base_station_v1_placed_v2.kicad_pcb` (`095d0278…6afe61af`) and `base_station_v1.kicad_sch` all still contain RP2040, zero routing. The “v2” placement filename is not an S3 implementation. No S3 PCB or parity exists, and none is claimed. |
+| Power/regulator — **source only, board open** | ADR-158 settles TPS62163DSGR fixed 5 V; ADR-161 governs corrected pin maps. Generator/verification report show pads repaired **in source**; `REGULATOR-V2-PINMAP-VERIFICATION.md` leaves board parity and qualification pending, and ADR-158 says R_FB1/R_FB2 are not fitted while the v2 source still carries a 0 Ω R_FB1 to GND. PR #807 state not re-checked here. |
+| Pre-stretch — **candidate only** | `pressure-controller-core/routing/batch6.kicad_pcb` (`1749eda0…ce15c6`, 26 footprints / 136 segments) is the roadmap-named candidate, but it carries ESP32-S3-WROOM-1 (**not 1U**) and TPS62160DSGR; actuator protection, firmware and physical gates stay open. |
+| Moving tracker — **open, scene stays conceptual** | ADR-160 fixes both-axis output-shaft feedback; the AS5601 family is a candidate, not a part decision. Mechanic revisions, licences, interface and subordinate-MCU exception remain open per the delivery roadmap. |
+| Current gallery — **remains deferred** | No canonical artifact won, so no new source-qualified gallery was generated. README and the gallery page label the v9 gallery historical; hashes above are of candidate files, not an endorsement. |
+| Historical tests/bench instructions — **partly resolved** | The nested `cd` was removed: section 9 now runs every command from the repository root with `make -C` / explicit `tools/` paths, and the suite path was corrected to `firmware/e80-stm32-bench/tools/` (the `tests/` tree is C only). Verified without hardware: `make -n` for `firmware`, `test-host`, `range-dry-run` all resolve; `pytest tools/` collected 1243 pass / 8 skip with **two pre-existing failures** (`test_giftwrap_single_path.py::test_kind_constant_definitions_are_pinned`, `cvm_relay_test.py` fixture error) that are documented in the README rather than hidden. `feat/2g4-sweep` branch existence, release ZIP contents and serial-timing claims: **not re-verified**. No flashing or RF run. |
 | Broader claims | Audit historical cost curve provenance, feature/throughput and FIPS reference claims against their exact artifact revisions; not revalidated by visual work. |
 
 ## Visual review boundary
 
-Topology: one correction cycle; final vision verdict **CLEAN**. Scene: two
-correction cycles, then stopped at limit. Residue: silver SDR blends with the
-open enclosure and is partly obscured by badge 02. Parent review confirmed
-all equipment groups, no clipping or misleading drawn connections; individual
-SDR visibility remains incomplete. Neither vision tool response exposed a
+Topology: one correction cycle; final vision verdict **CLEAN** (unchanged).
+
+Scene: the residual SDR obscuration was fixed by one targeted pass, not an
+aesthetic rewrite — the SDR module is now drawn exploded above its seat with a
+stem to the mounting position and its own badge `02a`, so the enclosure and
+badge 02 no longer hide it. The scene key and README caption say "exploded
+(02a)". The balloons' antenna legend no longer says "nondirectional": it reads
+"Small wire antennas (schematic)", matching the plain wire segments actually
+drawn. Vision verdict after this pass: SDR clearly visible, no clipping, no
+text collisions, no misleading connections. Renderer text-bounds/collision
+guards still assert mechanically (29 text boxes, zero collisions). Neither vision tool response exposed a
 served model ID, so none is claimed. Text bounds and pairwise text collisions
 are mechanically guarded in the renderers, not inferred from vision.
 

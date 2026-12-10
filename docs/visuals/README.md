@@ -45,10 +45,11 @@ refreshing hashes; do not make a changed image silently pass by rewriting hashes
   transmit is guaranteed. Balloon radio is developmental.
 - Scene distances are compressed; GEO is a separate inset. Balloons and antennas
   are illustrative shapes, not engineering dimensions or an antenna selection.
-- [Audit and review residue](README-AUDIT.md): topology final CLEAN; scene SDR
-  visibility incomplete after the two-cycle limit. Phone users should tap/zoom
-  the landscape scene. Both full PNGs were reviewed using vision; model ID was
-  not exposed by the tool. SHA256SUMS identifies the reviewed bytes.
+- [Audit and review residue](README-AUDIT.md): topology final CLEAN; the scene
+  draws the SDR exploded above its seat (badge 02a) so it is no longer hidden by
+  the enclosure. Phone users should tap/zoom the landscape scene. Both full PNGs
+  were reviewed using vision; model ID was not exposed by the tool. SHA256SUMS
+  identifies the reviewed bytes.
 
 No new board gallery is claimed: selecting canonical current product artifacts
 and rendering them with source hashes is explicitly deferred in the audit.

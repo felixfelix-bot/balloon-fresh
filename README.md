@@ -18,9 +18,10 @@ Solid lines: proposed RX/data; amber: LNB DC only; dashed: pending or gated.*
 **Concept render — not a photograph; not to scale; hardware unverified.**
 Reused concepts: host/router and separate balloon radio/tracker roles. Proposed:
 local dish/LNB/injector/SDR receiver. Exact parts, enclosure and mechanics are
-illustrative, not CAD-qualified. The SDR is partly obscured in this scene;
-use the topology above for wiring, not the scene. The GEO inset is deliberately
-separate; distances are compressed and no balloon-to-satellite link is implied.
+illustrative, not CAD-qualified. The SDR is drawn exploded above the enclosure
+(badge 02a) so its seat stays visible; use the topology above for wiring, not
+the scene. The GEO inset is deliberately separate; distances are compressed and
+no balloon-to-satellite link is implied.
 [Sources, reproduction commands, hashes and review limits](docs/visuals/README.md).
 
 
@@ -64,7 +65,7 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 | Evidence layer | What is established |
 |---|---|
 | Architecture chosen | **ESP32-S3-WROOM-1U** for new fleet designs ([ADR-155](docs/adr/155-esp32-s3-is-the-fleet-mcu.md)); C3/RP2040 bench hardware below is historical, not the new fleet MCU. |
-| PCB implemented | ADR-155 identifies the flight hub v11 S3 implementation and supersedes RP2040 base-station layouts. A chosen architecture does not upgrade old PCB files. Current per-product artifact/render reconciliation remains [open](docs/visuals/README-AUDIT.md). |
+| PCB implemented | **No canonical current PCB is established.** Two distinct v11 hub candidates exist (`tracker/hardware/hub_board_v11_stage1.kicad_pcb`, `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb`); no schematic/pinmap/board parity is proven for either. The base-station placement/schematic files still contain RP2040, superseded by ADR-155. See [README audit](docs/visuals/README-AUDIT.md) for per-product evidence and SHA256 values. |
 | Physical boards received | Builder-reported partially populated **v10** batch below; not evidence that v11 or the chosen base-station architecture was manufactured. |
 | Verified readiness | Bring-up, radio operation and flight qualification for the received batch remain unverified. See [delivery gates](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md). |
 
@@ -501,21 +502,25 @@ Fields: `mod` (flrc/lora), `sf` (LoRa spreading factor), `bw` (bandwidth kHz),
 
 ## 9. Development & Testing
 
+All commands below run from the repository root; none flashes a board or keys a radio.
+
 ```bash
-# Firmware build
-cd firmware/e80-stm32-bench
-make firmware          # Cross-compile with arm-none-eabi-gcc
+# Firmware build (cross-compile with arm-none-eabi-gcc)
+make -C firmware/e80-stm32-bench firmware
 
 # Host unit tests (uses system gcc)
-make test-host
+make -C firmware/e80-stm32-bench test-host
 
-# Run pytest suite
-cd firmware/e80-stm32-bench/tools
-python3 -m pytest ../tests/ -v
+# Bench pytest suites (they live in the bench tools/ tree, not tests/)
+python3 -m pytest firmware/e80-stm32-bench/tools/ -v
 
-# Run a dry-run of the range test (prints schedule, no hardware)
-make range-dry-run
+# Dry-run of the range test (prints the schedule only, no hardware)
+make -C firmware/e80-stm32-bench range-dry-run
 ```
+
+Two bench tests currently fail on `master` for unrelated reasons
+(`test_giftwrap_single_path.py::test_kind_constant_definitions_are_pinned` and a
+`cvm_relay_test.py` fixture error); they are not caused by this README change.
 
 ---
 

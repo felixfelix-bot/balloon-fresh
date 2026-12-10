@@ -95,7 +95,11 @@ box(ax,(-1.65,-.48,.26),(2.8,.10,1.35),'#738b9e')
 box(ax,(-1.40,-1.85,.27),(1.2,.95,.30),'#5cb6b0')
 for x in np.linspace(-1.28,-.35,7):
     box(ax,(x,-1.73,.57),(.045,.65,.06),'#9cddd3')
-box(ax,(.04,-1.95,.27),(.8,.43,.27),'#b6c8d6')
+# SDR raised in an exploded view above its seat so the enclosure and badge 02
+# cannot hide it; the stem marks the intended mounting position.
+box(ax,(.04,-1.95,1.42),(.8,.43,.27),'#b6c8d6')
+box(ax,(.12,-1.88,1.69),(.64,.29,.06),'#cfdde8')
+tube(ax,(.44,-1.735,.30),(.44,-1.735,1.42),.022,'#f1cd83')
 box(ax,(.19,-1.26,.27),(.58,.42,.33),'#d7a455')
 for x,y in [(.15,-1.97),(.65,-1.97),(.3,-1.29)]:
     tube(ax,(x,y,.42),(x,y-.13,.42),.045,'#f1cd83')
@@ -155,10 +159,10 @@ label(.74,.85,'DISTANT GEO  /  SEPARATE INSET',10,weight='bold')
 label(.74,.665,'QO-100 · regional footprint, not global',10,color=MUTED)
 label(.735,.61,'SCENE KEY',12,color='#79d0c8',weight='bold')
 entries=[('01','Fixed dish + LNB','Local QO-100 RX direction; untested.'),
-         ('02','Open station enclosure','Host · SDR · DC injector (gold).'),
+         ('02','Open station enclosure','Host · SDR (exploded 02a) · DC injector.'),
          ('03','Local router','Ethernet to host; wiring omitted.'),
          ('04','Moving Yagi tracker + radio','Balloon tracking; interface pending.'),
-         ('05','Developmental balloons','Small nondirectional wire antennas.')]
+         ('05','Developmental balloons','Small wire antennas (schematic).')]
 for i,(number,title,sub) in enumerate(entries):
     y=.562-i*.086
     label(.738,y,number,12,color='#f1c276',weight='bold')
@@ -174,7 +178,8 @@ for number, point, offset in [ ('01',(-3.6,1.05,3.4),(-55,18)),
                                ('02',(-.25,-1.4,.8),(0,-55)),
                                ('03',(-3.2,-2.1,.6),(-58,-20)),
                                ('04',(3,0,2.6),(65,5)),
-                               ('05',(.8,2.2,6.8),(-70,35))]:
+                               ('05',(.8,2.2,6.8),(-70,35)),
+                               ('02a',(.44,-1.735,1.78),(0,26))]:
     px,py,_=proj3d.proj_transform(*point,ax.get_proj())
     screen=ax.transData.transform((px,py))
     fx,fy=fig.transFigure.inverted().transform(screen+np.array(offset))
