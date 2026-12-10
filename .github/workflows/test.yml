@@ -7,6 +7,23 @@ on:
     branches: [main, master]
 
 jobs:
+  prestretch-readiness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pytest
+      - name: Validate explicit not-ready contract (not release approval)
+        run: python scripts/check_prestretch_readiness.py
+      - name: Real commit and release refusal controls (no skips)
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          python -m pytest tests/test_prestretch_readiness.py tests/test_prestretch_actuator_presence.py -q --junitxml="$RUNNER_TEMP/prestretch.xml"
+          python -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/prestretch.xml"); t=r.findall(".//testcase"); print(f"prestretch controls: {len(t)} cases"); assert len(t) == 21 and not r.findall(".//skipped"), "prestretch controls missing/skipped"'
+
   test:
     runs-on: ubuntu-latest
 
