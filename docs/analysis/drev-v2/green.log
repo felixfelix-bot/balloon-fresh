@@ -1,0 +1,4 @@
+python3 -m pytest tests/test_base_station_v2_drev.py tests/test_netlist_v2_contract.py -q
+.................                                                        [100%]
+17 passed in 0.12s
+exit_code=0

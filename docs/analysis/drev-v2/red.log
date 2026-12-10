@@ -1,0 +1,266 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+____________ test_drev_anode_at_raw_cathode_at_protected[committed] ____________
+
+source = 'committed'
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-2659/test_drev_anode_at_raw_cathode0')
+
+    @pytest.mark.parametrize("source", ["committed", "generated"])
+    def test_drev_anode_at_raw_cathode_at_protected(source, tmp_path):
+        if source == "committed":
+            text = (BASE / "base_station_v2.net").read_text()
+        else:
+            generator = tmp_path / "gen_base_station_netlist_v2.py"
+            shutil.copyfile(BASE / generator.name, generator)
+            result = subprocess.run([sys.executable, str(generator)], capture_output=True, text=True)
+            assert result.returncode == 0, result.stdout + result.stderr
+            text = (tmp_path / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+____________ test_drev_anode_at_raw_cathode_at_protected[generated] ____________
+
+source = 'generated'
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-2659/test_drev_anode_at_raw_cathode1')
+
+    @pytest.mark.parametrize("source", ["committed", "generated"])
+    def test_drev_anode_at_raw_cathode_at_protected(source, tmp_path):
+        if source == "committed":
+            text = (BASE / "base_station_v2.net").read_text()
+        else:
+            generator = tmp_path / "gen_base_station_netlist_v2.py"
+            shutil.copyfile(BASE / generator.name, generator)
+            result = subprocess.run([sys.executable, str(generator)], capture_output=True, text=True)
+            assert result.returncode == 0, result.stdout + result.stderr
+            text = (tmp_path / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+___________________ test_gate_rejects_single_fault[reversed] ___________________
+
+fault = 'reversed'
+
+    @pytest.mark.parametrize("fault", ["reversed", "missing", "wrong_part", "wrong_footprint", "duplicate"])
+    def test_gate_rejects_single_fault(fault):
+        text = (BASE / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+___________________ test_gate_rejects_single_fault[missing] ____________________
+
+fault = 'missing'
+
+    @pytest.mark.parametrize("fault", ["reversed", "missing", "wrong_part", "wrong_footprint", "duplicate"])
+    def test_gate_rejects_single_fault(fault):
+        text = (BASE / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+__________________ test_gate_rejects_single_fault[wrong_part] __________________
+
+fault = 'wrong_part'
+
+    @pytest.mark.parametrize("fault", ["reversed", "missing", "wrong_part", "wrong_footprint", "duplicate"])
+    def test_gate_rejects_single_fault(fault):
+        text = (BASE / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+_______________ test_gate_rejects_single_fault[wrong_footprint] ________________
+
+fault = 'wrong_footprint'
+
+    @pytest.mark.parametrize("fault", ["reversed", "missing", "wrong_part", "wrong_footprint", "duplicate"])
+    def test_gate_rejects_single_fault(fault):
+        text = (BASE / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+__________________ test_gate_rejects_single_fault[duplicate] ___________________
+
+fault = 'duplicate'
+
+    @pytest.mark.parametrize("fault", ["reversed", "missing", "wrong_part", "wrong_footprint", "duplicate"])
+    def test_gate_rejects_single_fault(fault):
+        text = (BASE / "base_station_v2.net").read_text()
+>       check_drev(text)
+
+tests/test_base_station_v2_drev.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '(export (version "E")\n  (design\n    (source "base_station_v2")\n    (tool "gen_base_station_netlist.py")\n  )\n  (c...de "33") (name "VIN_RAW")\n      (node (ref "D_REV") (pin "1"))\n      (node (ref "J_PWR") (pin "1"))\n    )\n  )\n)\n'
+
+    def check_drev(text):
+        identities = re.findall(
+            r'\(comp \(ref "D_REV"\)\s*\(value "([^"]+)"\)\s*\(footprint "([^"]+)"\)', text)
+        assert identities == [("SS34 reverse protection", "Diode_SMD:D_SMA")], identities
+        pins = {}
+        for name, body in re.findall(
+                r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\n    \)', text, re.S):
+            for pin in re.findall(r'\(node \(ref "D_REV"\) \(pin "([^"]+)"\)\)', body):
+                assert pin not in pins, f"duplicate D_REV pad {pin}"
+                pins[pin] = name
+>       assert pins == EXPECTED, f"D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {pins}"
+E       AssertionError: D_REV must have 1/K=VIN_PROT, 2/A=VIN_RAW; got {'2': 'VIN_PROT', '1': 'VIN_RAW'}
+E       assert {'2': 'VIN_PR...1': 'VIN_RAW'} == {'1': 'VIN_PR...2': 'VIN_RAW'}
+E         
+E         Differing items:
+E         {'2': 'VIN_PROT'} != {'2': 'VIN_RAW'}
+E         {'1': 'VIN_RAW'} != {'1': 'VIN_PROT'}
+E         Use -v to get more diff
+
+tests/test_base_station_v2_drev.py:30: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_base_station_v2_drev.py::test_drev_anode_at_raw_cathode_at_protected[committed]
+FAILED tests/test_base_station_v2_drev.py::test_drev_anode_at_raw_cathode_at_protected[generated]
+FAILED tests/test_base_station_v2_drev.py::test_gate_rejects_single_fault[reversed]
+FAILED tests/test_base_station_v2_drev.py::test_gate_rejects_single_fault[missing]
+FAILED tests/test_base_station_v2_drev.py::test_gate_rejects_single_fault[wrong_part]
+FAILED tests/test_base_station_v2_drev.py::test_gate_rejects_single_fault[wrong_footprint]
+FAILED tests/test_base_station_v2_drev.py::test_gate_rejects_single_fault[duplicate]
+7 failed in 5.56s
+exit_code=1

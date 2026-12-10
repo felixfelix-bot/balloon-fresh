@@ -1,0 +1,148 @@
+........................................................................ [  6%]
+................................ssssss.................................. [ 12%]
+...........................................................ssssss....... [ 18%]
+.....................................ssss..ss........................... [ 24%]
+.................................ssssss................................. [ 30%]
+.........................................................s.............. [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+.....................................................sssssssss.......... [ 55%]
+.............sssss...................................................... [ 61%]
+.....ssssssss..................s.........................s.............. [ 67%]
+........................................................................ [ 73%]
+............F........................................................... [ 80%]
+..F.............................................FF...................... [ 86%]
+........................................................................ [ 92%]
+...............s.ssssss................................................. [ 98%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_blocked_readiness_does_not_emit_bare_result_pass _____________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-2664/test_blocked_readiness_does_no0')
+
+    @pytest.mark.skipif(pcbnew is None, reason="needs pcbnew")
+    def test_blocked_readiness_does_not_emit_bare_result_pass(tmp_path):
+        b = pcbnew.BOARD()
+        for x1, y1, x2, y2 in [(0, 0, 30, 0), (30, 0, 30, 20), (30, 20, 0, 20), (0, 20, 0, 0)]:
+            s = pcbnew.PCB_SHAPE(b)
+            s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            s.SetStart(pcbnew.VECTOR2I(int(pcbnew.FromMM(x1)), int(pcbnew.FromMM(y1))))
+            s.SetEnd(pcbnew.VECTOR2I(int(pcbnew.FromMM(x2)), int(pcbnew.FromMM(y2))))
+            s.SetLayer(pcbnew.Edge_Cuts)
+            b.Add(s)
+        p = tmp_path / "clean.kicad_pcb"
+        b.Save(str(p))
+        r = subprocess.run([sys.executable, GATE, "--readiness", str(p)],
+                           capture_output=True, text=True)
+        assert r.returncode != 0, "no assembly evidence must fail readiness"
+>       assert "ASSEMBLY EVIDENCE: BLOCKED" in r.stdout
+E       assert 'ASSEMBLY EVIDENCE: BLOCKED' in "REFUSED: pcbnew unavailable (No module named 'pcbnew'); this gate needs KiCad's python\n"
+E        +  where "REFUSED: pcbnew unavailable (No module named 'pcbnew'); this gate needs KiCad's python\n" = CompletedProcess(args=['/home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3', '/home/c08r4d0r/worktrees/balloon-drev-...rncode=2, stdout="REFUSED: pcbnew unavailable (No module named 'pcbnew'); this gate needs KiCad's python\n", stderr='').stdout
+
+tests/test_pr673_review_fixes.py:175: AssertionError
+__________________________ test_rf_port_gate_controls __________________________
+
+    def test_rf_port_gate_controls():
+        """pytest entry point. The controls are also runnable directly (see __main__) because the
+        self-test step in ci-host-tests.yml invokes this file as a script.
+    
+        WHY THE GUARD MATTERS: pytest collects every test_*.py in tests/, so without the
+        __main__ guard this module executed at import time on a runner with no pcbnew and aborted
+        collection with SystemExit(1) -- INTERNALERROR, "no tests ran". The gate was fine; the
+        test file was written as a script and collected as a module.
+    
+        WHY skip AND NOT fail: the `test` job deliberately runs WITHOUT native KiCad, to prove the
+        stdlib-only parts of the repo still work there. The gate needs pcbnew to read a board, so in
+        that job it cannot reach a verdict. Skipping is honest -- the controls are run for real in
+        pcb-pipeline, which does have pcbnew. Reporting a failure here would be reporting an
+        environment fact as a defect.
+        """
+        import pytest
+        try:
+            import pcbnew  # noqa: F401
+        except Exception:
+            pytest.skip("pcbnew not available in this job; the controls run for real in pcb-pipeline")
+        results = run_controls()
+>       assert report(results) is True
+E       assert False is True
+E        +  where False = report([('C1 module-only, no jack -> must PASS', 2, 0, 'REFUSED: pcbnew is not importable, so no board can be examined'), ('C... closed."), ('C3 missing file -> must REFUSE', 2, 2, 'REFUSED: pcbnew is not importable, so no board can be examined')])
+
+tests/test_rf_port_gate.py:139: AssertionError
+----------------------------- Captured stdout call -----------------------------
+control                            rc     want   verdict
+------------------------------------------------------------------------------
+C1 module-only, no jack -> must PASS 2      0      *** WRONG ***
+      REFUSED: pcbnew is not importable, so no board can be examined
+C2 RF copper to our SMA jack -> must FAIL 2      1      *** WRONG ***
+      REFUSED: pcbnew unavailable (No module named 'pcbnew'). Failing closed.
+C3 missing file -> must REFUSE     2      2      OK
+      REFUSED: pcbnew is not importable, so no board can be examined
+
+CONTROLS: BROKEN -- do not trust this gate
+________________ test_esp32_is_refused_before_rp2040_pin_checks ________________
+
+    def test_esp32_is_refused_before_rp2040_pin_checks():
+        pytest.importorskip('pcbnew')
+        result = subprocess.run([sys.executable, str(ROOT / 'tracker/hardware/rp2040_pad_gate.py'),
+            str(ROOT / 'tracker/hardware/hub_board_v11_stage1.kicad_pcb'), 'U1'],
+            capture_output=True, text=True, cwd=ROOT)
+        assert result.returncode == 2, result.stdout
+>       assert 'ESP32-S3-WROOM-1U' in result.stdout
+E       AssertionError: assert 'ESP32-S3-WROOM-1U' in 'REFUSED: pcbnew is not importable, so no board can be examined\n'
+E        +  where 'REFUSED: pcbnew is not importable, so no board can be examined\n' = CompletedProcess(args=['/home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3', '/home/c08r4d0r/worktrees/balloon-drev-....kicad_pcb', 'U1'], returncode=2, stdout='REFUSED: pcbnew is not importable, so no board can be examined\n', stderr='').stdout
+
+tests/test_rp2040_identity.py:15: AssertionError
+________________________ test_rp2040_pad_gate_controls _________________________
+
+    def test_rp2040_pad_gate_controls():
+        """pytest entry point. Rebuilt from scratch so the test does not depend on import-time
+        side effects, and skipped where pcbnew is absent (the `test` job deliberately has no KiCad;
+        these controls run for real in pcb-pipeline)."""
+        import pytest
+        try:
+            import pcbnew  # noqa: F401
+        except Exception:
+            pytest.skip("pcbnew not available in this job; controls run for real in pcb-pipeline")
+    
+        os.makedirs(OUT, exist_ok=True)
+        build(GOOD, c1)
+        build(BAD, c2)
+    
+        results.clear()
+        for board, name, want in (
+            (c1, "C1 datasheet-correct board -> PASS", 0),
+            (c2, "C2 DVDD grounded -> FAIL", 1),
+            (os.path.join(OUT, "nope.kicad_pcb"), "C3 missing file -> REFUSE", 2),
+        ):
+            rc, last = run(board)
+            results.append((name, rc, want, last))
+>       assert report() is True
+E       assert False is True
+E        +  where False = report()
+
+tests/test_rp2040_pad_gate.py:120: AssertionError
+----------------------------- Captured stdout call -----------------------------
+control                                rc   want  verdict
+--------------------------------------------------------------------------------
+C1 datasheet-correct board -> PASS     2    0     *** WRONG ***
+      REFUSED: pcbnew is not importable, so no board can be examined
+C2 DVDD grounded -> FAIL               2    1     *** WRONG ***
+      REFUSED: pcbnew is not importable, so no board can be examined
+C3 missing file -> REFUSE              2    2     OK
+      REFUSED: pcbnew is not importable, so no board can be examined
+
+CONTROLS: BROKEN -- do not trust this gate
+=============================== warnings summary ===============================
+../../../../usr/lib/python3/dist-packages/pcbnew.py:63
+  /usr/lib/python3/dist-packages/pcbnew.py:63: DeprecationWarning: The SWIG-based Python interface to the PCB editor is deprecated and will be removed in a future version of KiCad.  Please plan to move to the new IPC API and/or make use of the kicad-cli tool for your KiCad automation needs.
+    warnings.warn("The SWIG-based Python interface to the PCB editor is deprecated and will be removed "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_pr673_review_fixes.py::test_blocked_readiness_does_not_emit_bare_result_pass
+FAILED tests/test_rf_port_gate.py::test_rf_port_gate_controls - assert False ...
+FAILED tests/test_rp2040_identity.py::test_esp32_is_refused_before_rp2040_pin_checks
+FAILED tests/test_rp2040_pad_gate.py::test_rp2040_pad_gate_controls - assert ...
+4 failed, 1110 passed, 57 skipped, 1 warning in 319.02s (0:05:19)
+
+exit_code=1

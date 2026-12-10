@@ -1,0 +1,119 @@
+make test-unit
+Makefile:393: warning: overriding recipe for target 'decode'
+Makefile:248: warning: ignoring old recipe for target 'decode'
+Makefile:403: warning: overriding recipe for target 'decode-hex'
+Makefile:259: warning: ignoring old recipe for target 'decode-hex'
+Makefile:419: warning: overriding recipe for target 'zip-capture'
+Makefile:269: warning: ignoring old recipe for target 'zip-capture'
+Makefile:720: warning: overriding recipe for target 'debug-esp32'
+Makefile:643: warning: ignoring old recipe for target 'debug-esp32'
+Makefile:774: warning: overriding recipe for target 'sweep-esp32'
+Makefile:697: warning: ignoring old recipe for target 'sweep-esp32'
+python3 -m pytest tests/test_phase_sync.py tests/test_rmc_parser.py tests/test_c_host.py \
+	tests/test_flrc_bt05_parity.py tests/test_c3_tx_hotloop_p02.py tests/test_pcb_track_import.py -v --tb=short -m "not hardware"
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.1.1, pluggy-1.7.0 -- /home/c08r4d0r/.hermes/hermes-agent/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/c08r4d0r/worktrees/balloon-drev-20261210
+configfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)
+plugins: anyio-4.15.1, labgrid-26.0.1, timeout-2.4.0, asyncio-1.4.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 94 items
+
+tests/test_phase_sync.py::TestPhaseComputation::test_interleave_phase_count PASSED [  1%]
+tests/test_phase_sync.py::TestPhaseComputation::test_cycle_length_consistent PASSED [  2%]
+tests/test_phase_sync.py::TestPhaseComputation::test_phase_from_utc PASSED [  3%]
+tests/test_phase_sync.py::TestPhaseComputation::test_phase_advances_with_time PASSED [  4%]
+tests/test_phase_sync.py::TestPhaseComputation::test_phase_wraps_correctly PASSED [  5%]
+tests/test_phase_sync.py::TestInterleaveDefault::test_tx_interleave_default PASSED [  6%]
+tests/test_phase_sync.py::TestInterleaveDefault::test_rx_interleave_default PASSED [  7%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_with_fix PASSED [  8%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_without_fix PASSED [  9%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_minimal_fields PASSED [ 10%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_malformed PASSED [ 11%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_time_empty PASSED [ 12%]
+tests/test_rmc_parser.py::TestRMCTimeParsing::test_rmc_date_extraction_without_fix PASSED [ 13%]
+tests/test_c_host.py::TestErasure::test_erasure_host PASSED              [ 14%]
+tests/test_c_host.py::TestTDMA::test_tdma_host PASSED                    [ 15%]
+tests/test_c_host.py::TestNostrStore::test_nostr_store_host PASSED       [ 17%]
+tests/test_c_host.py::TestMicroECC::test_micro_ecc_host PASSED           [ 18%]
+tests/test_c_host.py::TestFIPSTransport::test_fips_transport_host PASSED [ 19%]
+tests/test_c_host.py::TestUartTelemetryProtocol::test_uart_telemetry_host PASSED [ 20%]
+tests/test_c_host.py::TestWirehair::test_wirehair_host PASSED            [ 21%]
+tests/test_c_host.py::TestPipeline::test_pipeline_host PASSED            [ 22%]
+tests/test_c_host.py::TestTelemetry::test_telemetry_host PASSED          [ 23%]
+tests/test_c_host.py::TestGPS::test_gps_nmea_host PASSED                 [ 24%]
+tests/test_c_host.py::TestFrag::test_frag_host PASSED                    [ 25%]
+tests/test_c_host.py::TestBMP280::test_bmp280_host PASSED                [ 26%]
+tests/test_c_host.py::TestAntennaSwitch::test_antenna_switch_host PASSED [ 27%]
+tests/test_c_host.py::TestSKY66112::test_sky66112_host PASSED            [ 28%]
+tests/test_c_host.py::TestCLI::test_cli_host PASSED                      [ 29%]
+tests/test_c_host.py::TestPowerManager::test_power_manager_host PASSED   [ 30%]
+tests/test_c_host.py::TestPowerManager::test_power_manager_guard_v1 PASSED [ 31%]
+tests/test_c_host.py::TestPowerManager::test_power_manager_guard_v2 PASSED [ 32%]
+tests/test_c_host.py::TestMeshAdapter::test_mesh_adapter_host PASSED     [ 34%]
+tests/test_c_host.py::TestEndToEnd::test_e2e_host PASSED                 [ 35%]
+tests/test_c_host.py::TestBlossomDatagram::test_blossom_datagram_host PASSED [ 36%]
+tests/test_c_host.py::TestStratoRelayMesh::test_stratorelay_mesh_host PASSED [ 37%]
+tests/test_c_host.py::TestRp2040PRBS::test_rp2040_prbs PASSED            [ 38%]
+tests/test_c_host.py::TestRp2040PRBS6Wiring::test_rp2040_prbs6_wiring PASSED [ 39%]
+tests/test_c_host.py::TestE28RangeConsole::test_e28_range_console_host PASSED [ 40%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_tx_source_exists PASSED [ 41%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_rx_source_exists PASSED [ 42%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_tx_uses_bt05 PASSED [ 43%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_esp32_rx_uses_bt05 PASSED [ 44%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_rp2040_rx_raw_uses_bt05 PASSED [ 45%]
+tests/test_flrc_bt05_parity.py::TestP05Esp32ModParamsBt05::test_no_bt10_left_in_the_three_link_files PASSED [ 46%]
+tests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_all_flrc_mod_params_are_bt05 PASSED [ 47%]
+tests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_esp32_and_rp2040_bt_and_cr_match PASSED [ 48%]
+tests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_esp32_matches_rp2040_exactly PASSED [ 50%]
+tests/test_flrc_bt05_parity.py::TestP05CrossPlatformParity::test_byte3_decodes_to_cr_none_and_bt05 PASSED [ 51%]
+tests/test_flrc_bt05_parity.py::TestP05Docs::test_no_doc_claims_bt10_is_the_value_in_use PASSED [ 52%]
+tests/test_flrc_bt05_parity.py::TestP05Docs::test_spi_protocol_reference_states_bt05_on_both_platforms PASSED [ 53%]
+tests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_clear_errors_is_unconditional PASSED [ 54%]
+tests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_clears_irq_latch PASSED [ 55%]
+tests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_clears_tx_fifo PASSED [ 56%]
+tests/test_c3_tx_hotloop_p02.py::TestP02RecoveryBranch::test_recovery_records_failure_evidence PASSED [ 57%]
+tests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_region_reaches_past_the_poll PASSED [ 58%]
+tests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_does_not_clear_errors_or_fifo_per_packet PASSED [ 59%]
+tests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_keeps_clear_irq_before_write PASSED [ 60%]
+tests/test_c3_tx_hotloop_p02.py::TestP02HotLoopStaysLean::test_hot_loop_has_exactly_one_clear_irq_and_no_other_clear PASSED [ 61%]
+tests/test_c3_tx_hotloop_p02.py::TestP02HeaderMatchesCode::test_header_does_not_claim_an_irq_bit_poll PASSED [ 62%]
+tests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_strip_comments_keeps_string_literals_intact PASSED [ 63%]
+tests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_strip_comments_handles_block_comments_and_escapes PASSED [ 64%]
+tests/test_c3_tx_hotloop_p02.py::TestP02ExtractionHelpers::test_brace_span_ignores_braces_in_comments_and_literals PASSED [ 65%]
+tests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_tx_done_stats_marker_present PASSED [ 67%]
+tests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_tx_done_stats_reports_failure_detail PASSED [ 68%]
+tests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_progress_line_every_250_packets_restored PASSED [ 69%]
+tests/test_c3_tx_hotloop_p02.py::TestP02BurstSummaryRestored::test_reset_tx_result_marker_present PASSED [ 70%]
+tests/test_pcb_track_import.py::TestCoordinateTransform::test_dsn_um_to_kicad_nm_inverts_y PASSED [ 71%]
+tests/test_pcb_track_import.py::TestCoordinateTransform::test_transform_reproduces_every_placed_footprint PASSED [ 72%]
+tests/test_pcb_track_import.py::TestDegenerateCollapse::test_dsn_really_contains_degenerate_geometry PASSED [ 73%]
+tests/test_pcb_track_import.py::TestDegenerateCollapse::test_histogram_partitions_without_overlap PASSED [ 74%]
+tests/test_pcb_track_import.py::TestDegenerateCollapse::test_collapse_threshold_has_margin PASSED [ 75%]
+tests/test_pcb_track_import.py::TestDegenerateCollapse::test_collapse_drops_stubs_and_keeps_real_vertices PASSED [ 76%]
+tests/test_pcb_track_import.py::TestSegments::test_no_zero_length_segments PASSED [ 77%]
+tests/test_pcb_track_import.py::TestSegments::test_every_segment_meets_minimum_length PASSED [ 78%]
+tests/test_pcb_track_import.py::TestSegments::test_every_segment_is_inside_the_board PASSED [ 79%]
+tests/test_pcb_track_import.py::TestSegments::test_every_segment_has_a_net_and_a_layer PASSED [ 80%]
+tests/test_pcb_track_import.py::TestSegments::test_all_dsn_nets_exist_on_the_target_board PASSED [ 81%]
+tests/test_pcb_track_import.py::TestSegments::test_off_boundary_export_spurs_are_clipped PASSED [ 82%]
+tests/test_pcb_track_import.py::TestVias::test_dsn_vias_are_parsed PASSED [ 84%]
+tests/test_pcb_track_import.py::TestSesIsTheRouteOfRecord::test_dsn_segments_are_not_the_route PASSED [ 85%]
+tests/test_pcb_track_import.py::TestSesBuild::test_build_reports_ses_as_its_source PASSED [ 86%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_builds_and_loads PASSED [ 87%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_has_no_degenerate_tracks PASSED [ 88%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_has_14_vias PASSED [ 89%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_tracks_are_inside_the_outline PASSED [ 90%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_tracks_do_not_cross_each_other PASSED [ 91%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_placement_is_frozen PASSED [ 92%]
+tests/test_pcb_track_import.py::TestSesBuild::test_board_zone_is_preserved PASSED [ 93%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_missing_explicit_ses_is_refused PASSED [ 94%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_dsn_fallback_exits_nonzero PASSED [ 95%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_fallback_allowed_when_asked_for_by_name PASSED [ 96%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_ses_path_is_the_default_and_stays_exit_zero PASSED [ 97%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_unparseable_ses_is_a_clean_refusal PASSED [ 98%]
+tests/test_pcb_track_import.py::TestLossyFallbackIsRefused::test_library_call_is_guarded_too PASSED [100%]
+
+============================== 94 passed in 8.63s ==============================
+exit_code=0
