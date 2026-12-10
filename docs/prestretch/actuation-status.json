@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "actuation_status": "not_ready",
+  "safe_to_arm": false
+}
