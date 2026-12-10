@@ -10,7 +10,7 @@ We are ready to transition from design/documentation to hands-on hardware assemb
 
 ### Balloon Configuration
 
-The pico ballooning community has 80+ documented flights from 6+ practitioners. All successful long-duration flights (30+ days) used a **single Yokohama balloon** filled with hydrogen or ultra-pure helium.
+The pico ballooning community has 80+ documented flights from 6+ practitioners. All successful long-duration flights (30+ days) used a **single Yokohama balloon**. The page does not label the lifting gas consistently for every flight, so no gas is attributed here beyond the flights where the log states it (see Gas Choice).
 
 Multi-balloon + cut-down configurations offer theoretical redundancy but have **zero successful long-duration precedent** in the community. Jetstream winds at 40,000 ft (150+ km/h) cause tandem balloons to rub and abrade.
 
@@ -20,9 +20,9 @@ Ruthroff's published flight log (37 flights, Yokohama balloons), read 2026-12-10
 
 | Gas | Purity as supplied | Flights logged | Circumnavigations | What the log says |
 |-----|--------------------|----------------|-------------------|-------------------|
-| Party-store He (US) | label: "not less than 80 % He", balance air | 9 | 0 | every one ended within 5-7 days (JR16-JR25) |
+| Party-store He (US) | label: "not less than 80 % He", balance air | 9 | 0 | JR16, JR18-JR25; the mixed ultra-pure/party-store flight JR31 is **not** in this count |
 | Ultra-pure He | 99.999 % (He 5.0) | 3 | 2 | JR28 175 d / 11 laps, JR29 528 d / 32 laps, JR30 2 d 22 h / 0 |
-| Hydrogen | not stated on the page | 2 clearly logged (JR27, JR32) | 1 | an earlier reading reported ~9 flights / 5 laps; not corroborated by the current page |
+| Hydrogen | not stated on the page | **not established** | **not established** | the page does not consistently label gas per flight; an earlier reading reported ~9 flights / 5 laps, not corroborated by the current page |
 
 Source: https://www.theastroimager.com/picoballoning/pico-ballooning/ (read 2026-12-10)
 
@@ -40,7 +40,8 @@ is not evidence about He 4.6. Supplier or retail listings quoting ">=98 %" or
 "99.6 %" name an unspecified mixture, not a certified 4.6 or 5.0 grade — and they are
 not the US party-store sample either, whose dilution is simply unknown.
 
-Hydrogen provides ~8% more lift (1.10 g/L vs 1.02 g/L) and is cheaper, but:
+Hydrogen provides ~8% more lift than helium (1.10 g/L vs 1.02 g/L: 1.10/1.02 ≈ 1.078)
+and is cheaper, but:
 - Cannot be handled indoors (explosive)
 - Requires outdoor-only filling with anti-static precautions
 - Requires left-hand thread regulator
@@ -74,7 +75,10 @@ asphyxiant. Handle it as a compressed gas, not as a benign one:
   a sealed space.
 - Cylinders may be rented or exchanged; the pressure reducer may be integrated into
   the supplier's filling system (as with Air Liquide ALbee Fly) or bought separately.
-- ~7% less lift than H2 (negligible with the 32" Yokohama's 250 g+ gross lift)
+- ~7 % less lift than H2 — the same 1.10 / 1.02 ratio read the other way (1 − 1.02/1.10 ≈ 7.3 %);
+  the 8 % above uses helium as the baseline ((1.10/1.02 − 1) × 100 ≈ 7.8 %), so the two numbers are a
+  denominator/rounding difference, not a contradiction. Negligible with the 32" Yokohama's
+  250 g+ gross lift
 - **Price: TBD.** No verified per-fill price exists. Any figure quoted earlier in this
   ADR is withdrawn; a supplier quotation must state fill quantity, cylinder and
   deposit/rental, regulator, transport and taxes before a number is used.
@@ -132,11 +136,11 @@ ADR decides. It does **not** grant, extend or reopen permission for anything els
 This section therefore does not create or withdraw a flight authorization. Flight
 approval is governed by the flight-readiness process, not by this gas policy.
 
-**Rationale:** Safety and convenience outweigh the ~8 % lift advantage of H2 for
-initial flights, and the Ruthroff log's only long-duration flights used ultra-pure
-helium. That is an operational preference, not a pure-grade success rate: the 2/3
-observation is a three-flight He 5.0 sample and says nothing about He 4.6 or about
-this project (see Gas Choice above).
+**Rationale:** Certified helium is a **conservative procurement choice**, not a conclusion
+drawn from the sample: it is the nonflammable option, and the evidence above does not
+establish a purity effect or a success rate (see Gas Choice). That is an operational
+preference, and the log is not evidence for it: the 2/3 observation is a three-flight
+He 5.0 sample and says nothing about He 4.6 or about this project.
 
 Below-grade gas is excluded from **Yokohama duration flights**, including:
 
@@ -221,7 +225,9 @@ regulator, transport and taxes are quoted.
 ## DECISIONS — evidence correction, 2026-12-10
 
 Scope: this ADR plus the matching safety/scope edits in `bom/BOM.md` and
-`docs/flight/first-flight-checklist.md`, all in this branch.
+`docs/flight/first-flight-checklist.md`, and a single evidence-pointer note in
+`docs/prestretch/PRE-STRETCHING-PROTOCOL.md` §B.5 — all in this branch. The B.5
+note is a cross-reference only; it changes no procedure in that section.
 
 1. **Purity-grade attribution.** He 4.6 = 99.996 % and He 5.0 = 99.999 % stay as the
    two accepted flight grades (policy unchanged). The Ruthroff 2/3-circumnavigation
@@ -235,9 +241,13 @@ Scope: this ADR plus the matching safety/scope edits in `bom/BOM.md` and
    enough to be scientifically valid; the samples differ in payload, season, seal and
    site. Retained only the operational conclusion "fly a certified grade". What would
    change the answer: a controlled comparison of the same rig across grades.
-3. **Hydrogen counts re-derived from the page.** The page logs two hydrogen flights
-   (JR27, JR32); the earlier ~9 flights / 5 laps figure (55 %) is not corroborated
-   there and is labelled as an earlier reading, not deleted silently.
+3. **Hydrogen counts withdrawn, not replaced.** The page's flight table does not label gas
+   consistently per flight (several table rows carry no gas field, while narrative sections
+   do), so no hydrogen flight count or circumnavigation total is asserted here. The earlier
+   ~9 flights / 5 laps figure (55 %) is not corroborated by the page and is labelled as an
+   earlier reading, not deleted silently. Rejected alternative: re-deriving a different
+   total from a partial reading — a replacement count would be as unsupported as the one it
+   replaced.
 4. **">=98 %" is not a 4.6 grade.** Retail/exchange-cylinder figures (Bauhaus/
    Hornbach) are listed as unverified inquiry candidates, never as He 4.6, and never
    equated with the US party-store sample whose dilution is unknown.

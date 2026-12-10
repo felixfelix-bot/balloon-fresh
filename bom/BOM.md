@@ -84,8 +84,11 @@ Der bekannte Subtotal verwendet die oben ausgewiesenen Kategorieansaetze:
 5 + 7 + (20–23) + 6.50 + (140.95–145.95) = ~179.45–187.45 EUR.
 Das ist eine Planungsrechnung mit bestehenden, teils gerundeten Preisen, kein
 verifiziertes Gesamtangebot. Das bereits bezahlte Inventar (~149 EUR) bleibt
-separat. Die urspruenglichen ~209 EUR waren korrekt als Nachbeschaffung
-abgegrenzt: 5 + 7 + 20 + 7 + 170 = 209 EUR; sie enthielten das Inventar nicht.
+separat. Die urspruenglichen ~209 EUR waren zwar als Nachbeschaffung korrekt
+abgegrenzt (ohne Inventar: 5 + 7 + 20 + 7 + 170 = 209 EUR), beruhten aber auf
+einer Summe alter Kategorie-Schaetzungen, nicht auf einem verifizierten
+Einzelangebot: der Flug-Subtotal von 170 EUR ist durch die Einzelpositionen
+(105.95 + 15 + 5 + 15–20) nicht gedeckt — dieser Wert ist ~140.95–145.95 EUR.
 
 **Gas-Policy und Evidenzgrenze:** Fuer **Yokohama-Dauerfluege** ist zertifiziertes
 He 4.6 (99.996 %) oder He 5.0 (99.999 %) mit Reinheitsnachweis vorgeschrieben

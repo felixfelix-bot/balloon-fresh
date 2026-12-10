@@ -76,6 +76,9 @@
 - [ ] Measure neck opening, heat seal closed
 - [ ] Apply Kapton tape over heat seal (reinforcement)
 - [ ] Verify free lift: gross buoyant lift minus (envelope + rigging + payload) weight; target 5-7g (gram-equivalent lift).
+      **Provisional project target, not a source figure:** the reference log says five or six grams
+      free lift for ~40,000 ft. The upper 7 g is this project's margin and needs rig-specific
+      validation (mass, stretch diameter, seal) before it is treated as an operational target.
       For a neck-lift measurement, record which masses are already attached and supported;
       subtract only the masses absent during measurement, not envelope or other masses already included.
 - [ ] If insufficient lift: reduce payload or use purer He
@@ -112,7 +115,7 @@
 |-------------|--------|--------|
 | Payload weight | < 9g | ___g |
 | Balloon weight | ~7-8g | ___g |
-| Net free lift | 5-7g | ___g |
+| Net free lift | 5-7g (provisional; see above) | ___g |
 | First GPS fix time | < 5 min | ___min |
 | First TX received RSSI | > -100 dBm | ___dBm |
 | Time between packets | 120s ± 5s | ___s |
