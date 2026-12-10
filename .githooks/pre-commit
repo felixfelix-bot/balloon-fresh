@@ -50,14 +50,20 @@ if [ -f "$CLAIM_GATE" ]; then
         CLAIM_BAD=0
         for f in $CLAIM_FILES; do
             [ -f "$f" ] || continue
-            if ! python3 "$CLAIM_GATE" --claim "$f"; then
+            # --allow-dirty is REQUIRED here: the report is staged and therefore
+            # uncommitted by definition, so the tree is always "dirty" at this
+            # point. Staleness is already enforced by the --tree check above,
+            # which fails on a tree behind the published tip. Without this flag
+            # every clean report was refused (measured 2026-12-10).
+            if ! python3 "$CLAIM_GATE" --claim "$f" --allow-dirty; then
                 CLAIM_BAD=1
             fi
         done
         if [ "$CLAIM_BAD" = "1" ]; then
             echo "claim-provenance: REFUSED -- a staged report asserts a value the registry"
-            echo "    (docs/ssot/parameters.json) does not own. Cite the owner, or annotate the"
-            echo "    line as historical (was / superseded / CORRECTION)."
+            echo "    (docs/ssot/parameters.json) does not own, or the tree it was written"
+            echo "    from is not the published tip. Cite the owner, annotate the line as"
+            echo "    historical (was / superseded / CORRECTION), or work from origin/master."
             exit 1
         fi
         echo "claim-provenance: PASS"
