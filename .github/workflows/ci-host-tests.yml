@@ -344,12 +344,12 @@ jobs:
       # no board and no pcbnew, so there is nothing to skip it for.
       #
       # WHY IT EXISTS. The v2 generator put VIN on pad 1, which is PGND. The legacy
-      # test could not see it because its expectation was copied from the generator.
+      # test correctly covered the legacy generator/v1 netlist, but never exercised v2.
       # This gate transcribes TI SLVSAM2E section 6 instead, and checks the source,
       # the freshly generated netlist AND the committed artefact.
       #
-      # The count assertion is not decoration: pytest exits 0 when it collects
-      # nothing, so a path typo here would look green forever.
+      # pytest exits 5 when no tests are collected. The count assertion additionally
+      # rejects partial collection or skipped tests rather than accepting a subset.
       # ---------------------------------------------------------------------
       - name: Regulator pin map vs TI datasheet (blocking)
         run: |

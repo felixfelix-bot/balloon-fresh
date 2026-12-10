@@ -14,12 +14,12 @@ Deliver source-labelled visuals to the originating Signal conversation in Englis
 
 Tracking reference supplied by operator: `t_2301ab69`. Card-system state must be verified separately; the reference is not evidence of completion.
 
-Status: OPEN, fabrication blocked. V2 generator mapping still disagrees with TI TPS6216x DSG section 6 at this baseline. Legacy-only passing tests do not cover v2 or the board.
+Status: OPEN, fabrication blocked. PR #801 repairs the v2 mapping, pending review and merge. Legacy-only passing tests did not cover v2 or the board. Actual staged-index pre-commit enforcement remains missing.
 
 - [ ] Reproduce failures against current source and emitted netlist using manufacturer pin functions, not a copied generator table.
-- [x] Correct v2 source against TI §6, per ADR-161 (pin maps are transcribed, not counted
-      around the package). Source, generated netlist and the committed artefact all verified;
-      6 tests with a named negative control.
+- [ ] Review and merge the v2 source/netlist mapping repair in PR #801 (ADR-161);
+      six-test RED/GREEN evidence is recorded in REGULATOR-V2-PINMAP-VERIFICATION.md.
+      Implementation and local tests are not completion before merge.
 - [ ] Correct v2 source; test fixed-output FB connection, enable bias and supply limits.
 - [ ] Audit every affected board independently; net-name changes must not preserve old wrong-net copper.
 - [ ] Add positive and single-fault negative controls, CI and actual hook integration.

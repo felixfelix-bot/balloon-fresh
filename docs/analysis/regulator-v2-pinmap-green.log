@@ -1,0 +1,17 @@
+test_committed_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_committed_v2_netlist_matches_datasheet)
+The committed netlist must not disagree with its own generator. ... ok
+test_emitted_v2_netlist_matches_datasheet (__main__.RegulatorV2PinMap.test_emitted_v2_netlist_matches_datasheet)
+Generate v2 into a THROWAWAY directory and check the emitted netlist. ... ok
+test_known_bad_mapping_is_rejected (__main__.RegulatorV2PinMap.test_known_bad_mapping_is_rejected)
+Control: the old wrong table must NOT equal the expected one. ... ok
+test_v2_source_does_not_put_supply_on_power_ground (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_supply_on_power_ground)
+Named regression for the specific defect: VIN on pad 1. ... ok
+test_v2_source_does_not_put_switch_node_on_sense_pin (__main__.RegulatorV2PinMap.test_v2_source_does_not_put_switch_node_on_sense_pin)
+Pad 7 must be SW; pad 6 VOS was already correct and must remain so. ... ok
+test_v2_source_matches_datasheet (__main__.RegulatorV2PinMap.test_v2_source_matches_datasheet)
+The generator's own table must agree with TI §6. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.037s
+
+OK

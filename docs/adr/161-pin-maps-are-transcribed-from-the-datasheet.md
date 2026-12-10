@@ -20,11 +20,9 @@ The v2 netlist generator assigned the TPS62163's nine pads like this:
 | 5 | `REG_SW` | **FB** |
 | 7 | `GND` | **SW** |
 
-Pad 1 is power ground. Putting `VIN_PROT` there does not merely degrade performance — it **shorts the input supply to ground through the exposed pad**, which is the pad TI requires to be soldered for thermal and mechanical reasons. Pad 6 `VOS` (output sense) was correct, but only by accident, because the whole sequence had been shifted.
+Pad 1 is power ground, not VIN. This is an unsafe pin assignment, but source inspection does not establish a guaranteed internal short or damage mechanism. Pad 6 `VOS` (output sense) was already correct and did not change. The origin of the erroneous assignment is not established by this review.
 
-This is not a subtle error. It is the kind of error produced by assigning pins in order around a package instead of reading the table, and it is exactly why the map is now transcribed.
-
-**It survived because both artefacts agreed with each other and neither agreed with TI.** `test_regulator_pinmap.py` encoded the same wrong map as the generator, so the test passed. A test whose expectation was copied from the code under test cannot detect a defect in that code.
+**The defect escaped through a coverage gap.** `test_regulator_pinmap.py` has the correct TI mapping for `gen_base_station_netlist.py` and `base_station_v1.net`. It never exercised the v2 generator or v2 netlist. The legacy expectation does not need correction.
 
 ## 2. What was also wrong: the committed artefact
 
@@ -50,17 +48,17 @@ Every pin-map regression must demonstrate all three:
 2. **FAIL** on the specific historical defect — not on some other error.
 3. **Refuse to be vacuous.** If the netlist parser extracts no nodes, that is a failure, not a pass. The first version of this gate's netlist test used a regex that matched nothing and compared `{}` to an expectation; it was red for the wrong reason and would have gone green the moment the comparison was loosened.
 
-The RED control here is captured two ways: 4 of 5 source tests failed before the repair, and the committed-netlist test fails when the stale artefact is restored.
+The initial emitted-netlist RED was a harness SyntaxError, not evidence that the electrical defect was detected. The corrected six-test suite is rerun against isolated copies of the old generator and old netlist; the live sources are never reverted for this control. Reproduction and measured results are recorded in `docs/analysis/REGULATOR-V2-PINMAP-VERIFICATION.md`.
 
 ## 5. Consequences
 
 - Any new or corrected component in a generator needs its own transcribed map and a named negative control. A single generic "pin map" test that compares generated output to the generator's own table proves only self-consistency.
-- Existing legacy tests that encode expectations copied from generators are suspect by construction. They are not deleted — they are re-pointed at the datasheet.
+- Preserve the correct legacy tests and cover each generator/artifact version explicitly. Passing v1 tests do not establish v2 correctness.
 - A committed build artefact is part of the contract. If it can be regenerated, it must be regenerated, and something must compare it to what the generator now produces.
 
 ## 6. What this does not do
 
-This record closes the **source and artefact** defect. It does **not**:
+This PR repairs the **source and artefact** mapping, pending review and merge. Actual staged-index pre-commit enforcement is still missing; CI is not a substitute. It does **not**:
 
 - verify that any PCB carries this pin map — that is a separate board-level comparison against the netlist;
 - run DRC, ERC or any fabrication check;

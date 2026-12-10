@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """ADR-158/ADR-161 regression: the v2 regulator must follow TI SLVSAM2E section 6.
 
-WHAT THIS PINS. The v2 generator assigned TPS62163 pins by counting around the
-package instead of reading the manufacturer table, so VIN landed on pad 1 (which
-is PGND) and the switch node and feedback were displaced too. A part wired that
-way is not merely suboptimal: pad 1 is the power ground, so VIN_PROT would be
-shorted to ground through the exposed pad.
+WHAT THIS PINS. The v2 generator put VIN_PROT on pad 1 (PGND), GND on
+pad 2 (VIN), and misassigned AGND, FB and SW. This is an unsafe pin assignment;
+these source tests do not establish an internal short or a damage mechanism.
+Pad 6 (VOS) was already correct and is unchanged.
 
 AUTHORITY. The expected map below is transcribed from TI SLVSAM2E, "TPS62160,
 TPS62161, TPS62162, TPS62163" Section 6 Pin Functions, DSG package:
@@ -20,12 +19,13 @@ TPS62161, TPS62162, TPS62163" Section 6 Pin Functions, DSG package:
     8 PG     power good, open drain
     9 EP     exposed thermal pad -> AGND
 
-This is transcribed from the primary source, NOT from the generator and not from
-the older legacy test. Both of those were wrong in the same direction, which is
-why the defect survived a passing legacy test suite.
+This is transcribed from the primary source. The older test_regulator_pinmap.py
+has the correct TI mapping for the legacy generator and v1 netlist, but never
+exercised the v2 generator or v2 netlist. The defect escaped through that coverage
+gap, not through an incorrect legacy expectation.
 
-SCOPE. Source-level only. It reads the generator's AST and the netlist the
-generator emits. It does not open a PCB, does not run DRC, and CANNOT certify a
+SCOPE. Source and netlist only. It reads the generator's AST, its emitted
+netlist and the committed netlist. It does not open a PCB, does not run DRC, and CANNOT certify a
 fabricated board. A green run means the source agrees with the datasheet.
 """
 from __future__ import annotations
@@ -79,15 +79,14 @@ class RegulatorV2PinMap(unittest.TestCase):
     def test_v2_source_does_not_put_supply_on_power_ground(self) -> None:
         """Named regression for the specific defect: VIN on pad 1.
 
-        Pad 1 is PGND. Anything other than GND there means the input supply is
-        shorted to the ground plane through the exposed pad.
+        Pad 1 is PGND and must be assigned GND, not the input supply.
         """
         pads = u_reg_pads(GEN_V2)
         self.assertEqual(pads["1"], "GND",
-                         "pad 1 is PGND; supplying it shorts VIN_PROT to ground")
+                         "pad 1 is PGND; VIN_PROT is an unsafe assignment")
 
     def test_v2_source_does_not_put_switch_node_on_sense_pin(self) -> None:
-        """Pad 6 is VOS (output sense), pad 7 is SW. Swapping them breaks the loop."""
+        """Pad 7 must be SW; pad 6 VOS was already correct and must remain so."""
         pads = u_reg_pads(GEN_V2)
         self.assertEqual(pads["7"], "REG_SW", "pad 7 is the switch node")
         self.assertEqual(pads["6"], "+5V_PCBA", "pad 6 is the output sense")
@@ -118,7 +117,7 @@ class RegulatorV2PinMap(unittest.TestCase):
             actual: dict[str, str] = {}
             # A net block ends at a 4-space-indented ")" -- the legacy test used a
             # lookahead for exactly this; a "))" here matches nothing and would
-            # make this test pass on an empty dict.
+            # fail with an empty dict rather than expose the pin-map defect.
             for name, body in re.findall(
                     r'\(net \(code "[^"]*"\) \(name "([^"]+)"\)(.*?)(?=\n    \))',
                     text, re.S):
