@@ -58,36 +58,44 @@
 | # | Komponente | Spezifikation | Menge | Preis | Lieferant |
 |---|-----------|---------------|-------|-------|-----------|
 | 19 | Yokohama 32" Crystal Clear | Nylon/PE, ventillos, 10er Pack | 1 Set | 105.95 EUR | yokohamaballoon.com |
-| 20 | **Helium He 4.6 (99.996 %) oder He 5.0 (99.999 %)** | **Ballongas, Industriequalitaet.** NICHT das Partygas | 1 | ~5-10 EUR/Fuellung | Linde / Air Liquide / Messer |
+| 20 | **Zertifiziertes Helium He 4.6 (99.996 %) oder He 5.0 (99.999 %)** | Reinheitsnachweis erforderlich; kein unzertifiziertes Partygas fuer Fluege | Bedarf/Fuellmenge TBD | **TBD (Angebot ausstehend)** | Linde / Air Liquide / Messer (Anfragekandidaten) |
 | 21 | Impuls-Heissiegelgeraet | Fuer Yokohama Nahtversiegelung | 1 | ~15 EUR | Amazon |
 | 22 | Kapton Tape | Fuer Nahtverstaerkung | 1 Rolle | ~5 EUR | Amazon |
 | 23 | u-blox MAX-M10S GPS | UART, ~0.6g, 25 mW | 1 | ~15-20 EUR | DigiKey/Mouser |
 
-**Subtotal Flug**: ~170 EUR (inkl. 10 Yokohama Ballons)
+**Bekannter Subtotal Flug ohne Gas**: 105.95 + 15 + 5 + (15–20) = ~140.95–145.95 EUR (inkl. 10 Yokohama Ballons; bestehende Preisansaetze, kein neues Angebot).
+**Subtotal Flug inkl. Gas**: TBD. Gasangebot muss Fuellmenge, Flasche/Pfand/Miete, Regler, Transport und Steuern ausweisen.
 
 ## Kostenuebersicht
 
 | Kategorie | Kosten |
 |-----------|--------|
-| Bereits gekauft (Inventar) | ~149 EUR |
-| DIY Start (Prioritaet 1) | ~5 EUR |
-| Solar-Erweiterung (Prioritaet 2) | ~7 EUR |
-| Flight Minimal (Prioritaet 3) | ~20 EUR |
-| Komfort-Optionen (Prioritaet 4) | ~7 EUR |
-| Flug-Vorbereitung (Prioritaet 5) | ~155 EUR |
-| **Nachbeschaffung Gesamt** | **~343 EUR** |
+| Bereits gekauft (Inventar; nicht Teil der Nachbeschaffung) | ~149 EUR |
+| DIY Start (Prioritaet 1; gerundet) | ~5 EUR |
+| Solar-Erweiterung (Prioritaet 2; gerundet) | ~7 EUR |
+| Flight Minimal (Prioritaet 3) | ~20–23 EUR |
+| Komfort-Optionen (Prioritaet 4) | ~6.50 EUR |
+| Flug-Vorbereitung (Prioritaet 5), ohne Gas | ~140.95–145.95 EUR |
+| **Bekannter Nachbeschaffungs-Subtotal ohne Gas** | **~179.45–187.45 EUR** |
+| Gasbeschaffung (Position 20) | **TBD** |
+| **Nachbeschaffung Gesamt inkl. Gas** | **TBD** |
 
-> **Korrektur 2026-12-05.** Diese Summe war falsch: die Zeilen ergaben 358 EUR,
-> gedruckt waren 209 EUR — die Tabelle hat sich um 149 EUR zu ihren Gunsten
-> verrechnet, genau den Inventar-Posten. Mit dem korrigierten Helium-Preis
-> (Position 5: 105.95 Ballons + 5–10 Gas + 15 Sealer + 5 Kapton + 15–20 GPS
-> = ~145–155 EUR) ergibt sich **~343 EUR**.
->
-> **Position 20 war das teuerste Einzelrisiko im ganzen Projekt.** Sie kaufte
-> Partygas (99.6 %), und ADR-011s eigene Tabelle beziffert Partyhelium (~80 %)
-> mit 9 Fluegen und **null** Umrundungen gegenueber 2 von 3 bei He 99.999 %.
-> Der Preisunterschied betraegt ~10 EUR pro Fuellung — die billigste
-> Erfolgswahrscheinlichkeits-Aenderung, die dieses Projekt hat.
+Der bekannte Subtotal verwendet die oben ausgewiesenen Kategorieansaetze:
+5 + 7 + (20–23) + 6.50 + (140.95–145.95) = ~179.45–187.45 EUR.
+Das ist eine Planungsrechnung mit bestehenden, teils gerundeten Preisen, kein
+verifiziertes Gesamtangebot. Das bereits bezahlte Inventar (~149 EUR) bleibt
+separat. Die urspruenglichen ~209 EUR waren korrekt als Nachbeschaffung
+abgegrenzt: 5 + 7 + 20 + 7 + 170 = 209 EUR; sie enthielten das Inventar nicht.
+
+**Gas-Policy und Evidenzgrenze:** Fuer Fluege bleibt zertifiziertes He 4.6
+(99.996 %) oder He 5.0 (99.999 %) mit Reinheitsnachweis vorgeschrieben.
+Die fruehere BOM-Angabe „Bauhaus Party Factory 99.6 %“ ist hier nicht verifiziert
+und darf nicht mit der in ADR-011 genannten US-Party-Store-Stichprobe (~80 %)
+gleichgesetzt werden. Die dort berichteten 0/9 bzw. 2/3 Umrundungen sind kleine,
+beobachtende Stichproben, kein kontrollierter Vergleich und kein kausaler Nachweis
+fuer einen Reinheitseffekt oder eine Erfolgswahrscheinlichkeit dieses Projekts.
+Ohne vergleichbare Angebote laesst sich auch keine Ersparnis oder ein
+Preisaufschlag pro Fuellung angeben.
 
 ## Lieferanten
 
@@ -101,5 +109,5 @@
 | PCBWay | pcbway.com | Alternative PCB Fertigung |
 | NiceRF | nicerf.com | LoRa2021 Module |
 | Yokohama | yokohamaballoon.com | 32" Crystal Clear Ballons |
-| Linde / Air Liquide / Messer | linde.de, airliquide.de, messer.de | **Ballongas He 4.6 / 5.0**, Industriequalitaet |
-| ~~Bauhaus~~ | ~~bauhaus.info~~ | ~~Party Factory He 99.6%~~ NUR fuer Boden-Lecktest, **nicht fuer Fluege** (ADR-011: 0/9 Umrundungen) |
+| Linde / Air Liquide / Messer | linde.de, airliquide.de, messer.de | Anfragekandidaten fuer zertifiziertes He 4.6 / 5.0; Angebot und Reinheitsnachweis ausstehend |
+| Bauhaus | bauhaus.info | Frueher genannter Party-Factory-Anbieter; Reinheit hier unbestaetigt, keine Flugfreigabe ohne erfuellten zertifizierten Grade |
