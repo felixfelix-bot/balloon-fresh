@@ -31,6 +31,7 @@ Status: OPEN. Reuse an existing design rather than inventing the mechanism. SatN
 
 - [ ] Pin mechanical/controller/firmware revisions and verify source files and licences.
 - [ ] Reuse existing telemetry and tracker interfaces after inspecting their actual behaviour.
+- [ ] **Implement output-shaft angle feedback on BOTH axes (ADR-160).** Magnetic absolute sensor on the output shaft after the gearbox, not on the motor shaft and not a step count. Sensor, magnet retention, supply, bus and connector belong in the electrical design; homing and limit switches stay independent. Pointing must be servoed against measured angle and must fault on sensor loss or persistent error.
 - [ ] Implement dry-run pointing with coordinate validation, station configuration, stale-fix handling, angular wrap and zenith cases; test before enabling outputs.
 - [ ] Verify protocol, bounded movement, timeouts, homing, limits, interruptible stop and cable management. RESET may trigger homing; do not treat it as harmless.
 - [ ] Review ESP32 supervision of a subordinate ATmega controller as an explicit architecture exception; verify RS485/logic levels and independent motor-disable path.
