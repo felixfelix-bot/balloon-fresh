@@ -87,6 +87,11 @@ DecoGlee 18" round foil balloons are Mylar/PET. They hold their shape rigidly an
 
 Party helium (Amazon, ~80–97% purity) gives only 4.8 g net lift. Ruthroff's data: **0% circumnavigation rate with party He** (0/9 flights). DecoGlee + party He is for **short shakedown flights only** (3–5 days expected). For any flight targeting > 7 days, use Yokohama + He 4.6 (§C).
 
+> **Evidence note (2026-12-10):** the "0 % rate (0/9)" phrasing above is a count, not a
+> measured rate — the source says its party-store experiment was never repeated enough to be
+> scientifically valid. See ADR-011 §Gas Choice for the current framing. This line changes no
+> procedure in this section.
+
 ---
 
 ## Section C — Yokohama 32" Protocol (Long-Duration Flights) — MAIN PROTOCOL

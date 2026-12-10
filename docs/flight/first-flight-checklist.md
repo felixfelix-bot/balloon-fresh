@@ -42,19 +42,45 @@
 - [ ] Kapton tape cut and ready
 - [ ] Scale calibrated (MS300, non-magnetic surface)
 
-## Inflation (Outdoor or Well-Ventilated Area)
+## Inflation — Yokohama duration flight only (Outdoor or Well-Ventilated Area)
+
+> **Scope:** this section applies to **Yokohama duration flights**, which require a
+> certified helium grade (ADR-011 §2). The pre-existing **short DecoGlee shakedown**
+> tests are governed separately — see `docs/prestretch/PRE-STRETCHING-PROTOCOL.md` §B.
+> This checklist is not a flight authorization and creates no new permission; do not use
+> it to clear a flight. The bullet below beginning **Nur falls ein Partygas-Restbestand
+> existiert** is that same pre-existing exception, cross-referenced, not a new allowance.
 
 - [ ] **Ballongas He 4.6 (99.996 %) oder He 5.0 (99.999 %) bereit** — NICHT Partygas.
-      ADR-011 beziffert Partyhelium (~80 %) mit 9 Fluegen / **0 Umrundungen**, He 99.999 %
-      mit 2 von 3. Industriehelium: Linde / Air Liquide / Messer, ~5–10 EUR pro Fuellung.
+      He 4.6 = 99.996 %; He 5.0 = 99.999 %. Kosten: TBD, Lieferantenangebot einholen.
+      Nominell 99.6 % ist nicht gleich einer 80-%-Probe; daraus keine Flug-Erfolgsquote ableiten.
 - [ ] Füllflasche: Fülldruck und Reinheit auf dem Kaufbeleg notiert (gehört ins Fluglog)
 - [ ] **Nur falls** ein Partygas-Restbestand existiert: ausschliesslich für den
-      Boden-Lecktest verwenden, nie für einen Flug
+      Boden-Lecktest bzw. die kurzen DecoGlee-Shakedowns verwenden (bestehende,
+      separat geregelte Ausnahme), nie für einen Yokohama-Flug
+- [ ] **Sicherheitsanweisungen des Lieferanten gelesen und beachtet** (Flaschenetikett,
+      Beipackzettel, Fill-Anleitung) — kein Füllen ohne diese Unterlagen
+- [ ] **Flasche standsicher und gegen Umfallen gesichert** (Kette, Gurt oder Ständer);
+      Flasche unbeschädigt, aufrecht, Ventilschutz montiert beim Transport
+- [ ] **Regler für den Flaschendruck des Zylinders ausgelegt und heliumtauglich** —
+      kein Regler für ein anderes Gas, keine beschädigten oder vertauschten Dichtungen
+- [ ] **Füllort geeignet belüftet** — im Freien oder in einem tatsächlich belüfteten Raum.
+      Ein gekipptes Fenster oder eine offene Tür allein **belegt keine ausreichende
+      Belüftung**; nicht in geschlossenen Räumen, Kellern oder Fahrzeugen füllen
+- [ ] **Geübte Handhabung beim Bewegen, Sichern und Anschliessen der Flasche** —
+      Ventil langsam öffnen, Fittings fettfrei, Dichtstellen vor dem Vollöffnen prüfen
+- [ ] Niemals aus der Flasche oder aus einem gefüllten Ballon atmen; gefüllten Ballon
+      nicht unbeaufsichtigt in einem geschlossenen Raum lassen
 - [ ] Inflate to ~85% initially, wait 1-2 hours, top up to ~90-95%
 - [ ] Do NOT overinflate — balloon should be soft, not taut
 - [ ] Measure neck opening, heat seal closed
 - [ ] Apply Kapton tape over heat seal (reinforcement)
-- [ ] Measure net lift: balloon weight - payload weight should give 5-7g free lift
+- [ ] Verify free lift: gross buoyant lift minus (envelope + rigging + payload) weight; target 5-7g (gram-equivalent lift).
+      **Provisional project target, not a source figure:** the reference log says five or six grams
+      free lift for ~40,000 ft. The upper 7 g is this project's margin and needs rig-specific
+      validation (mass, stretch diameter, seal) before it is treated as an operational target.
+      For a neck-lift measurement, record which masses are already attached and supported;
+      subtract only the masses absent during measurement, not envelope or other masses already included.
 - [ ] If insufficient lift: reduce payload or use purer He
 
 ## Launch
@@ -89,7 +115,7 @@
 |-------------|--------|--------|
 | Payload weight | < 9g | ___g |
 | Balloon weight | ~7-8g | ___g |
-| Net free lift | 5-7g | ___g |
+| Net free lift | 5-7g (provisional; see above) | ___g |
 | First GPS fix time | < 5 min | ___min |
 | First TX received RSSI | > -100 dBm | ___dBm |
 | Time between packets | 120s ± 5s | ___s |
