@@ -10,8 +10,9 @@ import xml.etree.ElementTree as ET
 HW = "tracker/hardware/base_station/"
 PINMAP = HW + "test_regulator_pinmap_v2.py"
 CONTRACT = "tests/test_netlist_v2_contract.py"
+DIODE = "tests/test_base_station_v2_drev.py"
 INPUTS = (HW + "gen_base_station_netlist_v2.py", HW + "base_station_v2.net",
-          PINMAP, CONTRACT)
+          PINMAP, CONTRACT, DIODE)
 TRIGGERS = set(INPUTS) | {"scripts/git-hooks/pre-commit-regulator.py",
                           "tests/test_regulator_active_commit.py"}
 
@@ -33,8 +34,8 @@ def main():
         env = dict(os.environ, TMPDIR=td, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
         env.pop("PYTHONPATH", None)
         env.pop("PYTEST_ADDOPTS", None)
-        # Both suites preserve the indexed netlist and generate only isolated output.
-        for suite, count in ((PINMAP, 6), (CONTRACT, 20)):
+        # All suites preserve the indexed netlist and generate only isolated output.
+        for suite, count in ((PINMAP, 6), (CONTRACT, 20), (DIODE, 7)):
             report = snapshot / "result.xml"
             subprocess.run([sys.executable, "-m", "pytest", suite, "-q", "--tb=short",
                             "--junitxml=" + str(report)], cwd=snapshot, env=env, check=True)

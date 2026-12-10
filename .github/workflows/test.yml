@@ -52,11 +52,12 @@ jobs:
       # Native PCB pipeline and wing export suites require distro KiCad bindings.
       # Both MUST execute in ci-host-tests.yml's blocking pcb-pipeline job,
       # which verifies their named cases passed (missing/skipped is a failure).
-      - name: Regulator staged-commit controls (blocking, no KiCad required)
+      - name: Regulator and diode staged-commit controls (blocking, no KiCad required)
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
-          python -m pytest tests/test_regulator_active_commit.py -q --tb=short
+          python -m pytest tests/test_regulator_active_commit.py tests/test_base_station_v2_drev.py -q --tb=short --junitxml="$RUNNER_TEMP/power-source.xml"
+          python -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/power-source.xml"); t=r.findall(".//testcase"); print(f"power controls: {len(t)} cases"); assert len(t) == 23 and not r.findall(".//skipped"), "power controls missing/skipped"'
 
       - name: Run tests without native KiCad dependencies
         run: >-

@@ -17,14 +17,15 @@ contract case. Generation never overwrites the committed artifact during tests.
 The active `.githooks/pre-commit` invokes
 `scripts/git-hooks/pre-commit-regulator.py` before the legacy fab override.
 Generator, netlist, contract, pin-map test, dispatcher, or active-control changes
-trigger validation. `git checkout-index` extracts the four required inputs;
+trigger validation. The diode extension also triggers on `tests/test_base_station_v2_drev.py`.
+`git checkout-index` extracts the five required inputs;
 missing indexed files refuse even when good copies exist in the working tree.
-The staged six pin-map cases and twenty contract cases must pass without skips.
+The staged six pin-map cases, twenty contract cases and seven diode cases must pass without skips.
 The interpreter follows `python3` on PATH (and its pytest installation); native
 KiCad is unnecessary. Missing tooling or TMPDIR refuses validation.
 
 This follows the existing RF hook's staged-snapshot pattern but extracts only
-its four source inputs. Running only worktree tests was rejected because it
+its five source inputs. Running only worktree tests was rejected because it
 accepts staged-bad/worktree-good commits. Checking only the pad map was also
 insufficient: feedback resistor value/connectivity defects must be checked on
 the indexed netlist before any generation can hide them.

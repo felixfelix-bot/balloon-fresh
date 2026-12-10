@@ -1,0 +1,55 @@
+FF..F..........F                                                         [100%]
+=================================== FAILURES ===================================
+_ test_diode_staged_snapshot[True-tracker/hardware/base_station/gen_base_station_netlist_v2.py] _
+tests/test_regulator_active_commit.py:65: in test_diode_staged_snapshot
+    assert (result.returncode == 0) == (not bad), output
+E   AssertionError: [master 932eb24] diode candidate
+E      1 file changed, 1 insertion(+), 1 deletion(-)
+E     ......                                                                   [100%]
+E     6 passed in 0.06s
+E     ....................                                                     [100%]
+E     20 passed in 0.09s
+E     regulator-hook: PASS -- staged source/netlist only; no PCB verdict
+E     fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.
+E     
+E   assert (0 == 0) == not True
+E    +  where 0 = CompletedProcess(args=['git', 'commit', '-m', 'diode candidate'], returncode=0, stdout='[master 932eb24] diode candida...ource/netlist only; no PCB verdict\nfab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.\n').returncode
+_ test_diode_staged_snapshot[True-tracker/hardware/base_station/base_station_v2.net] _
+tests/test_regulator_active_commit.py:65: in test_diode_staged_snapshot
+    assert (result.returncode == 0) == (not bad), output
+E   AssertionError: [master 262fd2f] diode candidate
+E      1 file changed, 2 insertions(+), 2 deletions(-)
+E     ......                                                                   [100%]
+E     6 passed in 0.06s
+E     ....................                                                     [100%]
+E     20 passed in 0.11s
+E     regulator-hook: PASS -- staged source/netlist only; no PCB verdict
+E     fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.
+E     
+E   assert (0 == 0) == not True
+E    +  where 0 = CompletedProcess(args=['git', 'commit', '-m', 'diode candidate'], returncode=0, stdout='[master 262fd2f] diode candida...ource/netlist only; no PCB verdict\nfab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.\n').returncode
+______________ test_diode_test_change_triggers_staged_validation _______________
+tests/test_regulator_active_commit.py:77: in test_diode_test_change_triggers_staged_validation
+    assert result.returncode != 0, result.stdout + result.stderr
+E   AssertionError: [master 3049708] diode test candidate
+E      1 file changed, 3 insertions(+)
+E     fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', 'commit', '-m', 'diode test candidate'], returncode=0, stdout='[master 3049708] diode te...hanged, 3 insertions(+)\n', stderr='fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.\n').returncode
+____ test_missing_staged_input_refused[tests/test_base_station_v2_drev.py] _____
+tests/test_regulator_active_commit.py:145: in test_missing_staged_input_refused
+    assert result.returncode != 0, result.stdout + result.stderr
+E   AssertionError: [master f1a3181] missing staged input
+E      1 file changed, 64 deletions(-)
+E      delete mode 100644 tests/test_base_station_v2_drev.py
+E     fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', 'commit', '-m', 'missing staged input'], returncode=0, stdout='[master f1a3181] missing ...base_station_v2_drev.py\n', stderr='fab-guard: SKIPPED via SKIP_FAB_GUARD=1 -- the fab readiness gates did NOT run.\n').returncode
+=========================== short test summary info ============================
+FAILED tests/test_regulator_active_commit.py::test_diode_staged_snapshot[True-tracker/hardware/base_station/gen_base_station_netlist_v2.py]
+FAILED tests/test_regulator_active_commit.py::test_diode_staged_snapshot[True-tracker/hardware/base_station/base_station_v2.net]
+FAILED tests/test_regulator_active_commit.py::test_diode_test_change_triggers_staged_validation
+FAILED tests/test_regulator_active_commit.py::test_missing_staged_input_refused[tests/test_base_station_v2_drev.py]
+4 failed, 12 passed in 9.46s

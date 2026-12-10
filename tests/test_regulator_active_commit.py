@@ -12,6 +12,7 @@ GEN = HW + "gen_base_station_netlist_v2.py"
 NET = HW + "base_station_v2.net"
 PINMAP = HW + "test_regulator_pinmap_v2.py"
 CONTRACT = "tests/test_netlist_v2_contract.py"
+DIODE = "tests/test_base_station_v2_drev.py"
 
 
 def repo_fixture(tmp_path):
@@ -30,7 +31,7 @@ def repo_fixture(tmp_path):
                        ("core.hooksPath", ".githooks"), ("commit.gpgsign", "false")):
         assert git("config", key, value).returncode == 0
     shutil.copytree(ROOT / "scripts", repo / "scripts")
-    for name in (".githooks/pre-commit", GEN, NET, PINMAP, CONTRACT):
+    for name in (".githooks/pre-commit", GEN, NET, PINMAP, CONTRACT, DIODE):
         dst = repo / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, dst)
@@ -38,6 +39,43 @@ def repo_fixture(tmp_path):
     # Only bootstrap bypasses hooks; every tested candidate is a real normal commit.
     assert git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture").returncode == 0
     return repo, git
+
+
+@pytest.mark.parametrize("target", [GEN, NET])
+@pytest.mark.parametrize("bad", [True, False])
+def test_diode_staged_snapshot(tmp_path, target, bad):
+    repo, git = repo_fixture(tmp_path)
+    path = repo / target
+    good = path.read_text()
+    if target == GEN:
+        old = '[("1", "VIN_PROT"), ("2", "VIN_RAW")]'
+        new = '[("1", "VIN_RAW"), ("2", "VIN_PROT")]'
+        assert old in good
+        poisoned = good.replace(old, new)
+    else:
+        poisoned = good.replace('(ref "D_REV") (pin "1")', '(ref "D_REV") (pin "X")')
+        poisoned = poisoned.replace('(ref "D_REV") (pin "2")', '(ref "D_REV") (pin "1")')
+        poisoned = poisoned.replace('(ref "D_REV") (pin "X")', '(ref "D_REV") (pin "2")')
+    assert poisoned != good
+    path.write_text(poisoned if bad else good + "\n")
+    assert git("add", target).returncode == 0
+    path.write_text(good)  # candidate alone is bad; working copy cannot rescue it
+    result = git("commit", "-m", "diode candidate")
+    output = result.stdout + result.stderr
+    assert (result.returncode == 0) == (not bad), output
+    assert "regulator-hook:" in output, output
+
+
+def test_diode_test_change_triggers_staged_validation(tmp_path):
+    repo, git = repo_fixture(tmp_path)
+    path = repo / DIODE
+    good = path.read_text()
+    path.write_text(good + "\ndef test_poisoned_staged_control():\n    assert False\n")
+    assert git("add", DIODE).returncode == 0
+    path.write_text(good)
+    result = git("commit", "-m", "diode test candidate")
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "regulator-hook: REFUSED" in result.stdout + result.stderr
 
 
 def poison_generator(text):
@@ -98,7 +136,7 @@ def test_staged_bad_feedback_tie_refused(tmp_path, defect):
     assert "regulator-hook: REFUSED" in result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("missing", [GEN, NET, PINMAP, CONTRACT])
+@pytest.mark.parametrize("missing", [GEN, NET, PINMAP, CONTRACT, DIODE])
 def test_missing_staged_input_refused(tmp_path, missing):
     repo, git = repo_fixture(tmp_path)
     assert git("rm", "--cached", missing).returncode == 0
