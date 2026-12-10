@@ -1,0 +1,2 @@
+Only node assignment changes: {"('D_REV', '1')": ['VIN_RAW', 'VIN_PROT'], "('D_REV', '2')": ['VIN_PROT', 'VIN_RAW']}
+U_REG unchanged: {'6': '+5V_PCBA', '2': 'GND', '7': 'GND', '9': 'GND', '3': 'REG_EN', '4': 'REG_FB', '8': 'REG_PG', '5': 'REG_SW', '1': 'VIN_PROT'}

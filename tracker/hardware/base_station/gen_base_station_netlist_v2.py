@@ -89,8 +89,10 @@ add("C_IN", "10uF 25V X7R input", "Capacitor_SMD:C_1206_3216Metric",
     [("1", "VIN_PROT"), ("2", "GND")])
 add("C_OUT", "22uF 10V X7R output", "Capacitor_SMD:C_1206_3216Metric",
     [("1", "+5V_PCBA"), ("2", "GND")])
+# KiCad SS34/SB120 and D_SMA: pad 1 = K, pad 2 = A.
+# Series input protection conducts RAW -> PROT (A -> K); not an input-voltage clamp.
 add("D_REV", "SS34 reverse protection", "Diode_SMD:D_SMA",
-    [("1", "VIN_RAW"), ("2", "VIN_PROT")])
+    [("1", "VIN_PROT"), ("2", "VIN_RAW")])
 add("D_TVS", "SMBJ18A transient clamp", "Diode_SMD:D_SMB",
     [("1", "VIN_PROT"), ("2", "GND")])
 

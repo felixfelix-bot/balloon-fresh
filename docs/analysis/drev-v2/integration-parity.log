@@ -1,0 +1,3 @@
+Exact byte parity PASS sha256=0710bd6df7c8915ec89f169e593671541b1e296727eeae28e8407ec0bd58278b
+U_REG {'6': '+5V_PCBA', '1': 'GND', '4': 'GND', '9': 'GND', '3': 'REG_EN', '5': 'REG_FB', '8': 'REG_PG', '7': 'REG_SW', '2': 'VIN_PROT'}
+D_REV {'1': 'VIN_PROT', '2': 'VIN_RAW'}
