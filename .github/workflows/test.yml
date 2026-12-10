@@ -59,6 +59,13 @@ jobs:
           python -m pytest tests/test_regulator_active_commit.py tests/test_base_station_v2_drev.py -q --tb=short --junitxml="$RUNNER_TEMP/power-source.xml"
           python -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/power-source.xml"); t=r.findall(".//testcase"); print(f"power controls: {len(t)} cases"); assert len(t) == 23 and not r.findall(".//skipped"), "power controls missing/skipped"'
 
+      - name: Power budget bookkeeping and staged negative controls (blocking)
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          python scripts/base_station_power_budget.py --check
+          python -m pytest tests/test_base_station_power_budget.py tests/test_power_budget_active_commit.py -q --tb=short
+
       - name: Run tests without native KiCad dependencies
         run: >-
           python -m pytest tests/ -v --tb=short

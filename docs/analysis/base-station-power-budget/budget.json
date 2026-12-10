@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "baseline": "aa0bc9750fb9b8ba8fd9388b4f0434604c076fee",
+  "source_v": [
+    9,
+    18
+  ],
+  "topology": "conditional_5V_to_3V3_LDO",
+  "modules": {
+    "small": {
+      "rail": "3V3_RADIO",
+      "modes": {
+        "433_rx": {
+          "operating_a": 0.006,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf \u00a74 Typ column",
+          "conditions": "3.3V DCDC for small; 5V for F33; sub-GHz"
+        },
+        "2450_tx": {
+          "operating_a": 0.035,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf \u00a74 Typ column",
+          "conditions": "3.3V small; F33 5V 1W TxPower=5 (not thermal permission for continuous TX)"
+        },
+        "2450_rx": {
+          "operating_a": 0.007,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf \u00a74 Typ column",
+          "conditions": "small DCDC; F33 bypass ON"
+        },
+        "433_tx": {
+          "operating_a": 0.12,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf \u00a74 Typ column",
+          "conditions": "small 3.3V; F33 5V 2W"
+        },
+        "startup": {
+          "operating_a": null,
+          "guaranteed_max_a": null,
+          "evidence_class": "unknown",
+          "source": "docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf \u00a74 Typ column",
+          "conditions": "inrush not characterized"
+        }
+      }
+    },
+    "f33": {
+      "rail": "5V",
+      "modes": {
+        "433_rx": {
+          "operating_a": 0.008,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/f33-module/LoRa2021F33-2G4-datasheet-v1.1.pdf \u00a76 Typ column",
+          "conditions": "3.3V DCDC for small; 5V for F33; sub-GHz"
+        },
+        "2450_tx": {
+          "operating_a": 0.9,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/f33-module/LoRa2021F33-2G4-datasheet-v1.1.pdf \u00a76 Typ column",
+          "conditions": "3.3V small; F33 5V 1W TxPower=5 (not thermal permission for continuous TX)"
+        },
+        "2450_rx": {
+          "operating_a": 0.009,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/f33-module/LoRa2021F33-2G4-datasheet-v1.1.pdf \u00a76 Typ column",
+          "conditions": "small DCDC; F33 bypass ON"
+        },
+        "433_tx": {
+          "operating_a": 1.2,
+          "guaranteed_max_a": null,
+          "evidence_class": "operating_data",
+          "source": "docs/f33-module/LoRa2021F33-2G4-datasheet-v1.1.pdf \u00a76 Typ column",
+          "conditions": "small 3.3V; F33 5V 2W"
+        },
+        "startup": {
+          "operating_a": null,
+          "guaranteed_max_a": null,
+          "evidence_class": "unknown",
+          "source": "docs/f33-module/LoRa2021F33-2G4-datasheet-v1.1.pdf \u00a76 Typ column",
+          "conditions": "inrush not characterized"
+        }
+      }
+    }
+  },
+  "mcu": {
+    "rail": "3V3_MCU",
+    "modes": {
+      "wifi_tx": {
+        "operating_a": 0.355,
+        "guaranteed_max_a": null,
+        "evidence_class": "operating_data",
+        "source": "vendor/esp32s3.txt \u00a76.4.1 table 6-4 (v1.8); 3.3V 25C 100% TX duty; peak under listed conditions, not universal max",
+        "conditions": "802.11b 1Mbps 20.5dBm"
+      },
+      "wifi_rx": {
+        "operating_a": 0.095,
+        "guaranteed_max_a": null,
+        "evidence_class": "operating_data",
+        "source": "vendor/esp32s3.txt \u00a76.4.1 table 6-4 (v1.8); 3.3V 25C 100% TX duty; peak under listed conditions, not universal max",
+        "conditions": "HT20; CPU idle/peripherals disabled"
+      },
+      "startup": {
+        "operating_a": null,
+        "guaranteed_max_a": null,
+        "evidence_class": "unknown",
+        "source": "vendor/esp32s3.txt \u00a76.4.1 table 6-4 (v1.8); 3.3V 25C 100% TX duty; peak under listed conditions, not universal max",
+        "conditions": "startup not characterized"
+      }
+    }
+  },
+  "unresolved": {
+    "sx1280": {
+      "current_a": null,
+      "rail": "unassigned",
+      "reason": "Required station ranging assembly not selected; E28 v1.2 SX1281 conflict; LoRa1280 flight decision not station selection"
+    },
+    "ethernet": {
+      "current_a": null,
+      "rail": "unassigned",
+      "reason": "ADR159: SPI MAC+PHY part not selected"
+    },
+    "pressure": {
+      "current_a": null,
+      "rail": "3V3_AUX",
+      "reason": "Two MS5611 on pressure-core; final integration/sample duty unresolved"
+    },
+    "tracker": {
+      "current_a": null,
+      "rail": "unassigned",
+      "reason": "Pan/tilt drivers, motors, IMU/encoder not selected"
+    },
+    "ldo_ground": {
+      "current_a": null,
+      "rail": "5V",
+      "reason": "MCU/radio/aux regulator ground currents and tolerances not budgeted"
+    },
+    "indicators_pullups": {
+      "current_a": null,
+      "rail": "unassigned",
+      "reason": "LED, pullup, divider and interface population/activity audit incomplete"
+    },
+    "startup_transients": {
+      "current_a": null,
+      "rail": "unassigned",
+      "reason": "Rail capacitive inrush, concurrent startup and load-step duration unbounded"
+    },
+    "converter_loss": {
+      "current_a": null,
+      "rail": "VIN",
+      "reason": "Efficiency versus VIN/load/temperature and quiescent current unknown"
+    }
+  },
+  "pump": {
+    "rail": "VIN",
+    "continuous_design_a": 2,
+    "pulse_design_a": 5,
+    "pulse_ms": 10,
+    "measured": false,
+    "source": "docs/adr/151-pump-rail-and-actuation-power.md \u00a7Decision"
+  },
+  "conditional_aux_evidence": {
+    "LoRa1280_plain": {
+      "station_selection_verified": false,
+      "rail_v": 3.3,
+      "tx_typ_a": 0.026,
+      "tx_table_max_a": 0.03,
+      "conditions": "12.5dBm; not all-temperature assembly/startup guarantee",
+      "rx_typ_less_than_a": 0.01,
+      "source": "docs/modules/lora128x/LoRa128X_Series_Datasheet_Rev2.2.pdf \u00a74"
+    },
+    "E28": {
+      "station_selection_verified": false,
+      "ranging_qualified": false,
+      "rail_v": 3.3,
+      "tx_typ_a": 0.58,
+      "rx_typ_a": 0.0145,
+      "source": "docs/modules/e28-2g4m27sx/E28-2G4M27SX_UserManual_v1.2.pdf \u00a72.2; PROVENANCE.md SX1281 conflict"
+    },
+    "pressure_core": {
+      "station_selection_verified": false,
+      "rail_v": 3.3,
+      "sensor_count": 2,
+      "conversion_typ_a_each": 0.0014,
+      "pullup_ohms": 4700,
+      "pullup_count": 2,
+      "source": "docs/modules/ms5611/MS5611-01BA03.pdf p3; tracker/hardware/pressure-controller-core/MEASUREMENT-REPORT.md"
+    }
+  },
+  "prior_evidence": {
+    "commit": "b2a7f2b29ad8dc09ce6a5c842129c3ef288f5062",
+    "report": "docs/analysis/source-voltage-evidence/REPORT.md",
+    "note": "Private evidence branch read-only; snapshot relevant extracted texts retained here; ESP citation corrected from prior \u00a76.6 to \u00a76.4.1"
+  }
+}
