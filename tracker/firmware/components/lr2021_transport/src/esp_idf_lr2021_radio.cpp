@@ -299,12 +299,32 @@ Lr2021Error EspHalLr2021Radio::init_sequence(const Lr2021Config& config) {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
     spi_write(cmd_calfe, 10);
-    vTaskDelay(pdMS_TO_TICKS(5));
+    // Settle margin after CALIB_FRONT_END (was 5 ms).
+    // NOTE on provenance: ExpressLRS does NOT sleep here. It calls
+    //   WriteCommand(..., 30000), which only CAPS its BUSY-poll loop
+    //   (LR2021_hal.cpp:205-232: WaitOnBusy returns the moment BUSY drops;
+    //   the number is a give-up threshold, not a delay). So the honest
+    //   statement is: ELRS tolerates up to 30 ms of front-end calibration,
+    //   we poll BUSY (wait_busy) and then keep a fixed 30 ms of extra margin.
+    vTaskDelay(pdMS_TO_TICKS(30));
 
-    // Step 7: CALIBRATE — 0x5F (NOT 0x6F)
-    uint8_t cmd_cal[] = { 0x01, 0x22, 0x5F };
+    // Step 7: CALIBRATE — blocks_to_calibrate = 0x7F
+    // Datasheet Rev 2.1 Table 6-28: bit6 PA_OFF | bit5 MU | bit3 AAF
+    //   | bit2 PLL | bit1 HF_RC | bit0 LF_RC (bit4 and bit7 are rfu).
+    // 0x7F = every defined block. Matches ExpressLRS (0x7F, LR2021.cpp:147)
+    //   and is the value already live-proven on the E80 bench against the
+    //   same silicon family (firmware/e80-stm32-bench/src/radio_bench.c:266,
+    //   asserted in tests/test_radio_bench_cfg.c).
+    // The previous 0x5F set rfu bit 4 AND cleared bit 5 (MU), i.e. it ran
+    //   the calibration WITHOUT the measurement unit. The old comment
+    //   "0x5F (NOT 0x6F), bit 5 undefined" inverted the datasheet: bit 5 is
+    //   MU, the undefined bits are 4 and 7. Corrected here.
+    // Provenance: docs/RFA-LEARNINGS-2026-10-13.md §2, PR #157, RFA-1a.
+    uint8_t cmd_cal[] = { 0x01, 0x22, 0x7F };
     spi_write(cmd_cal, 3);
-    vTaskDelay(pdMS_TO_TICKS(5));
+    // Settle margin after CALIBRATE (was 5 ms). Same caveat: ELRS's 10000 is
+    //   a BUSY-poll cap (LR2021.cpp:148 -> WaitOnBusy), not a sleep.
+    vTaskDelay(pdMS_TO_TICKS(10));
 
     // Step 8: SET_FLRC_MOD_PARAMS (2600 kbps, CR_1_0, BT0.5)
     uint8_t cmd_modparams[] = { 0x02, 0x48, 0x00, 0x25 };

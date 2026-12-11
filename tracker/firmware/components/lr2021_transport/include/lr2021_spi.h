@@ -161,7 +161,7 @@ namespace Lr2021Opcodes {
     static const uint8_t OP_SET_RF_FREQUENCY[]     = {0x02, 0x00};
     static const uint8_t OP_SET_RX_PATH_HF[]       = {0x02, 0x01, 0x01, 0x00};
     static const uint8_t OP_CALIB_FRONT_END[]      = {0x01, 0x23};
-    static const uint8_t OP_CALIBRATE_ALL[]        = {0x01, 0x22, 0x5F}; ///< 0x5F not 0x6F
+    static const uint8_t OP_CALIBRATE_ALL[]        = {0x01, 0x22, 0x7F}; ///< all defined blocks (bit5=MU, NOT rfu)
     static const uint8_t OP_SET_FLRC_MOD_PARAMS[]  = {0x02, 0x48, 0x00, 0x25}; ///< 2600kbps, CR_1_0, BT0.5
     static const uint8_t OP_SET_FLRC_SYNCWORD[]    = {0x02, 0x4C};
     static const uint8_t OP_SET_FLRC_PACKET_PARAMS[] = {0x02, 0x49};

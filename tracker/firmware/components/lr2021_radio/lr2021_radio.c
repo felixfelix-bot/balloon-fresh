@@ -295,12 +295,26 @@ static void init_radio(void)
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
     rf_write_cmd(cmd_calfe, 10);
-    vTaskDelay(pdMS_TO_TICKS(5));
+    /* Settle margin after CALIB_FRONT_END (was 5 ms). ExpressLRS does not
+     * sleep here: its WriteCommand(..., 30000) only caps the BUSY-poll loop
+     * (LR2021_hal.cpp: WaitOnBusy returns as soon as BUSY drops). We poll
+     * BUSY then keep a fixed margin. */
+    vTaskDelay(pdMS_TO_TICKS(30));
 
-    /* CALIBRATE (mask 0x5F — bit 5 undefined, do not use 0x6F) */
-    uint8_t cmd_cal[] = { 0x01, 0x22, 0x5F };
+    /* CALIBRATE, blocks_to_calibrate = 0x7F (every defined block).
+     * Datasheet Rev 2.1 Table 6-28: bit6 PA_OFF | bit5 MU | bit3 AAF
+     *   | bit2 PLL | bit1 HF_RC | bit0 LF_RC; bit4 and bit7 are rfu.
+     * 0x7F matches ExpressLRS (LR2021.cpp:147) and the live-proven E80
+     *   bench (firmware/e80-stm32-bench/src/radio_bench.c:266).
+     * Was 0x5F: that set rfu bit 4 AND cleared bit 5 (MU), so the
+     *   measurement unit was never calibrated. The old "bit 5 undefined,
+     *   never 0x6F" comment inverted the datasheet; corrected here.
+     * Provenance: docs/RFA-LEARNINGS-2026-10-13.md (RFA-1a, PR #157). */
+    uint8_t cmd_cal[] = { 0x01, 0x22, 0x7F };
     rf_write_cmd(cmd_cal, 3);
-    vTaskDelay(pdMS_TO_TICKS(5));
+    /* Settle margin after CALIBRATE (was 5 ms); ELRS's 10000 is likewise a
+     * BUSY-poll cap (LR2021.cpp:148), not a sleep. */
+    vTaskDelay(pdMS_TO_TICKS(10));
 
     /* SET_FLRC_MOD_PARAMS: BR code, CR=1/0 + BT=0.5 = 0x25 */
     uint8_t br_code;

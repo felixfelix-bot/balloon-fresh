@@ -42,8 +42,15 @@ TheClams calls `calib_fe(&[])` with empty freqs (uses defaults).
 3. CALIB_FE (0x0123): front-end calibration at 3 frequencies
    - `{0x01, 0x23, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}` (defaults)
 4. CALIBRATE (0x0122): calibrate all blocks
-   - All defined bits = 0x5F (NOT 0x6F — bit 5 is UNDEFINED)
-   - `{0x01, 0x22, 0x5F}`
+   - blocks_to_calibrate is a bitfield (datasheet Rev 2.1 Table 6-28):
+     bit7 rfu | bit6 PA_OFF | bit5 MU | bit4 rfu | bit3 AAF | bit2 PLL | bit1 HF_RC | bit0 LF_RC
+   - All DEFINED bits = 0x6F. 0x7F additionally sets rfu bit 4, which is what
+     ExpressLRS ships (LR2021.cpp:147) and what this repo's own E80 bench runs
+     on the same silicon (firmware/e80-stm32-bench/src/radio_bench.c:266).
+   - 0x5F is NOT "all defined bits": it CLEARS bit 5 (MU) and sets rfu bit 4.
+     The earlier "0x5F, bit 5 undefined" note was inverted — see RFA-1a /
+     docs/RFA-LEARNINGS-2026-10-13.md.
+   - `{0x01, 0x22, 0x7F}`  (was `{0x01, 0x22, 0x5F}`)
 5. SET_PACKET_TYPE (0x0207): FLRC=5
    - `{0x02, 0x07, 0x05}`
 6. SET_FLRC_MODULATION_PARAMS (0x0248):
@@ -123,7 +130,7 @@ rxfreq_no_fe_cal (no front-end calibration for this frequency)
 | SET_RF_FREQUENCY | 2440e6 Hz ✓ | freq in Hz ✓ | ✓ |
 | SET_RX_PATH | **MISSING** | HfPath for 2.4G | ❌ BUG |
 | CALIB_FE | **MISSING** | Required for RX | ❌ BUG |
-| CALIBRATE | 0x6F (bit 5 undefined) | 0x5F (defined bits only) | ⚠️ MAYBE |
+| CALIBRATE | 0x7F (all defined + rfu4, as ELRS) | 0x6F (defined bits only) | ✓ intentional |
 | SET_STANDBY | Called (0x0128) | NOT called by reference | ⚠️ EXTRA |
 | SET_PACKET_TYPE | FLRC=5 ✓ | FLRC=5 ✓ | ✓ |
 | FLRC_MOD_PARAMS | 0x25 (CR_None, Bt0p5) | 0x25 (CR_None, Bt0p5) | ✅ Unified |
@@ -141,7 +148,7 @@ The CMD_ERROR (IRQ bit 17 = 0x00020000) is almost certainly caused by:
 
 1. **MISSING SET_RX_PATH** — radio can't process 2.4 GHz commands without HF path selected
 2. **MISSING CALIB_FE** — chip firmware may reject RX without front-end calibration
-3. **CALIBRATE 0x6F vs 0x5F** — undefined bit 5 may trigger CMD_ERROR
+3. **CALIBRATE 0x6F vs 0x5F** — 0x5F clears bit 5 (MU), so the measurement unit is never calibrated. Use 0x7F (ELRS parity).
 4. **Wrong init order** — SET_PACKET_TYPE before SET_RF_FREQUENCY may fail
 
 ## FIX PLAN
@@ -150,7 +157,7 @@ Rewrite rawInitRadio() to match TheClams exact sequence:
 1. Reset
 2. SET_RF_FREQUENCY (2440 MHz)
 3. SET_RX_PATH (HF=1)
-4. CALIBRATE (0x5F, not 0x6F)
+4. CALIBRATE (0x7F — every defined block; 0x6F also legal, 0x5F drops MU)
 5. CALIB_FE (defaults)
 6. SET_PACKET_TYPE (FLRC=5)
 7. SET_FLRC_MODULATION (Br2600, None, Bt0p5 → 0x25)

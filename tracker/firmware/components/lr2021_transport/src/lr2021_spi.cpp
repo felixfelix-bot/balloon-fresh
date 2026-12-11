@@ -303,12 +303,21 @@ Lr2021Error EspIdfLr2021Radio::init_sequence(const Lr2021Config& config) {
     };
     err = cmd(cal_fe, 6);
     if (err != Lr2021Error::Ok) return err;
+    // Settle margin after CALIB_FRONT_END. This path previously had none
+    // (BUSY polling only). 30 ms, matching the ELRS front-end budget
+    // (LR2021.cpp:152 passes 30000 as its BUSY-poll cap, not a sleep).
+    vTaskDelay(pdMS_TO_TICKS(30));
 
-    // Step 7: CALIBRATE (all blocks, 0x5F)
+    // Step 7: CALIBRATE (all defined blocks, 0x7F)
+    // Datasheet Rev 2.1 Table 6-28: bit5 is MU (not rfu); rfu bits are 4 and 7.
     err = cmd(Lr2021Opcodes::OP_CALIBRATE_ALL, sizeof(Lr2021Opcodes::OP_CALIBRATE_ALL));
     if (err != Lr2021Error::Ok) return err;
     err = wait_busy();
     if (err != Lr2021Error::Ok) return err;
+    // Settle margin after CALIBRATE. This path previously had none.
+    // 10 ms, matching ELRS's 10000 BUSY-poll cap (LR2021.cpp:148).
+    // Provenance: docs/RFA-LEARNINGS-2026-10-13.md (RFA-1a, PR #157).
+    vTaskDelay(pdMS_TO_TICKS(10));
 
     // Step 8: SET_FLRC_MOD_PARAMS
     uint8_t brbw = bitrate_to_brbw(config.bitrate_kbps);
