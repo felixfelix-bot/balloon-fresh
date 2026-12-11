@@ -131,6 +131,11 @@ def _diff(actual: dict[str, str]) -> dict[str, dict]:
 def audit(paths, use_ledger: bool) -> int:
     ledger = load_ledger() if use_ledger else {"known_defective": {}}
     known = ledger.get("known_defective", {})
+    unknown = set(known) - set(BOARDS_OF_RECORD)
+    if unknown:
+        for rel in sorted(unknown):
+            print(f"FAIL     ledger key outside BOARDS_OF_RECORD: {rel}")
+        return 1
     failures = 0
     seen = set()
 
@@ -141,11 +146,16 @@ def audit(paths, use_ledger: bool) -> int:
             print(f"REFUSED: board not found: {rel}", file=sys.stderr)
             return 2
         actual = pad_map(path)
+        entry = known.get(rel)
         if actual is None:
-            print(f"n/a      {rel}: no U_REG on this board")
+            if rel in BOARDS_OF_RECORD or entry is not None:
+                stale = "; ledger entry is STALE" if entry is not None else ""
+                print(f"FAIL     {rel}: required U_REG missing{stale}")
+                failures += 1
+            else:
+                print(f"n/a      {rel}: no U_REG on this board")
             continue
         bad = _diff(actual)
-        entry = known.get(rel)
 
         if not bad:
             if entry is not None:

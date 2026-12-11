@@ -369,7 +369,7 @@ jobs:
           /usr/bin/python3 tracker/hardware/regulator_pad_map.py --all
           /usr/bin/python3 -m pytest tests/test_regulator_pad_map.py \
             -q --tb=short --junitxml="$RUNNER_TEMP/regulator-padmap.xml"
-          /usr/bin/python3 -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/regulator-padmap.xml"); t=r.findall(".//testcase"); assert len(t) == 12, f"expected 12 regulator pad-map controls, collected {len(t)}"; assert not r.findall(".//skipped"), "regulator pad-map control skipped"'
+          /usr/bin/python3 -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/regulator-padmap.xml"); t=r.findall(".//testcase"); assert len(t) == 18, f"expected 18 regulator pad-map controls, collected {len(t)}"; assert not r.findall(".//skipped"), "regulator pad-map control skipped"'
 
       # Changed artifacts are blocked; unchanged historical failures are NOT orderable.
       # No alternate/empty carrier substitutes for the preserved legacy evidence.

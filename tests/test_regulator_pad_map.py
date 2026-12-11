@@ -13,10 +13,15 @@ defect is in a board file, not in the check.
   C5  a compliant board that still has a ledger entry              -> FAIL   (rc 1) stale entry
   C6  a board path that does not exist                             -> REFUSE (rc 2)
   C7  a board with no U_REG                                        -> n/a    (rc 0)
-  C8  the real boards of record, gate only (no ledger)              -> FAIL   (rc 1)
+  C8  each board of record fails iff still ledgered                -> FAIL/PASS
+  C9  real ledger exactly covers remaining defects                 -> PASS
+  C10 hook board list matches audit; C11/C12 stale/repaired commit controls
+  C13 unknown ledger keys fail, whether audited or not (2 cases)
+  C14 required U_REG cannot disappear, with/without ledger (2 cases)
+  C15 C8/C9 accept partial and complete repair + ledger shrink (2 cases)
 
-C8 is the one that pins the measured state: if a repair lands, C8 will start passing and the
-ledger entry becomes stale, which C5 makes loud. The two are designed to be edited together.
+C2 retains an immutable synthetic defect negative control even after all real boards
+are repaired. C8/C9 check current consistency without requiring defects to persist.
 """
 import json
 import os
@@ -90,10 +95,12 @@ def make_board(path: Path, pad_nets=None, with_ureg=True) -> Path:
     return path
 
 
-def run_gate(boards, ledger: Path = None, no_ledger=False):
-    """Run the gate against explicit boards, optionally with a private ledger copy."""
+def run_gate(boards, ledger: Path = None, no_ledger=False, *, records=None):
+    """Private ledger; records explicitly scopes synthetic fixtures, never inferred from keys.
+
+    Production CLI has no scope override. Integration fixtures use real record paths.
+    """
     env = dict(os.environ)
-    scope = {}
     if ledger is not None:
         # The gate reads its ledger from a fixed path inside the module. Redirect it by
         # running the module with a patched LEDGER through a tiny shim, so the real file is
@@ -104,6 +111,8 @@ def run_gate(boards, ledger: Path = None, no_ledger=False):
             "import regulator_pad_map as m\n"
             f"m.LEDGER = pathlib.Path({str(ledger)!r})\n"
             f"m.ROOT = pathlib.Path({str(ROOT)!r})\n"
+            + (f"m.BOARDS_OF_RECORD = {tuple(records)!r}\n" if records is not None else "")
+            +
             f"sys.argv = ['regulator_pad_map.py'] + {boards!r}\n"
             "raise SystemExit(m.main(sys.argv[1:]))\n"
         )
@@ -155,7 +164,7 @@ def test_c2_pre_correction_map_fails_without_ledger(boards, tmp_path):
 def test_c3_ledgered_defect_passes_but_prints_known(boards, tmp_path):
     board = boards("bad.kicad_pcb", PRE_CORRECTION)
     led = write_ledger(tmp_path / "l.json", {board: entry_for(PRE_CORRECTION)})
-    rc, out = run_gate([board], ledger=led)
+    rc, out = run_gate([board], ledger=led, records=[board])
     assert rc == 0, "C3: an exactly-recorded known defect must not fail the run\n" + out
     assert "KNOWN" in out and "NOT order-ready" in out, out
 
@@ -167,7 +176,7 @@ def test_c4_ledger_recording_a_different_defect_fails(boards, tmp_path):
                        {board: {"defect": "recorded earlier",
                                 "pads": {**entry_for(PRE_CORRECTION)["pads"],
                                          "4": {"expected": "GND", "actual": "REG_FB"}}}})
-    rc, out = run_gate([board], ledger=led)
+    rc, out = run_gate([board], ledger=led, records=[board])
     assert rc == 1, "C4: a ledger that no longer describes the measurement must FAIL\n" + out
     assert "different defect" in out, out
 
@@ -175,7 +184,7 @@ def test_c4_ledger_recording_a_different_defect_fails(boards, tmp_path):
 def test_c5_stale_entry_on_a_compliant_board_fails(boards, tmp_path):
     board = boards("correct.kicad_pcb", CORRECT)
     led = write_ledger(tmp_path / "l.json", {board: entry_for(PRE_CORRECTION)})
-    rc, out = run_gate([board], ledger=led)
+    rc, out = run_gate([board], ledger=led, records=[board])
     assert rc == 1, "C5: a repaired board must force its ledger entry to be removed\n" + out
     assert "STALE" in out, out
 
@@ -194,22 +203,50 @@ def test_c7_board_without_ureg_is_not_applicable(boards, tmp_path):
     assert "n/a" in out
 
 
-def test_c8_real_boards_of_record_still_carry_the_defect():
-    """No ledger: every real board must show the defect. If this starts passing, a repair
-    landed and the ledger entry must be deleted (C5 enforces that from the other side)."""
+def test_c8_real_boards_match_remaining_ledger_defects():
+    """Strict audit must fail exactly the remaining ledgered boards, not repaired ones."""
     sys.path.insert(0, str(GATE.parent))
     import regulator_pad_map as m
-    rc, out = run_gate(list(m.BOARDS_OF_RECORD), no_ledger=True)
-    assert rc == 1, ("C8: the boards of record are recorded as defective; a pass here means the "
-                     "ledger must be updated\n" + out)
-    assert out.count("FAIL") >= len(m.BOARDS_OF_RECORD), out
+    known = json.loads(LEDGER.read_text())["known_defective"]
+    assert set(known) <= set(m.BOARDS_OF_RECORD)
+    for rel in m.BOARDS_OF_RECORD:
+        rc, out = run_gate([rel], no_ledger=True)
+        assert rc == (1 if rel in known else 0), out
+        assert ("pad map does not match" if rel in known else "PASS") in out, out
 
 
 def test_c9_real_ledger_covers_the_real_defects():
     """The shipped ledger must describe today's boards exactly, or `--all` would fail."""
     rc, out = run_gate(["--all"], ledger=LEDGER)
     assert rc == 0, "--all with the shipped ledger must be clean\n" + out
-    assert out.count("KNOWN") == 3, out
+    sys.path.insert(0, str(GATE.parent))
+    import regulator_pad_map as m
+    known = json.loads(LEDGER.read_text())["known_defective"]
+    assert out.count("KNOWN") == len(known), out
+    assert out.count("PASS") == len(m.BOARDS_OF_RECORD) - len(known), out
+
+
+@pytest.mark.parametrize("audit_unknown", [False, True])
+def test_c13_unknown_ledger_key_fails(boards, tmp_path, audit_unknown):
+    good = boards("good.kicad_pcb")
+    fourth = boards("fourth.kicad_pcb", PRE_CORRECTION)
+    led = write_ledger(tmp_path / "l.json", {fourth: entry_for(PRE_CORRECTION)})
+    rc, out = run_gate([fourth if audit_unknown else good], ledger=led,
+                       records=[good])
+    assert rc == 1, out
+    assert "outside BOARDS_OF_RECORD" in out, out
+
+
+@pytest.mark.parametrize("ledgered", [False, True])
+def test_c14_required_ureg_cannot_disappear(boards, tmp_path, ledgered):
+    board = boards("historical.kicad_pcb", with_ureg=False)
+    led = write_ledger(tmp_path / "l.json",
+                       {board: entry_for(PRE_CORRECTION)} if ledgered else {})
+    rc, out = run_gate([board], ledger=led, records=[board])
+    assert rc == 1, out
+    assert "required U_REG missing" in out, out
+    if ledgered:
+        assert "STALE" in out, out
 
 
 def test_c10_commit_gate_lists_the_same_boards_as_the_audit():
@@ -288,7 +325,7 @@ def test_c11_commit_gate_refuses_a_repair_that_keeps_its_ledger_entry(repo):
     repaired board was compliant so that pass returned 0, and the stale entry survived.
     """
     root, make = repo
-    bad = make("b/u.kicad_pcb", PRE_CORRECTION)
+    bad = make("tracker/hardware/base_station/base_station_v1_placed_v2.kicad_pcb", PRE_CORRECTION)
     (root / "tracker/hardware/regulator_pad_map_ledger.json").write_text(
         json.dumps({"schema": 1, "known_defective": {bad: entry_for(PRE_CORRECTION)}}))
     _git(root, "add", "-A")
@@ -301,12 +338,31 @@ def test_c11_commit_gate_refuses_a_repair_that_keeps_its_ledger_entry(repo):
     assert "STALE" in out, "C11: the refusal must name the stale entry, not just fail\n" + out
 
 
+@pytest.mark.parametrize("repaired", [1, 3])
+def test_c15_ci_accepts_repair_and_ledger_shrink(repo, monkeypatch, repaired):
+    """Exercise C8/C9 themselves on partial and complete repairs, not just the audit."""
+    root, make = repo
+    sys.path.insert(0, str(GATE.parent))
+    import regulator_pad_map as m
+    entries = {}
+    for i, rel in enumerate(m.BOARDS_OF_RECORD):
+        make(rel, CORRECT if i < repaired else PRE_CORRECTION)
+        if i >= repaired:
+            entries[rel] = entry_for(PRE_CORRECTION)
+    ledger = write_ledger(root / "tracker/hardware/regulator_pad_map_ledger.json", entries)
+    monkeypatch.setitem(globals(), "ROOT", root)
+    monkeypatch.setitem(globals(), "GATE", root / "tracker/hardware/regulator_pad_map.py")
+    monkeypatch.setitem(globals(), "LEDGER", ledger)
+    test_c8_real_boards_match_remaining_ledger_defects()
+    test_c9_real_ledger_covers_the_real_defects()
+
+
 def test_c12_commit_gate_accepts_a_repair_that_removes_its_entry(repo):
     """C12: the same repair, with the entry deleted in the same commit, must be accepted.
 
     Without this control C11 could be satisfied by refusing every repair outright."""
     root, make = repo
-    bad = make("b/u.kicad_pcb", PRE_CORRECTION)
+    bad = make("tracker/hardware/base_station/base_station_v1_placed_v2.kicad_pcb", PRE_CORRECTION)
     led = root / "tracker/hardware/regulator_pad_map_ledger.json"
     led.write_text(json.dumps({"schema": 1, "known_defective": {bad: entry_for(PRE_CORRECTION)}}))
     _git(root, "add", "-A")

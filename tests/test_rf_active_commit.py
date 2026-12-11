@@ -38,6 +38,12 @@ def test_active_commit_uses_index(tmp_path, staged, working, allowed):
     gate = repo / 'tracker/hardware/rf_handoff.py'
     gate.parent.mkdir(parents=True)
     gate.write_text('import pathlib,sys\nsys.exit(1 if pathlib.Path(sys.argv[1]).read_text()=="bad" else 0)\n')
+    # This fixture uses text tokens, not KiCad boards. Isolate the unrelated
+    # regulator validator just as the RF validator above; its real behavior is
+    # covered by test_regulator_pad_map.py's native-board commit controls.
+    (gate.parent / 'regulator_pad_map.py').write_text('raise SystemExit(0)\n')
+    (gate.parent / 'regulator_pad_map_ledger.json').write_text(
+        '{"schema": 1, "known_defective": {}}\n')
     git('add','.')
     assert git('-c','core.hooksPath=/dev/null','commit','-m','test harness').returncode == 0
     board = repo / 'space name.kicad_pcb'

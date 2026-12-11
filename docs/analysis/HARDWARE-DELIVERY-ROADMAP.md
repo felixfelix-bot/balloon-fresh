@@ -25,7 +25,7 @@ Status: OPEN, fabrication blocked. PR #801 repaired the v2 **source and netlist*
       `tracker/hardware/base_station/base_station_v1_placed_v2.kicad_pcb` wrong on 1–7 and still
       valued TPS62162 (3.3 V) with the 100k/22.6k divider fitted. All three NOT order-ready.
 - [x] Add positive and single-fault negative controls, CI and actual hook integration (board-level
-      `regulator_pad_map.py` + 10 controls + blocking CI step + `.githooks/pre-commit` staged-index gate).
+      `regulator_pad_map.py` + 18 controls + blocking CI step + `.githooks/pre-commit` staged-index gate).
 - [ ] **Repair the three boards** (board change, not a check): reassigning pads invalidates surrounding
       copper on the routed boards, and pad 4 → GND is blocked by `REG_SW` between two same-net pads at
       0.5 mm pitch, which points at a land-pattern change. Base station needs schematic-first
