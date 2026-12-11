@@ -112,10 +112,10 @@ jobs:
           fi
           python -m pytest tests/test_netlist_pad_map_active_commit.py -q --tb=short \
             --junitxml="$RUNNER_TEMP/netlist-pad-map-commit.xml"
-          # $RUNNER_TEMP, not a ${{ }} expression: an expression inside the quoted
-          # python keeps the step untestable outside CI (measured: the literal string
-          # reached ElementTree and raised FileNotFoundError). A check nobody can run
-          # locally is a check nobody will debug.
+          # Use $RUNNER_TEMP rather than a runner.temp expression: an expression inside
+          # the quoted python keeps the step untestable outside CI (measured: the literal
+          # string reached ElementTree and raised FileNotFoundError). A check nobody can
+          # run locally is a check nobody will debug.
           python -c 'import os, xml.etree.ElementTree as E; p=os.path.join(os.environ["RUNNER_TEMP"], "netlist-pad-map-commit.xml"); r=E.parse(p); t=r.findall(".//testcase"); f=[c for c in t if c.find("failure") is not None or c.find("error") is not None]; assert len(t) == 8, f"netlist pad-map controls: expected 8, collected {len(t)}"; assert not r.findall(".//skipped"), "netlist pad-map control SKIPPED -- skipped is a missing check, not a pass"; assert not f, "netlist pad-map commit control failed"; print(f"netlist-pad-map: {len(t)} commit controls, 0 skipped, 0 failed")'
 
       - name: Power budget bookkeeping and staged negative controls (blocking)
