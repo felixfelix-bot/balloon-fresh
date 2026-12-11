@@ -12,12 +12,18 @@ Exit 0 = measured pass, 1 = measured defect, 2 = cannot measure (REFUSED).
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import sys
 
 from base_station.gen_base_station_schematic import parse_sexpr, kids
 
+# The stock KiCad root is used only for lib_ids NOT declared in the project's own
+# fp-lib-table. It is overridable (--footprint-root) so a caller can supply a hermetic
+# root, but the default is the real install and a missing root still REFUSES (exit 2):
+# "I could not measure" is never a pass. CI's KiCad-free job sets it explicitly rather
+# than the gate silently guessing a root that does not exist there.
 STOCK = Path('/usr/share/kicad/footprints')
 
 
@@ -122,7 +128,8 @@ def audit(netlist, stock, required):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--netlist', required=True, type=Path)
-    ap.add_argument('--footprint-root', type=Path, default=STOCK)
+    ap.add_argument('--footprint-root', type=Path,
+                    default=Path(os.environ.get('NETLIST_PAD_FOOTPRINT_ROOT', STOCK)))
     ap.add_argument('--require-refs', default='')
     args = ap.parse_args(argv)
     try:

@@ -27,6 +27,32 @@ PAD_TABLE = HW + "fp-lib-table"
 PAD_LIBDIR = HW + "library.pretty"
 
 
+def build_synthetic_stock(root):
+    """A stand-in for /usr/share/kicad/footprints carrying only the parts this netlist uses.
+
+    Deliberately NOT an empty directory: the netlist names ~15 stock lib_ids, and an empty
+    root would make every candidate commit refuse on resolution -- the same unrelated-refusal
+    trap this fixture already hit once. Pads are generated from the netlist's own pin numbers
+    for each ref, so the gate still has to find the exact pad it is asked about.
+    """
+    import re
+    net = (ROOT / NET).read_text()
+    pads = {}
+    for body in re.findall(r'\(net \(code "\d+"\)(.*?)\n    \)', net, re.S):
+        for ref, pin in re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)\)', body):
+            pads.setdefault(ref, set()).add(pin)
+    comps = dict(re.findall(r'\(comp \(ref "([^"]+)"\)\s*\(value "[^"]*"\)\s*\(footprint "([^"]+)"\)', net))
+    for ref, lib_id in comps.items():
+        nick, item = lib_id.split(":", 1)
+        if nick == "base_station_lib" or nick == "LoRa2021":
+            continue  # declared in the project's own fp-lib-table; copied for real
+        libdir = root / (nick + ".pretty")
+        libdir.mkdir(parents=True, exist_ok=True)
+        body = "".join('(pad "%s" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))\n' % p
+                       for p in sorted(pads.get(ref, ())))
+        (libdir / (item + ".kicad_mod")).write_text('(footprint "%s"\n%s)\n' % (item, body))
+
+
 def repo_fixture(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -49,6 +75,14 @@ def repo_fixture(tmp_path):
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, dst)
     shutil.copytree(ROOT / PAD_LIBDIR, repo / PAD_LIBDIR)
+    # The pad gate falls back to the STOCK KiCad root for any lib_id the project table does
+    # not declare. CI's KiCad-free job has no /usr/share/kicad/footprints, where the gate
+    # correctly REFUSES rather than passing -- which would refuse every candidate commit for
+    # a missing-tooling reason instead of the defect under test. Supply a SYNTHETIC root
+    # holding exactly the stock footprints this netlist names, so resolution is satisfiable
+    # without KiCad while every named pad still has to exist.
+    build_synthetic_stock(repo / "hermetic-footprints")
+    env["NETLIST_PAD_FOOTPRINT_ROOT"] = str(repo / "hermetic-footprints")
     assert git("add", ".").returncode == 0
     # Only bootstrap bypasses hooks; every tested candidate is a real normal commit.
     assert git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture").returncode == 0
