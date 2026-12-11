@@ -357,6 +357,20 @@ jobs:
             -q --tb=short --junitxml="$RUNNER_TEMP/regulator-pinmap.xml"
           /usr/bin/python3 -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/regulator-pinmap.xml"); t=r.findall(".//testcase"); assert len(t) == 6, f"expected 6 regulator pin-map tests, collected {len(t)}"; assert not r.findall(".//skipped"), "regulator pin-map test skipped"'
 
+      # The suite above reads a generator AST and a netlist. It cannot see a board, and on
+      # 2026-12-10 two boards that read as corrected (U_REG value TPS62163DSGR, divider gone)
+      # still carried the pre-correction pad map: the input on PGND, ground on VIN. This step
+      # opens the boards with pcbnew and compares footprint pad->net to TI SLVSAM2E section 6.
+      # Known-defective boards are ledgered with their measured map and print KNOWN every run;
+      # a board that is neither compliant nor ledgered fails, and a repaired board fails until
+      # its ledger entry is deleted.
+      - name: Regulator pad map over real boards (blocking)
+        run: |
+          /usr/bin/python3 tracker/hardware/regulator_pad_map.py --all
+          /usr/bin/python3 -m pytest tests/test_regulator_pad_map.py \
+            -q --tb=short --junitxml="$RUNNER_TEMP/regulator-padmap.xml"
+          /usr/bin/python3 -c 'import xml.etree.ElementTree as E; r=E.parse("${{ runner.temp }}/regulator-padmap.xml"); t=r.findall(".//testcase"); assert len(t) == 18, f"expected 18 regulator pad-map controls, collected {len(t)}"; assert not r.findall(".//skipped"), "regulator pad-map control skipped"'
+
       # Changed artifacts are blocked; unchanged historical failures are NOT orderable.
       # No alternate/empty carrier substitutes for the preserved legacy evidence.
       - name: RF handoff regression controls (unconditional)
