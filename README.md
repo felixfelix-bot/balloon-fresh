@@ -261,6 +261,40 @@ ground-to-ground link its own label denied. Both survived reading the generator 
 
 ---
 
+### CI and quality gates — what actually runs
+
+Every push and pull request to `master` runs four workflows in
+`.github/workflows/`. None of them flashes a board, keys a radio or spends money.
+
+| Workflow | Job | What it proves |
+|---|---|---|
+| `test.yml` | `test` | Root pytest suite without native KiCad suites; THT solder-access gate + its self-test; power-budget bookkeeping; staged regulator/diode controls (23 cases, asserted count, skips rejected) |
+| `test.yml` | `prestretch-readiness` | `check_prestretch_readiness.py` plus 21 real commit/release refusal controls — a declaration that hardware is **not** release-approved |
+| `ci-host-tests.yml` | `host-tests` | Seven C/C++ suites: `nostr_store` (7), relay-pipeline (12), payment-proto (133), tollgate (~350, 13 binaries), ehash-relay (65), stratorelay (11), UART telemetry protocol (115), plus FLRC BT0.5 parity |
+| `ci-host-tests.yml` | `pcb-pipeline` | KiCad 9 + `kicad-symbols` on `ubuntu-24.04`: PCB pipeline gates, v10 connectivity (10 cases, **0 skips allowed**), wing export, THT solder access, regulator pin-map vs TI SLVSAM2E (6 cases), RF port connectivity gate with PASS/FAIL/REFUSE controls, SCH-GATES |
+| `paid-transit.yml` | — | Only triggers on `experiments/paid-transit/**` changes |
+
+Two design rules in these workflows are worth knowing, because they are the
+reason a green tick here is worth something:
+
+- **A skip is a failure, not a pass.** The `pcb-pipeline` job parses its own JUnit
+  XML and refuses if a case was skipped — otherwise a runner without `pcbnew`
+  would "pass" by testing nothing. Same for the THT and regulator gates.
+- **A gate must print why it refused.** Failure paths keep the tail of a wrapped
+  subprocess's stderr, because a bare `exit=1/1` once cost five CI round trips
+  before the real cause (`FileNotFoundError: .../Mechanical.kicad_sym`) appeared.
+
+Status on this documentation change: `host-tests`, `pcb-pipeline`, `test` and
+`prestretch-readiness` all **pass** on head `a08a349b` — evidence links are on
+PR #809, not asserted from memory here.
+
+**What a green CI run does not prove.** It does not establish native DRC/ERC
+cleanliness (the v11 DRC backlog is recorded, not gated), board-to-schematic
+parity, RF operation, power-up safety or flight readiness. The suite also carries
+pre-existing failures on `master` — see the Development & Testing section.
+
+---
+
 ## 🧪 E80-STM32 range test bench
 
 The **historical E80-STM32 bench firmware** supports distributed LoRa/FLRC
@@ -400,7 +434,6 @@ python3 -m pip install pyserial pytest
 # Clone & build
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 make flash
 ```
@@ -591,6 +624,74 @@ make -C firmware/e80-stm32-bench range-dry-run
 Two bench tests currently fail on `master` for unrelated reasons
 (`test_giftwrap_single_path.py::test_kind_constant_definitions_are_pinned` and a
 `cvm_relay_test.py` fixture error); they are not caused by this README change.
+
+---
+
+## Receive front end — what to buy, what we already own
+
+**Status: receiver not bench-verified. No LNB, injector or SDR model is selected
+yet**, and this section is a requirements list plus owned-gear facts, not a
+purchase order.
+
+### The owned Red Pitaya is an IF tool, not a receiver
+
+The Red Pitaya on the bench is a **STEMlab 125-14** class board: 2 ch in / 2 ch
+out, 14-bit, 125 MS/s, **analog bandwidth DC–60 MHz**, Nyquist **62.5 MHz**. That
+makes it genuinely useful and completely unable to see either band we care about:
+
+- **Cannot** verify a passive or divider at 433 MHz (7.2× above its edge) or
+  2.4 GHz (40.8× above it). It cannot touch the XR-613's DC–5 GHz range at all.
+- **Cannot** transmit FLRC directly: the DACs stop at 60 MHz while the channel
+  sits at 2.45 GHz, and FLRC's modem is GMSK plus a proprietary
+  FEC/interleaver/packet stack, so reproducing it is a research project, not a
+  part substitution.
+- **Can** do the jobs it was bought for: IF receiver **behind a downconverter**
+  (the 739.5–740 MHz QO-100 IF needs one), IF/waveform generation, spectrum
+  monitoring up to 62.5 MHz, an LO source up to 62.5 MHz, and SPI/IRQ logic
+  analysis on the radios.
+
+So the QO-100 receive chain does **not** use the Red Pitaya as its receiver. It
+uses a USB SDR at 739.5–740 MHz, as the diagram at the top of this README shows.
+
+### USB SDR — requirements, not a model number
+
+Pick a receiver that satisfies all of these, and record the exact model and
+firmware before claiming the chain works:
+
+- **Tuning covers 739.5–740 MHz** with margin. A 9.75 GHz LNB LO puts the narrowband
+  downlink there; an LNB with a different LO moves it, so verify the LO first.
+- **Input is DC-blocked** at the SDR, or a DC block is fitted. The LNB supply is
+  injected on the LNB side of the coax; the SDR must never see it. Do not assume a
+  dongle's built-in bias tee can power an LNB — typical LNBs draw far more than a
+  bias tee supplies, and enabling one into a DC-blocked port does nothing useful.
+- **Narrowband performance is adequate**: 2.7 kHz occupied bandwidth signals
+  (narrower in some segments), so frequency stability and phase noise matter more
+  than instantaneous bandwidth.
+- **Sample continuity over USB** is demonstrated, not assumed — record dropouts
+  over a declared interval.
+- **Gain staging is controllable**, because a strong beacon plus an LNB's ~50 dB
+  of gain will overload a cheap front end.
+
+A generic RTL-SDR-class dongle is **not** adequate for 739.5 MHz narrowband work
+without a downconverter, and no such converter is specified here. That statement is
+a judgement about the parts, not a measurement — no 739.5 MHz capture has been made.
+
+### Bench instruments — measured gap, not a shopping list
+
+- **VNA:** the owned Red Pitaya cannot sweep 433 MHz or 2.4 GHz. The
+  [base-station checklist](docs/base-station/BASE-STATION-BOARD-CHECKLIST.md)
+  names the **LiteVNA 62 (50 kHz–6.3 GHz, ~€166.99, TO-BUY)** as the instrument
+  that covers both bands; a NanoVNA-H4 is cheaper but stops at 1.5 GHz and
+  therefore cannot verify a 2.4 GHz port.
+- **Divider:** the owned **XR-613 is resistive**, i.e. a fixed ~6 dB split/combine
+  bench part with no array gain — not an antenna-array combiner
+  ([ADR-080](docs/adr/080-xr613-resistive-divider-bench-tool-not-array-combiner.md)).
+- **Mixer:** one unmarked module is owned; its LO/RF/IF ranges and conversion loss
+  are **unknown**, so any IF plan that depends on it is unverified.
+
+Nothing here is bought, and no RF measurement at 433 MHz or 2.4 GHz has been made
+in this repository. The passives, filter rejection and duplexer isolation remain
+**unverified claims** until the instruments exist.
 
 ---
 
