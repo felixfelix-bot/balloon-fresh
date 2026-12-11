@@ -33,15 +33,18 @@ PAD NUMBERING AUTHORITY
     A pad is named by NUMBER, never by a GPIO label: the module exposes more pads than the chip
     exposes GPIOs and the numbering differs between module revisions.
 
-    LR2021 pads follow ADR-034 (pin 9 = ANT sub-GHz, pin 10 = ANT-2G4). Pads this generator does
-    not know are left UNCONNECTED and reported, never guessed.
+    LR2021 pads are transcribed from NiceRF `LoRa2021` Module Datasheet V1.3 §7 page 6
+    (`docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf`), for the bare 18-pad cast module
+    (1.29 mm pitch), NOT the near-named LoRa2021F33-2G4, whose pin table and 3.93 mm pitch differ.
+    ADR-034's antenna-port identification is kept: pad 9 = ANT (sub-GHz), pad 10 = ANT-2G4.
+    Pads this generator does not use are left UNCONNECTED and named in the report, never guessed.
 
 WHAT IS DELIBERATELY NOT EMITTED
     * No RF copper. ADR-137: the antenna attaches at the module; nothing on this board routes RF.
     * No antenna connector on the carrier. ADR-137 forbids it and check_adr137_no_board_rf.py
       enforces it.
-    * No Ethernet PHY. The S3 has native RMII, but no PHY part and no shield form factor have
-      been chosen (open as of 2026-12-09). A placeholder PHY would be an invented circuit.
+    * No Ethernet hardware: none is selected, so none is emitted.
+      A placeholder would be an invented circuit.
     * No SX1280. ADR-153 D3 keeps it on the flight board.
 
 REPRODUCE
@@ -130,7 +133,6 @@ add("U_MCU", "ESP32-S3-WROOM-1U (16MB flash, 8MB octal PSRAM)",
         ("21", "REG_PG"),          # 5 V regulator power-good
         ("23", "PPS_IN"),          # GNSS PPS, from the host or a module not fitted here
         ("38", "I2C_SCL"), ("39", "I2C_SDA"),
-        ("43", "ETH_REFCLK"),      # reserved: native RMII clock, once the PHY is chosen
     ])
 add("R_MCU_EN", "10k EN pull-up", "Resistor_SMD:R_0402_1005Metric",
     [("1", "+3V3_MCU"), ("2", "MCU_EN")])
@@ -154,21 +156,24 @@ add("J_SWD", "service header 1x4 (TX/RX/EN/GND)",
 # The ANT pads are deliberately untouched: under ADR-137 the antenna attaches at the MODULE, so
 # the correct netlist does NOT route them. What it must still do is bring SPI and control to each
 # module, which is what makes it a radio rather than a decoration.
-LR_COMMON = [("1", "+3V3_LR"), ("2", "GND"), ("3", "GND")]
+# NiceRF LoRa2021 Module Datasheet V1.3, section 7, page 6.
+# DIO9 (pad 15) is the IRQ choice; firmware must configure it as such.
+# VTCXO (13, output), DIO8/7 (16/17) remain open: no external TCXO/control load.
+LR_COMMON = [("1", "+3V3_LR")] + [(p, "GND") for p in ("2", "8", "11", "12", "18")]
 add("U_LR1", "LoRa2021_Castellated - 433 MHz receive (RFI_LF)",
     "LoRa2021:LoRa2021_Castellated",
     LR_COMMON + [
-        ("4", "SPI1_SCK"), ("5", "SPI1_MOSI"), ("6", "SPI1_MISO"),
-        ("7", "LR1_CS_N"), ("8", "LR1_IRQ"),
-        ("11", "LR1_BUSY"), ("12", "LR1_RESET_N"),
+        ("3", "SPI1_MISO"), ("4", "SPI1_MOSI"), ("5", "SPI1_SCK"),
+        ("6", "LR1_CS_N"), ("15", "LR1_IRQ"),
+        ("7", "LR1_BUSY"), ("14", "LR1_RESET_N"),
         # pads 9/10 = ANT / ANT-2G4: left open per ADR-137
     ])
 add("U_LR2", "LoRa2021_Castellated - 2450 MHz transmit (RFO_HF)",
     "LoRa2021:LoRa2021_Castellated",
     LR_COMMON + [
-        ("4", "SPI2_SCK"), ("5", "SPI2_MOSI"), ("6", "SPI2_MISO"),
-        ("7", "LR2_CS_N"), ("8", "LR2_IRQ"),
-        ("11", "LR2_BUSY"), ("12", "LR2_RESET_N"),
+        ("3", "SPI2_MISO"), ("4", "SPI2_MOSI"), ("5", "SPI2_SCK"),
+        ("6", "LR2_CS_N"), ("15", "LR2_IRQ"),
+        ("7", "LR2_BUSY"), ("14", "LR2_RESET_N"),
     ])
 # Separate radio rail so a radio fault cannot brown out the MCU.
 add("U_LR_LDO", "AP2112K-3.3TRG1 radio rail", "Package_TO_SOT_SMD:SOT-23-5",
@@ -250,5 +255,7 @@ for r in ("+5V_PCBA", "+3V3_MCU", "+3V3_LR"):
 print()
 print("NOT emitted on purpose (stated, not hidden):")
 print("  - RF copper: ADR-137, the antenna attaches at the module")
-print("  - Ethernet PHY: S3 has native RMII, but no PHY part or shield form factor is chosen")
+print("  - Ethernet hardware: none selected, so none emitted")
 print("  - SX1280: ADR-153 D3 keeps it on the FLIGHT board, not here")
+print("  - LoRa2021 pads left open on BOTH radios: 9/10 (ANT/ANT-2G4, module-side),")
+print("    13 (VTCXO output, nothing consumes it), 16/17 (DIO8/DIO7, unused)")

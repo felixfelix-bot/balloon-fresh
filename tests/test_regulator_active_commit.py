@@ -13,6 +13,18 @@ NET = HW + "base_station_v2.net"
 PINMAP = HW + "test_regulator_pinmap_v2.py"
 CONTRACT = "tests/test_netlist_v2_contract.py"
 DIODE = "tests/test_base_station_v2_drev.py"
+# 2026-12-11: .githooks/pre-commit now runs the pad-existence gate before these checks, and that
+# gate REFUSES when its own inputs are absent from the index. A fixture that omits them would be
+# refused for an unrelated reason, so every one of these real-commit controls must carry them.
+PAD_GATE = "scripts/git-hooks/pre-commit-netlist-pads.py"
+PAD_TOOL = "tracker/hardware/netlist_pad_map.py"
+PAD_PARSER = "tracker/hardware/base_station/gen_base_station_schematic.py"
+# The gate resolves lib_ids through the project's OWN fp-lib-table, so the fixture must carry
+# that table AND the library directory it points at. Without them the gate falls back to the
+# stock KiCad root, where no LoRa2021.pretty exists, and every candidate commit is refused for
+# a missing-input reason instead of the defect under test.
+PAD_TABLE = HW + "fp-lib-table"
+PAD_LIBDIR = HW + "library.pretty"
 
 
 def repo_fixture(tmp_path):
@@ -31,10 +43,12 @@ def repo_fixture(tmp_path):
                        ("core.hooksPath", ".githooks"), ("commit.gpgsign", "false")):
         assert git("config", key, value).returncode == 0
     shutil.copytree(ROOT / "scripts", repo / "scripts")
-    for name in (".githooks/pre-commit", GEN, NET, PINMAP, CONTRACT, DIODE):
+    for name in (".githooks/pre-commit", GEN, NET, PINMAP, CONTRACT, DIODE,
+                 PAD_GATE, PAD_TOOL, PAD_PARSER, PAD_TABLE):
         dst = repo / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, dst)
+    shutil.copytree(ROOT / PAD_LIBDIR, repo / PAD_LIBDIR)
     assert git("add", ".").returncode == 0
     # Only bootstrap bypasses hooks; every tested candidate is a real normal commit.
     assert git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture").returncode == 0

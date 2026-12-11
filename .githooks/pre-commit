@@ -36,6 +36,21 @@ python3 "$ROOT/scripts/git-hooks/pre-commit-prestretch.py" || exit 1
 # 2026-12-10 two boards reading "TPS62163DSGR" still carried the input on PGND and ground on VIN.
 python3 "$ROOT/scripts/git-hooks/pre-commit-regulator-boards.py" || exit 1
 
+# PAD EXISTENCE (2026-12-11). A netlist node may name a pad the footprint does not have. On the
+# v2 base station this was `ETH_REFCLK` on U_MCU pad 43 (the ESP32-S3 module stops at 41), and the
+# two radios' lib_id resolved to no declared library at all -- neither raised any DRC error,
+# because a pad with no net and a net with no pad are both invisible to copper checks.
+# WHY IT IS HERE AND NOT ONLY IN pre-commit-board-gates.py: this file is what core.hooksPath
+# points at, and it never called that script. A gate wired only into an unreachable script is a
+# gate nobody runs. Both halves are exercised by tests/test_netlist_pad_map.py, including a real
+# `git commit` control.
+PAD_GATE="$ROOT/scripts/git-hooks/pre-commit-netlist-pads.py"
+if [ ! -f "$PAD_GATE" ]; then
+    echo "netlist-pads: REFUSED -- $PAD_GATE is missing, so pad existence was NOT checked."
+    exit 2
+fi
+python3 "$PAD_GATE" || exit $?
+
 # CLAIM PROVENANCE (2026-12-05). An audit was published from a checkout 1,953 commits behind master
 # because a long-lived clone's `origin` fetch had been failing silently, and every conclusion it
 # reached was wrong. Worse, the parameter registry that already owned the contested values was never

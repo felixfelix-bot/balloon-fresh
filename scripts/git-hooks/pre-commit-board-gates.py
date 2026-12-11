@@ -69,6 +69,15 @@ if not REPO:
 # which files in this commit matter?
 staged = subprocess.run(["git", "diff", "--cached", "--name-only", "-z"],
                         capture_output=True, text=True, check=True).stdout.rstrip("\0").split("\0")
+# Run before unrelated board gates and their optional KiCad bypasses.
+_pad_hook = os.path.join(REPO, "scripts", "git-hooks", "pre-commit-netlist-pads.py")
+if not os.path.isfile(_pad_hook):
+    print("REFUSED: netlist pad-existence hook missing")
+    sys.exit(2)
+_pad_rc = subprocess.run([sys.executable, _pad_hook], cwd=REPO).returncode
+if _pad_rc:
+    sys.exit(_pad_rc)
+
 TRIGGERS = (".kicad_pcb", ".kicad_sch", ".kicad_mod", "v10_pinmap.reg", "OPEN-ITEMS.md")
 touching = [f for f in staged if f.endswith(TRIGGERS) or any(t in f for t in TRIGGERS[3:])]
 
