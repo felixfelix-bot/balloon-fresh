@@ -96,8 +96,70 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 |---|---|
 | Architecture chosen | **ESP32-S3-WROOM-1U** for new fleet designs ([ADR-155](docs/adr/155-esp32-s3-is-the-fleet-mcu.md)); C3/RP2040 bench hardware below is historical, not the new fleet MCU. |
 | PCB implemented | **No canonical current PCB is established.** Two distinct v11 hub candidates exist (`tracker/hardware/hub_board_v11_stage1.kicad_pcb`, `docs/analysis/bulk-route-20261107/v11-dbp2-spec.kicad_pcb`); no schematic/pinmap/board parity is proven for either. The base-station placement/schematic files still contain RP2040, superseded by ADR-155. See [README audit](docs/visuals/README-AUDIT.md) for per-product evidence and SHA256 values. |
+| Netlist exists (unrouted) | `tracker/hardware/base_station/base_station_v2.net` — 25 components: ESP32-S3-WROOM-1U, two LR2021 sites (433 MHz receive, 2.45 GHz transmit), 9–18 V input. A **netlist**, not a PCB: no routed base-station v2 board exists. |
 | Physical boards received | Builder-reported partially populated **v10** batch below; not evidence that v11 or the chosen base-station architecture was manufactured. |
 | Verified readiness | Bring-up, radio operation and flight qualification for the received batch remain unverified. See [delivery gates](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md). |
+
+### Photographs and board imagery — what is genuine
+
+- **Genuine hardware photograph:** only the builder-supplied
+  [v10 arrival photo](docs/boards/arrival-v10.jpg) (five partially populated
+  boards, received 24 Nov 2026). Provenance: supplied by the builder and
+  committed as-is; it shows assembly, not electrical qualification.
+- **No genuine photograph of the whole setup exists** in this repository — no
+  image of an assembled ground station with dish, LNB, injector, SDR, host,
+  router and balloon tracker together. The concept render at the top of this
+  README says so in its caption and must not be used as such a photograph. No
+  third-party equipment photo has been relabelled as our station.
+- **Latest board geometry, honestly labelled:** the measured footprint figure
+  below is generated from the current v11 stage-1 board file with `pcbnew` — it
+  shows placement only. It is **not** a routed board, not a 3D assembly and not
+  order-ready. Older v9 renders remain archived in `docs/boards/` and are not
+  presented as current.
+
+![Measured v11 stage-1 footprint geometry — placement only, not routing or fabrication sign-off](docs/analysis/figures/hub-v11-measured-layout.png)
+
+*49 footprints, 72.1 × 80.1 mm outline, 53 % courtyard union. Every part is drawn
+from `pcbnew` bounding boxes, because the 3D render omits U2 and U_E28 entirely
+(see [the figure's method](docs/analysis/hub-layout-figure.md)). The recorded
+native DRC on this file is **81 unconnected items and 18 copper-edge
+violations** — an open routing backlog, not a released board
+([V11-VERDICT](docs/analysis/V11-VERDICT.md)).*
+
+### How these current facts were verified
+
+Every claim above that has a number, a package name or a file path was checked
+against the tree, not carried over. The audit trail with one row per claim lives
+in [`docs/analysis/readme-fact-audit-20261210/AUDIT.md`](docs/analysis/readme-fact-audit-20261210/AUDIT.md);
+the reproducible commands are:
+
+```bash
+git ls-remote --heads origin                      # no feat/2g4-sweep branch exists
+dpkg -S /usr/bin/arm-none-eabi-gcc                # package is gcc-arm-none-eabi
+grep -c '(comp (ref' tracker/hardware/base_station/base_station_v2.net   # 25 components
+find hardware -name '*.kicad_pcb'                 # empty: boards live in tracker/hardware/
+python3 scripts/param_ssot_check.py               # fail-closed parameter registry
+python3 docs/visuals/check_visuals.py             # README links, image hashes, topology
+```
+
+Board counts come from `pcbnew` on the committed files:
+
+```bash
+/usr/bin/python3 - <<'PY'
+import pcbnew
+b = pcbnew.LoadBoard('tracker/hardware/hub_board_v11_stage1.kicad_pcb')
+print(len(b.GetFootprints()), len(b.GetTracks()))          # 49 782
+print(b.GetConnectivity().GetUnconnectedCount(False))      # 81
+PY
+```
+
+The legacy base-station placement measures 44 footprints and **0** tracks, and
+still contains an `RP2040-QFN-56` footprint — so it is not the ESP32-S3 v2
+design, and the `_v2` in its filename does not mean otherwise.
+
+Two claims are deliberately recorded as **open**, not resolved: the E28
+SX1280/SX1281 chip identity, and which v11 candidate (if either) is canonical.
+Neither is presented as settled above.
 
 ## Received v10 batch — builder report, 24 November 2026
 
@@ -106,7 +168,9 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
 - The F33 LR2021 module fits mechanically; electrical operation has not yet been verified on the arrived boards.
 - The builder reports that the small LR2021 modules do **not** fit the U3/U_C sites. Footprint identification and a mounting solution remain open; do not force-fit or buy replacements from the historical BOM alone.
 - Powered ESP32 bring-up, radio operation and flight readiness remain unverified for this batch.
-- The intended minimum relay population is **one high-power F33 LR2021 transmitter plus one low-power LR2021 receiver**, with the MCU and required power/support components. GPS, barometer, SX1280 ranging and the additional radio are optional.
+- The intended minimum relay population is **one high-power F33 LR2021 transmitter plus one low-power LR2021 receiver**, with the MCU and required power/support components. GPS, barometer, 2.4 GHz ranging and the additional radio are optional.
+- **Ranging module identity is unresolved.** The `E28-2G4M27S` we hold is described as **SX1281** by EBYTE's product page and family table but as **SX1280** three times in its own user manual; only the SX1280 has ranging. Treat "SX1280 ranging" as unconfirmed until [the chip-identity open item](docs/OPEN-ITEMS-E28-CHIP-IDENTITY.md) closes — it is not an automatic part choice, and the exact station assembly that carries it is still undetermined.
+- **2.4 GHz is one exclusive slot, not several radios at once.** At most one 2.4 GHz radio may transmit or receive at any instant — this covers ranging against the LR2021 links too (`docs/fab/V9-RADIO-SLOT-CONSOLIDATION.md`, R7). 433 MHz and 2.4 GHz may run together.
 - Historical documents below describe earlier design states. Their quantities, routing counts and readiness statements are not acceptance evidence for the delivered batch; the manufactured archive still needs reconciliation with the received hardware.
 
 [Historical arrival photograph of the received v10 batch](docs/boards/arrival-v10.jpg)
@@ -180,6 +244,7 @@ current renders still need reconciliation; see the [README audit](docs/visuals/R
 | see what is still missing | [`docs/fab/ASTRA-GAP-ANALYSIS.md`](docs/fab/ASTRA-GAP-ANALYSIS.md) |
 | see per-board renders + measured state | [`docs/boards/GALLERY.md`](docs/boards/GALLERY.md) |
 | read the wing interface decision record | [`docs/adr/046-wing-board-interface.md`](docs/adr/046-wing-board-interface.md) |
+| check how the current-claim numbers were verified | [README fact audit, 10 Dec 2026](docs/analysis/readme-fact-audit-20261210/AUDIT.md) |
 
 ### ⚠️ Historical fabrication review (v9-era artifacts)
 
@@ -226,6 +291,40 @@ ground-to-ground link its own label denied. Both survived reading the generator 
 
 ---
 
+### CI and quality gates — what actually runs
+
+Every push and pull request to `master` runs four workflows in
+`.github/workflows/`. None of them flashes a board, keys a radio or spends money.
+
+| Workflow | Job | What it proves |
+|---|---|---|
+| `test.yml` | `test` | Root pytest suite without native KiCad suites; THT solder-access gate + its self-test; power-budget bookkeeping; staged regulator/diode controls (23 cases, asserted count, skips rejected) |
+| `test.yml` | `prestretch-readiness` | `check_prestretch_readiness.py` plus 21 real commit/release refusal controls — a declaration that hardware is **not** release-approved |
+| `ci-host-tests.yml` | `host-tests` | Seven C/C++ suites: `nostr_store` (7), relay-pipeline (12), payment-proto (133), tollgate (~350, 13 binaries), ehash-relay (65), stratorelay (11), UART telemetry protocol (115), plus FLRC BT0.5 parity |
+| `ci-host-tests.yml` | `pcb-pipeline` | KiCad 9 + `kicad-symbols` on `ubuntu-24.04`: PCB pipeline gates, v10 connectivity (10 cases, **0 skips allowed**), wing export, THT solder access, regulator pin-map vs TI SLVSAM2E (6 cases), RF port connectivity gate with PASS/FAIL/REFUSE controls, SCH-GATES |
+| `paid-transit.yml` | — | Only triggers on `experiments/paid-transit/**` changes |
+
+Two design rules in these workflows are worth knowing, because they are the
+reason a green tick here is worth something:
+
+- **A skip is a failure, not a pass.** The `pcb-pipeline` job parses its own JUnit
+  XML and refuses if a case was skipped — otherwise a runner without `pcbnew`
+  would "pass" by testing nothing. Same for the THT and regulator gates.
+- **A gate must print why it refused.** Failure paths keep the tail of a wrapped
+  subprocess's stderr, because a bare `exit=1/1` once cost five CI round trips
+  before the real cause (`FileNotFoundError: .../Mechanical.kicad_sym`) appeared.
+
+Status on this documentation change: `host-tests`, `pcb-pipeline`, `test` and
+`prestretch-readiness` all **pass** on head `a08a349b` — evidence links are on
+PR #809, not asserted from memory here.
+
+**What a green CI run does not prove.** It does not establish native DRC/ERC
+cleanliness (the v11 DRC backlog is recorded, not gated), board-to-schematic
+parity, RF operation, power-up safety or flight readiness. The suite also carries
+pre-existing failures on `master` — see the Development & Testing section.
+
+---
+
 ## 🧪 E80-STM32 range test bench
 
 The **historical E80-STM32 bench firmware** supports distributed LoRa/FLRC
@@ -240,7 +339,6 @@ or a promise that an arbitrary pair of boards will work without qualification.
 ```bash
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 # One-time: flash the board (needs both USB cables connected)
 make flash
@@ -335,13 +433,16 @@ This repository hosts **two related projects**:
 
 ```bash
 # Install toolchain
-sudo apt install cmake arm-none-eabi-gcc openocd python3 python3-pip
-pip install pyserial
+# `gcc-arm-none-eabi` is the Ubuntu/Debian package name; `arm-none-eabi-gcc`
+# is the compiler binary it installs, not an installable package.
+sudo apt install cmake gcc-arm-none-eabi openocd python3 python3-venv
+python3 -m venv ~/venvs/balloon-bench
+source ~/venvs/balloon-bench/bin/activate
+python3 -m pip install pyserial pytest
 
 # Clone & build
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 # Add user to dialout group (needed for serial port access)
 sudo usermod -aG dialout "$USER"
@@ -356,12 +457,13 @@ make flash
 ```bash
 # Install toolchain
 brew install cmake gcc-arm-embedded openocd python3
-pip3 install pyserial
+python3 -m venv ~/venvs/balloon-bench
+source ~/venvs/balloon-bench/bin/activate
+python3 -m pip install pyserial pytest
 
 # Clone & build
 git clone https://github.com/felixfelix-bot/balloon-fresh.git
 cd balloon-fresh/firmware/e80-stm32-bench
-git checkout feat/2g4-sweep
 
 make flash
 ```
@@ -425,10 +527,11 @@ The ZIP contains:
 | `tools/gps_stitch.py` | Stitch GPS track onto RX packet log |
 | `tools/merge_csvs.py` | Merge TX + RX logs into PER report |
 | `tools/countdown.py` | Countdown timer with beeps |
-| `configs/envelope-4cfg-max.json` | Default range test preset (4 configs, max payload) |
-| `configs/outdoor-10.json` | Outdoor range test preset (10 pkts per config) |
+| `configs/outdoor-10.json` | The **only** preset staged — `envelope-4cfg-max.json` is in the repo but not in this ZIP |
 | `docs/RANGE-TEST-GUIDE.md` | Full operator guide |
-| `README-RANGE-TEST.txt` | Quick start card |
+| `README-RANGE-TEST.txt` | Quick start card, generated by the builder |
+
+Verified by unzipping a locally built archive (11 files + `src/` and `third_party/` trees).
 
 ---
 
@@ -526,7 +629,7 @@ Each JSON config specifies a list of modulation configurations:
 
 Fields: `mod` (flrc/lora), `sf` (LoRa spreading factor), `bw` (bandwidth kHz),
 `br` (bitrate kbps), `pa` (TX power dBm), `freq` (Hz), `plen` (payload bytes),
-`gap` (inter-packet gap ms), `n_pkts` (packets per config).
+`gap` (inter-packet gap **µs**), `n_pkts` (packets per config).
 
 ---
 
@@ -595,11 +698,80 @@ usually this, not your change.
 
 ---
 
+## Receive front end — what to buy, what we already own
+
+**Status: receiver not bench-verified. No LNB, injector or SDR model is selected
+yet**, and this section is a requirements list plus owned-gear facts, not a
+purchase order.
+
+### The owned Red Pitaya is an IF tool, not a receiver
+
+The Red Pitaya on the bench is a **STEMlab 125-14** class board: 2 ch in / 2 ch
+out, 14-bit, 125 MS/s, **analog bandwidth DC–60 MHz**, Nyquist **62.5 MHz**. That
+makes it genuinely useful and completely unable to see either band we care about:
+
+- **Cannot** verify a passive or divider at 433 MHz (7.2× above its edge) or
+  2.4 GHz (40.8× above it). It cannot touch the XR-613's DC–5 GHz range at all.
+- **Cannot** transmit FLRC directly: the DACs stop at 60 MHz while the channel
+  sits at 2.45 GHz, and FLRC's modem is GMSK plus a proprietary
+  FEC/interleaver/packet stack, so reproducing it is a research project, not a
+  part substitution.
+- **Can** do the jobs it was bought for: IF receiver **behind a downconverter**
+  (the 739.5–740 MHz QO-100 IF needs one), IF/waveform generation, spectrum
+  monitoring up to 62.5 MHz, an LO source up to 62.5 MHz, and SPI/IRQ logic
+  analysis on the radios.
+
+So the QO-100 receive chain does **not** use the Red Pitaya as its receiver. It
+uses a USB SDR at 739.5–740 MHz, as the diagram at the top of this README shows.
+
+### USB SDR — requirements, not a model number
+
+Pick a receiver that satisfies all of these, and record the exact model and
+firmware before claiming the chain works:
+
+- **Tuning covers 739.5–740 MHz** with margin. A 9.75 GHz LNB LO puts the narrowband
+  downlink there; an LNB with a different LO moves it, so verify the LO first.
+- **Input is DC-blocked** at the SDR, or a DC block is fitted. The LNB supply is
+  injected on the LNB side of the coax; the SDR must never see it. Do not assume a
+  dongle's built-in bias tee can power an LNB — typical LNBs draw far more than a
+  bias tee supplies, and enabling one into a DC-blocked port does nothing useful.
+- **Narrowband performance is adequate**: 2.7 kHz occupied bandwidth signals
+  (narrower in some segments), so frequency stability and phase noise matter more
+  than instantaneous bandwidth.
+- **Sample continuity over USB** is demonstrated, not assumed — record dropouts
+  over a declared interval.
+- **Gain staging is controllable**, because a strong beacon plus an LNB's ~50 dB
+  of gain will overload a cheap front end.
+
+A generic RTL-SDR-class dongle is **not** adequate for 739.5 MHz narrowband work
+without a downconverter, and no such converter is specified here. That statement is
+a judgement about the parts, not a measurement — no 739.5 MHz capture has been made.
+
+### Bench instruments — measured gap, not a shopping list
+
+- **VNA:** the owned Red Pitaya cannot sweep 433 MHz or 2.4 GHz. The
+  [base-station checklist](docs/base-station/BASE-STATION-BOARD-CHECKLIST.md)
+  names the **LiteVNA 62 (50 kHz–6.3 GHz, ~€166.99, TO-BUY)** as the instrument
+  that covers both bands; a NanoVNA-H4 is cheaper but stops at 1.5 GHz and
+  therefore cannot verify a 2.4 GHz port.
+- **Divider:** the owned **XR-613 is resistive**, i.e. a fixed ~6 dB split/combine
+  bench part with no array gain — not an antenna-array combiner
+  ([ADR-080](docs/adr/080-xr613-resistive-divider-bench-tool-not-array-combiner.md)).
+- **Mixer:** one unmarked module is owned; its LO/RF/IF ranges and conversion loss
+  are **unknown**, so any IF plan that depends on it is unverified.
+
+Nothing here is bought, and no RF measurement at 433 MHz or 2.4 GHz has been made
+in this repository. The passives, filter rejection and duplexer isolation remain
+**unverified claims** until the instruments exist.
+
+---
+
 ## 10. Hardware
 
 | Directory | Description |
 |-----------|-------------|
-| `hardware/` | PCB design files (KiCad), enclosure CAD |
+| `hardware/` | Enclosure CAD only (`enclosure/`, `ground-station/dish/`); contains **no** `.kicad_pcb` |
+| `tracker/hardware/` | The actual KiCad boards and generators used above |
 | `bom/` | Bill of materials |
 | `docs/pcb/` | PCB design documentation |
 | `docs/hardware-reference/` | Hardware reference materials |
