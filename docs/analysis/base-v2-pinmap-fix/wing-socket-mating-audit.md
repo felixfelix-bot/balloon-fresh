@@ -1,6 +1,6 @@
 # Wing-socket mating geometry: measured on the boards, against ADR-046
 
-**Status:** measurement. **Not a decision, not a fix, nothing ordered.**
+**Status:** measurement. **Decided 2026-12-11: ADR-092** — 1.2 mm notch, 0.8 mm tab, 0.40 mm gap. Nothing ordered; the board edits are not yet applied.
 Measured 2026-12-11 on `hub_board_v10.kicad_pcb` and
 `tracker/hardware/wing_board/wing_board_v9.kicad_pcb`, `pcbnew 9.0.9`.
 Reproduce with `tracker/hardware/tmp_probes/socket_mating_check.py <board>`.

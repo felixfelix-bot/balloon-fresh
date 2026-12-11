@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **153** distinct
-numbers, **153** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **154** distinct
+numbers, **154** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -125,6 +125,7 @@ None.
 | 089 | `089-application-mcu-esp32-s3.md` | Application MCU is ESP32-S3-WROOM-1U — S3 supersedes the ADR-026 C3 choice | ACCEPTED |
 | 090 | `090-enforce-adr137-no-board-rf.md` | Enforce ADR-137: no antenna connector and no RF copper on our laminate | Accepted 2026-12-01 |
 | 091 | `091-ordinary-internet-over-slow-radio.md` | Ordinary Internet over slow radio, with Ethernet edges | Proposed — implementation and end-to-end qualification outstanding |
+| 092 | `092-wing-joint-notch-1p2mm-tab-0p8mm.md` | The wing joint is a 1.2 mm milled notch with a 0.8 mm tab; ADR-046 §4's slot numbers are void | accepted |
 | 094 | `094-mtu-clamping-and-link-gated-dhcp.md` | MTU clamping and link-gated DHCP are mandatory where the balloon link meets IP | Accepted 2026-12-09 |
 | 100 | `100-tollgate-over-fips-mesh-udp.md` | TollGate Payment Messages Transport Over FIPS Mesh UDP | ACCEPTED |
 | 101 | `101-lr2021-only-ban-sx1280.md` | REVISED — LR2021 SPI Protocol Clarification | SUPERSEDED by ADR-020 |
@@ -187,7 +188,7 @@ None.
 | 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
 | 160 | `160-axis-encoders-measure-output-shaft.md` | Azimuth and elevation are measured at the output axis, not inferred from motor steps | accepted |
 | 161 | `161-pin-maps-are-transcribed-from-the-datasheet.md` | Component pin maps are transcribed from the datasheet, never counted around the package | accepted |
-| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
+| ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 093 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
 

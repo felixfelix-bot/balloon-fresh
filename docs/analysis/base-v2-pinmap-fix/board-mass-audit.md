@@ -188,15 +188,17 @@ Two corrections to the framing that prompted this:
 This is the constraint the mass table invites you to ignore, so it is stated with citations
 rather than opinion. **Every claim below is from a record in this repo, not measured here.**
 
-- **Wing joint (ADR-046 §4.3–4.4).** The slot is specified **0.9 mm ± 0.10 mm** against a
-  **0.6 mm** tab, i.e. a 0.3 mm nominal gap, chosen so the joint fills reliably without the
-  wing rocking during soldering. That tolerance is a **direct function of tab thickness**. A
-  hub at 0.8 mm against a 0.6 mm wing tab changes the gap to 0.2 mm (or less, if the hub is
-  the thicker side of the pair) — the slot width, the insertion depth and the fillet volume
-  all move together. The record also flags `TODO(unverified)`: JLCPCB's actual routed-slot
-  width tolerance (the ±0.10 mm is an assumption), and notes that the **solder fillet carries
-  the mechanical load in both joint options** — the slot only stops rotation and
-  over-insertion.
+- **Wing joint — now ADR-092, and NOT coupled to hub thickness.** ADR-046 §4.1/§4.3's
+  0.9 mm-slot / 0.6 mm-tab / 0.30 mm-gap numbers are **void**: measured cavity **0.50 mm**,
+  measured wing **0.80 mm**, so the gap is **−0.30 mm interference**, and both 0.5 and 0.9 mm
+  are below JLCPCB's 1.0 mm NPTH minimum. ADR-092 sets **1.2 mm notch, 0.8 mm tab, +0.40 mm
+  nominal, +0.10 mm worst case**.
+  **Correction to this document's earlier claim:** the hub's 1.6 → 0.8 mm and the notch gap
+  are **independent**. The wing plane is normal to the hub plane, so the wing's 0.8 mm is
+  horizontal at the joint while the hub's thickness is vertical (Z). Thinning the hub halves
+  the **vertical fillet bite**; it does not narrow the notch. The 0.40 mm gap is invariant to
+  hub stackup. The joint still constrains the design — but through **fillet volume and joint
+  stiffness**, not through the gap dimension.
 - **Wing substrate is already 0.6 mm** (`docs/hardware-design.md` line 14/63, ADR-046). So
   the wing is not the part that can get thinner; the *hub* is. Mixing a 0.8 mm hub with a
   0.6 mm wing tab is a new joint, not a smaller one, and ADR-046 §4.3's gap rationale was

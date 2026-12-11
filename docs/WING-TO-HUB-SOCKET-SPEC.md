@@ -28,6 +28,14 @@ extending outward from the hub edge. Wings 1–2 horizontal, 3–4 inclined ≈3
 plane. **The socket land geometry is identical for all four; only the assembly tilt differs,
 and the tilt is set at soldering time, not by copper.**
 
+> **CORRECTION (2026-12-11) — the slot/tab numbers in this file are VOID. Read ADR-092.**
+> The measured cavity on `hub_board_v10.kicad_pcb` is **0.50 mm × 6.00 mm** (a U-shaped notch
+> open to the edge, between lands 2 and 3), not a 0.9 mm slot; `wing_board_v9.kicad_pcb` is
+> **0.80 mm** thick, not 0.6 mm. The gap is therefore **−0.30 mm interference**, and both
+> 0.50 and 0.90 mm are below JLCPCB's **1.0 mm non-plated-slot minimum**. Current numbers:
+> **1.2 mm notch, 0.8 mm tab, +0.40 mm nominal, +0.10 mm worst case** — ADR-092 §4. The
+> orientation argument below still holds and does not depend on which widths are correct.
+>
 > **CORRECTION (2026-10-08, `fix/record-contradictions`) — the two orientation sentences
 > above are STALE. The wing plane is VERTICAL (a blade); the governing record is
 > `docs/adr/049-wing-architecture.md` §5 item 6.** Read this section as: long axis **radial**
@@ -80,7 +88,7 @@ direction, on the **centre line of the slot**.
 
 ### 2.1 Option A — milled edge slot (recommended; ADR-046 §4.2)
 
-- Routed slot in the hub edge: **0.9 mm wide × 6.0 mm deep**, tolerance **±0.10 mm**
+- Routed notch in the hub edge: ~~**0.9 mm wide × 6.0 mm deep**, tolerance **±0.10 mm**~~ **VOID — ADR-092: 1.2 mm wide × 6.0 mm deep, fab tolerance ±0.2 mm** (0.9 mm is below JLCPCB's 1.0 mm NPTH minimum; 1.2 mm is the narrowest width whose worst case stays positive against a 0.8 mm tab)
   (`TODO(unverified)` — supplier tolerance, ADR-046 §4.3).
 - The slot runs on the **insertion axis**, centred on the 4-land row.
 - The 4 lands are on the **hub faces immediately flanking the slot** — i.e. the row is laid
@@ -218,7 +226,7 @@ blocker, but the hub is being kept warning-clean). Text height ≥ 0.8 mm, strok
 | Lands per interface per face | 4 (8 per interface) |
 | Land size / pitch | 4.0 × 1.2 mm / 1.8 mm |
 | Net order (1→4) | `W<n>_SOLAR_P`, `GND`, `W<n>_RF`(no net on v9), `W<n>_SOLAR_N` |
-| Slot (Option A) | 0.9 mm × 6.0 mm, ±0.10 mm, keep-out +1.0 mm |
+| Slot (Option A) | ~~0.9 mm × 6.0 mm, ±0.10 mm~~ **1.2 mm × 6.0 mm, ±0.2 mm (fab), keep-out +1.0 mm** — ADR-092 |
 | Insertion depth | 6.0 mm |
 | Edge clearance | ≥ 0.5 mm (except at the interface edge itself) |
 | Bypass diode | 1 per interface, `W<n>_SOLAR_P`(K)–`W<n>_SOLAR_N`(A), DNP |
@@ -229,7 +237,7 @@ blocker, but the hub is being kept warning-clean). Text height ≥ 0.8 mm, strok
 
 1. `TODO(unverified)` — the hub's actual component keep-out at the slot location (owns the
    slot depth ≤ 6.0 mm).
-2. `TODO(unverified)` — JLCPCB's routed-slot width tolerance (0.9 mm ± 0.10 mm assumed).
+2. **RESOLVED 2026-12-11 by ADR-092:** JLCPCB's NPTH slot tolerance is **±0.2 mm** and the minimum NPTH slot is **1.0 mm** (`docs/analysis/wing-fab-cost.md` §7, live 2026-10-07). The 0.9 ± 0.10 figure was both below the minimum and tighter than the capability; it is void.
 3. `TODO(unverified)` — the hub v9 layer count; the lands are on the outer layers only.
 4. `TODO(unverified)` — the hub's placement gate's minimum component-to-interface clearance
    if it exceeds the 1.5 mm given in §4.
