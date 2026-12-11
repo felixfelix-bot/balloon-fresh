@@ -29,6 +29,9 @@ cd "$ROOT" || exit 1
 /usr/bin/python3 "$ROOT/scripts/git-hooks/pre-commit-rf.py" || exit 1
 # Source-only regulator/diode enforcement must run before SKIP_FAB_GUARD can exit.
 python3 "$ROOT/scripts/git-hooks/pre-commit-regulator.py" || exit 1
+# Indexed MCU/radio pad maps are independent of every fab override, and fail closed:
+# if tracker/hardware/netlist_pad_map.py is absent the commit is refused, never passed.
+python3 "$ROOT/scripts/git-hooks/pre-commit-netlist-pad-map.py" || exit 1
 python3 "$ROOT/scripts/git-hooks/pre-commit-power-budget.py" || exit 1
 # Readiness enforcement is independent of fab overrides; checks the index.
 python3 "$ROOT/scripts/git-hooks/pre-commit-prestretch.py" || exit 1

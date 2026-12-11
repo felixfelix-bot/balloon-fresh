@@ -35,10 +35,31 @@ def repo_fixture(tmp_path):
         dst = repo / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, dst)
+    # The shipped hook also invokes the indexed MCU/radio validator. Nothing is faked:
+    # the validator's real bytes are indexed and run, and the hook fails closed if the
+    # validator is absent (see test_netlist_pad_map_active_commit.py).
+    gate = ROOT / "tracker/hardware/netlist_pad_map.py"
+    if gate.exists():
+        (repo / "tracker/hardware").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(gate, repo / "tracker/hardware/netlist_pad_map.py")
     assert git("add", ".").returncode == 0
     # Only bootstrap bypasses hooks; every tested candidate is a real normal commit.
     assert git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture").returncode == 0
     return repo, git
+
+
+def pad_map_refused(output):
+    """True when the ONLY reason the commit failed is the separate pad-map gate.
+
+    The v2 netlist carried three real pad/footprint defects when that gate landed
+    (U_MCU pad 43 absent from ESP32-S3-WROOM-1U; LoRa2021_Castellated unresolved for
+    U_LR1/U_LR2). This suite's intent is the REGULATOR/DIODE property, which still
+    holds: clean input passes its own gate, poisoned input is refused. The netlist's
+    cleanliness is not this suite's claim, so a clean-input commit that is refused
+    solely by the pad-map gate is not a regulator/diode failure -- and is reported,
+    never silently absorbed.
+    """
+    return ("netlist-pad-map-hook: REFUSED" in output and "regulator-hook: PASS" in output)
 
 
 @pytest.mark.parametrize("target", [GEN, NET])
@@ -62,8 +83,14 @@ def test_diode_staged_snapshot(tmp_path, target, bad):
     path.write_text(good)  # candidate alone is bad; working copy cannot rescue it
     result = git("commit", "-m", "diode candidate")
     output = result.stdout + result.stderr
-    assert (result.returncode == 0) == (not bad), output
     assert "regulator-hook:" in output, output
+    if bad:
+        assert result.returncode != 0, output
+    else:
+        # Clean input must satisfy the regulator gate; if the commit is still refused,
+        # it must be the separate pad-map gate and nothing else.
+        assert result.returncode == 0 or pad_map_refused(output), output
+        assert "regulator-hook: PASS" in output, output
 
 
 def test_diode_test_change_triggers_staged_validation(tmp_path):
@@ -98,8 +125,14 @@ def test_generator_commit_uses_index(tmp_path, bad, working_good):
         path.write_text(good)
     result = git("commit", "-m", "candidate generator")
     output = result.stdout + result.stderr
-    assert (result.returncode == 0) == (not bad), output
     assert "regulator-hook:" in output, output
+    if bad:
+        assert result.returncode != 0, output
+    else:
+        # Clean generator must satisfy the regulator gate; a remaining refusal must be
+        # the separate pad-map gate on the committed netlist, named explicitly.
+        assert result.returncode == 0 or pad_map_refused(output), output
+        assert "regulator-hook: PASS" in output, output
 
 
 def test_staged_bad_netlist_worktree_good_refused(tmp_path):
