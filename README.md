@@ -56,6 +56,36 @@ no balloon-to-satellite link is implied.
 See the [receive-first acceptance gates](docs/analysis/QO100-RECEIVE-FIRST.md) for
 evidence still required; the receive-first direction is accepted, not bench verified.
 
+### Bench receivers already owned — where each one fits
+
+Two options are already on hand. Neither is committed to this design; the selection
+still depends on part identification and a cabled test.
+
+| Equipment | Verified capability | Role in this project |
+|---|---|---|
+| **USB SDR** (RTL-SDR class) | Coverage to be confirmed from the actual unit's model label | **Preferred first QO-100 receiver.** Receives the ~739.5 MHz IF directly, so no second downconverter is needed. Simplest path to a first spectrum and first decoded signal. |
+| **Red Pitaya STEMlab 125-10** | 2 × 10-bit ADC **and** DAC at 125 MS/s, **DC–50 MHz** analogue bandwidth, 1 MΩ / 10 pF input impedance, ±1 V (LV) or ±20 V (HV) range, 1 Gbit Ethernet. [Vendor documentation](https://redpitaya.readthedocs.io/en/latest/developerGuide/hardware/ORIG_GEN/125-10/top.html) — **discontinued** product. | **Modem development and transmit experiments.** Its DAC can synthesise a narrowband waveform; its ADC can receive one. It cannot reach 739.5 MHz or 2.4 GHz directly, so either direction needs an external frequency converter. |
+
+What follows from the 125-10's measured limits:
+
+- **DC–50 MHz only.** The LNB's ~739.5 MHz IF must be downconverted *again* into
+  that window — extra hardware the USB SDR does not need.
+- **1 MΩ input, not 50 Ω.** The SMA connectors do not make it a 50 Ω receiver port.
+  Match and level-check deliberately; ±1 V full scale is easy to exceed.
+- **Discontinued.** No assumption that an off-the-shelf SDR FPGA image written for
+  the 125-14 runs unchanged. Verify software support for this exact board first.
+- **10-bit resolution** reduces dynamic range, not the ability to demodulate a
+  narrowband signal. Strong-signal overload and filtering matter more.
+
+**Reuse the supported software before writing any FPGA modem.** Qualify a known
+waveform through a safely attenuated cable first; an antenna and a converter come
+after that works.
+
+**Electrical safety, both receivers:** never connect LNB supply voltage to a
+receiver input. Use a protected injector with a DC-blocked receiver port. Do not
+assume a USB SDR's bias tee can power an LNB — most cannot, and some cannot survive
+the attempt.
+
 Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-station-is-a-radio-modem.md#accepted-amendment--2026-12-10-receive-first-qo-100-path),
 [hardware delivery roadmap](docs/analysis/HARDWARE-DELIVERY-ROADMAP.md), and
 [AMSAT-DL NB operating guidelines](https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines/).
@@ -624,6 +654,47 @@ make -C firmware/e80-stm32-bench range-dry-run
 Two bench tests currently fail on `master` for unrelated reasons
 (`test_giftwrap_single_path.py::test_kind_constant_definitions_are_pinned` and a
 `cvm_relay_test.py` fixture error); they are not caused by this README change.
+
+### Continuous integration — what actually runs on every push and PR
+
+Three workflows gate the default branch. A red check is a real failure, not decoration.
+
+**`Host Unit Tests`** (`.github/workflows/ci-host-tests.yml`, pinned `ubuntu-24.04`):
+
+| Job | Enforces |
+|---|---|
+| `host-tests` | Host-side C/C++ suites with no board attached: `nostr_store` (7), relay pipeline (12), tollgate payment proto (133), PAY→ACK harness parser (17), tollgate unit (≈350 across 13 binaries), `ehash-relay` (65), `stratorelay` (11), ESP32↔RP2040 UART telemetry protocol (115), FLRC BT0.5 cross-platform parity (12), v10 connectivity + routing gates |
+| `pcb-pipeline` | KiCad-dependent gates: PCB pipeline gate tests, v10 connectivity suite under `pcbnew`, native wing export, **THT solder-access (blocking)**, **regulator pin map vs TI datasheet (blocking)**, **RF handoff regression controls + changed-board gate (blocking)**, **RF port connectivity (blocking)**, wrong-MCU identity refusal, schematic parity |
+
+Several jobs assert that their named cases *actually ran* — a suite that silently
+skips is a failure, not a pass. The `pcb-pipeline` job additionally asserts that its
+own gate can FAIL, so a vacuous gate cannot masquerade as green.
+
+**`Tests`** (`.github/workflows/test.yml`):
+
+| Job | Enforces |
+|---|---|
+| `prestretch-readiness` | `scripts/check_prestretch_readiness.py` plus 21 no-skip controls proving the contract refuses commits and releases while the pre-stretch board is incomplete |
+| `test` | Regulator/diode staged-commit controls (23 cases), power-budget bookkeeping and staged negative controls, the full pytest suite without native KiCad, THT gate and its self-test, non-blocking pad audit and its self-test |
+
+`test` carries `fetch-depth: 0` and materialises a local `master` ref deliberately:
+the provenance tests clone the repo and walk `HEAD~1`, and the gate must be able to
+resolve a published tip or it answers CANNOT-DETERMINE rather than passing.
+
+**`Paid transit experiments`** (`.github/workflows/paid-transit.yml`) runs only on
+paths under `experiments/paid-transit/**`, enforcing arithmetic, consent and ledger
+behaviour with branch coverage.
+
+Run the local equivalents before pushing:
+
+```bash
+python3 -m pytest tests/ -v --tb=short          # main suite (no native KiCad)
+bash .githooks/pre-commit                        # the same gates as a commit
+```
+
+If a check fails after `master` advances mid-run, rebase onto current `master`
+rather than assuming a branch defect — a `test` job red solely on the merge ref is
+usually this, not your change.
 
 ---
 
