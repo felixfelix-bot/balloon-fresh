@@ -1,0 +1,12 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "74xGxx")(type "KiCad")(uri "/usr/share/kicad/symbols/74xGxx.kicad_sym")(options "")(descr ""))
+	(lib (name "Analog_ADC")(type "KiCad")(uri "/usr/share/kicad/symbols/Analog_ADC.kicad_sym")(options "")(descr ""))
+	(lib (name "Connector_Generic")(type "KiCad")(uri "/usr/share/kicad/symbols/Connector_Generic.kicad_sym")(options "")(descr ""))
+	(lib (name "Device")(type "KiCad")(uri "/usr/share/kicad/symbols/Device.kicad_sym")(options "")(descr ""))
+	(lib (name "RF_GPS")(type "KiCad")(uri "/usr/share/kicad/symbols/RF_GPS.kicad_sym")(options "")(descr ""))
+	(lib (name "RF_Module")(type "KiCad")(uri "/usr/share/kicad/symbols/RF_Module.kicad_sym")(options "")(descr ""))
+	(lib (name "Transistor_FET")(type "KiCad")(uri "/usr/share/kicad/symbols/Transistor_FET.kicad_sym")(options "")(descr ""))
+	(lib (name "balloon_flight_v11")(type "KiCad")(uri "${KIPRJMOD}/v11_lib/balloon_flight_v11.kicad_sym")(options "")(descr "v11 flight board symbols (design-intent, ADR-128/ADR-148)"))
+	(lib (name "power")(type "KiCad")(uri "/usr/share/kicad/symbols/power.kicad_sym")(options "")(descr ""))
+)
