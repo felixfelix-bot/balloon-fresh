@@ -32,5 +32,41 @@ class MinimumRelayComponentsTest(unittest.TestCase):
             board.v11_components(variant="unknown")
 
 
+class MinimumRelayEmissionTest(unittest.TestCase):
+    def test_isolated_generation_and_retained_net_parity(self):
+        import hashlib
+        import tempfile
+        import subprocess
+        import xml.etree.ElementTree as ET
+        root = Path(board.HERE)
+        before = {p: hashlib.sha256(p.read_bytes()).digest()
+                  for p in root.rglob('*') if p.is_file() and '__pycache__' not in str(p)}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            stats = board.v11_emit(variant='minimum-relay', output_dir=out)
+            self.assertFalse(any(r in {'U_C', 'U_LORA1280'} for r, _, _ in stats['undrawn']))
+            self.assertTrue((out / 'v11_minimum_relay.net').is_file())
+            sch = out / 'v11_minimum_relay.kicad_sch'
+            self.assertTrue(sch.exists())
+            subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format',
+                            'kicadxml', '-o', str(out / 'test.xml'), str(sch)], check=True)
+            tree = ET.parse(out / 'test.xml')
+            refs = {c.attrib['ref'] for c in tree.findall('./components/comp')}
+            self.assertEqual(refs, {c[0] for c in board.v11_components('minimum-relay')})
+            actual = {n.attrib['name'].lstrip('/'): {(x.attrib['ref'], x.attrib['pin'])
+                      for x in n.findall('node') if not x.attrib['ref'].startswith('#')}
+                      for n in tree.findall('./nets/net')}
+            nets, _ = board.B.v10_read_registry(board.V11_REG)
+            expected = {n.lstrip('/'): {(r, p) for r, p in nodes if r in refs}
+                        for n, nodes, _ in nets}
+            expected = {n: nodes for n, nodes in expected.items() if nodes}
+            for n, nodes in expected.items():
+                self.assertEqual(actual.get(n), nodes, n)
+            self.assertFalse(set(actual) & {n.lstrip('/') for n, nodes, _ in nets
+                              if nodes and all(r not in refs for r, p in nodes)})
+        for p, digest in before.items():
+            self.assertEqual(hashlib.sha256(p.read_bytes()).digest(), digest, str(p))
+
+
 if __name__ == "__main__":
     unittest.main()
