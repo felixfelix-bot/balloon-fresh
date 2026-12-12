@@ -200,6 +200,32 @@ def check_module(ref, table, connected, problems, notes):
                         f'design requires exactly {table["assignments"]}')
 
 
+def vout_ties(net_nodes, vout_pads, problems):
+    """Fail if one net carries the OUTPUT pad of two or more components.
+
+    WHY THIS IS A NET-LEVEL RULE AND NOT A PAD-LEVEL ONE. `check_module` grades each pad
+    in isolation, so a VOUT pad on a signal-class net produces a NOTE ("an external TCXO
+    load"), never a defect: one output feeding one load and two outputs shorted together
+    look identical pad by pad. Measured on `v11_flight.net` (2026-12-12): `/VTCXO_VNTC`
+    held exactly U3.13 and U_C.13 -- two LoRa2021 VTCXO outputs, no load, no third node
+    -- and the gate reported it as two separate benign notes. Tying two regulator outputs
+    together is never a load; whichever sits lower sinks the other's current.
+
+    `net_nodes` maps net name -> [(ref, pad)]. `vout_pads` is the set of (ref, pad) pairs
+    whose component's transcribed table marks that pad VOUT, so the caller resolves the
+    module identity once and this rule needs no opinion about parts. One finding per net,
+    so three tied outputs do not read as three defects.
+    """
+    for net, nodes in net_nodes.items():
+        outs = sorted({(ref, pad) for ref, pad in nodes if (ref, str(pad)) in vout_pads})
+        if len(outs) >= 2:
+            named = ', '.join(f'{ref}.{pad}' for ref, pad in outs)
+            problems.append(
+                f'net {net!r} carries TWO OR MORE regulator OUTPUTS ({named}); '
+                f'outputs must not be tied together -- this is not a load, and the '
+                f'lower output sinks the other\'s current')
+
+
 def audit(netlist, stock, required):
     doc = tree(netlist, 'export')
     sections = kids(doc, 'components')
@@ -240,6 +266,10 @@ def audit(netlist, stock, required):
             libraries[nick] = path if path.is_absolute() else netlist.parent / path
     problems = [f'{ref}: REQUIRED reference absent' for ref in required if ref not in comps]
     notes = []
+    vout_pads = set()
+    net_nodes = {}
+    for ref, pin in pins:
+        net_nodes.setdefault(pins[(ref, pin)], []).append((ref, pin))
     for ref, lib_id in comps.items():
         if ':' not in lib_id:
             problems.append(f'{ref}: invalid lib_id {lib_id!r}')
@@ -259,6 +289,9 @@ def audit(netlist, stock, required):
         # footprint happens to exist on disk. Coupling the two hid a real defect once --
         # both radios failed resolution, so their also-wrong pad maps were never graded.
         module = DATASHEET_MODULES.get(item)
+        if module is not None:
+            vout_pads |= {(ref, str(pin)) for pin, role in module["pads"].items()
+                          if role == 'VOUT'}
         if not path.is_file():
             problems.append(f'{ref}: {lib_id} DOES NOT RESOLVE: {path}')
             if module is not None:
@@ -287,6 +320,7 @@ def audit(netlist, stock, required):
                          f'resolution and pad existence only, function NOT checked')
             continue
         check_module(ref, module, by_ref.get(ref, {}), problems, notes)
+    vout_ties(net_nodes, vout_pads, problems)
     return len(comps), len(pins), problems, notes
 
 
