@@ -51,4 +51,14 @@ Executed from repository root:
 
 KiCad reports annotation warnings on export; source generator also has inherited
 ResourceWarnings. This milestone is source-only, not ERC-clean/fabrication-ready.
-Actual visual comparison remains pending. No PCB routing performed.
+Actual visual comparison exported with `kicad-cli sch export svg -e` (rc=0)
+and rasterized using `rsvg-convert` (rc=0). Same viewBox `155 35 270 110`,
+1800 px wide: `visual/legacy-radio-crop.png` versus
+`visual/minimum-relay-radio-crop.png`. Visual inspection confirms four drawn
+radio sites before (fourth partly clipped), two after, with removed-site note.
+The inherited full-sheet layout clips content beyond A2 and overlaps text;
+these crops prove population changes, not whole-sheet legibility or readiness.
+Full SVGs are reproducible exports, not committed. No PCB routing performed.
+Generation and the 4-test suite rerun after replacing the stale removed-site
+heading; both rc=0. Visual tools initially lacked cairosvg/fitz; system
+rsvg-convert supplied the working raster path.
