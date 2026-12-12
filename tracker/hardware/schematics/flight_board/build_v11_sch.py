@@ -290,6 +290,12 @@ def v11_emit(variant="legacy", output_dir=None):
     removed = {c[0] for c in v11_components()} - {c[0] for c in comps}
     nets = [(n, [(r, p) for r, p in nodes if r not in removed], src)
             for n, nodes, src in nets_all]
+    if variant == "minimum-relay":
+        # NiceRF LoRa2021 V1.3 section 7 p6: pad 13 powers an external TCXO.
+        # No external load is populated here; do not turn this output into GPIO.
+        nets = [(n, [nd for nd in nodes if nd != ("U3", "13")], src)
+                for n, nodes, src in nets]
+        netless.append(("U3", "13", "Unused VTCXO output; no external TCXO load"))
     nets = [n for n in nets if n[1]]
     netless = [(r, p, why) for r, p, why in netless if r not in removed]
     columns = [[r for r in col if r not in removed] for col in V11_COLUMNS]
