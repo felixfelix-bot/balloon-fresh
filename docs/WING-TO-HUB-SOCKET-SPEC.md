@@ -1,5 +1,15 @@
 # WING-TO-HUB SOCKET SPEC — hub-side requirement for the v9 board
 
+> **CORRECTION (2026-12-12) — direction is accepted; qualification remains OPEN.**
+> [ADR-092's additive correction](adr/092-wing-joint-notch-1p2mm-tab-0p8mm.md#correction-2026-12-12-accepted-direction-qualification-still-open)
+> governs the earlier 2026-12-11 correction below: Option A is accepted, but the
+> 1.2 × 6.0 mm notch / 0.8 mm tab are candidate dimensions, not fabricated or qualified
+> hardware. The wing's general thickness and explicit stack disagree; J_W1 has four
+> closed-contour segments, not a three-segment U. Do not treat this hub-side spec as
+> proof of mating compatibility or change it independently of the wing. Retain the
+> hold for finished stackup, mating pads/geometry, tolerance/CAM approval and joint
+> qualification. Registry OPEN means those gates remain outstanding, not an A-vs-B reversal.
+
 **Audience:** the engineer/worker laying out the v9 hub board.
 **Authority:** derived from `docs/adr/046-wing-board-interface.md` (Status **Proposed**, text
 not human-accepted). The wing side of this interface is fixed in copper by
