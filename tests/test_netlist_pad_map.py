@@ -287,6 +287,114 @@ def test_semantic_mutation_survives_power_and_ground(tmp_path):
 # pass the full gate; the generator is run here rather than read, so a hand-edited
 # netlist cannot hide a generator regression.
 # ---------------------------------------------------------------------------------------
+def lr_shared_netlist(tmp_path, refs, vout_net):
+    """Two or more tabled modules sharing one net on pad 13, each otherwise vendor-correct.
+
+    Built from the vendor map rather than by editing another fixture's text: string
+    surgery on a netlist produces phantom duplicate nodes, which the gate correctly
+    REFUSES, and a REFUSAL is not the finding under test.
+    """
+    library = tmp_path / 'library.pretty'
+    library.mkdir(exist_ok=True)
+    shutil.copyfile(LR_FP, library / 'LoRa2021_Castellated.kicad_mod')
+    # A two-pad passive so a LOAD can be placed on the shared net.
+    (library / 'twopin.kicad_mod').write_text(
+        '(footprint "twopin" (pad "1" smd rect) (pad "2" smd rect))')
+    (tmp_path / 'fp-lib-table').write_text(
+        '(fp_lib_table (lib (name "local") (type "KiCad") (uri "${KIPRJMOD}/library.pretty")))')
+    comps = [(r, 'local:LoRa2021_Castellated') for r in refs]
+    nets = {}
+    for ref in refs:
+        for pin, name in dict(VENDOR, **{'13': vout_net}).items():
+            nets.setdefault(name, []).append((ref, pin))
+    parts = ['(export (components ']
+    for ref, lib in comps:
+        parts.append('(comp (ref "%s") (value "LoRa2021_Castellated") (footprint "%s")) '
+                     % (ref, lib))
+    parts.append(') (nets ')
+    for i, (name, nodes) in enumerate(sorted(nets.items()), 1):
+        parts.append('(net (code "%d") (name "%s") ' % (i, name))
+        for r, pin in nodes:
+            parts.append('(node (ref "%s") (pin "%s")) ' % (r, pin))
+        parts.append(') ')
+    parts.append('))')
+    p = tmp_path / 'shared.net'
+    p.write_text(''.join(parts))
+    return p
+
+
+def test_two_regulator_outputs_tied_on_one_net_fail(tmp_path):
+    """The v11 defect: /VTCXO_VNTC carried U3.13 and U_C.13 and nothing else -- two
+    regulator OUTPUTS on one net, no load.
+
+    The per-pad VOUT check cannot see this. Each pad on its own is a VOUT carrying a
+    SIGNAL-class net, which produces the "external TCXO load" NOTE, so two outputs tied
+    together are individually indistinguishable from two legitimate loads. Only a rule
+    at NET level finds it. Datasheet LoRa2021 V1.3 s7: pad 13 VTCXO is an OUTPUT that
+    powers an external TCXO; no LoRa2021 in this design drives another one.
+    """
+    p = lr_shared_netlist(tmp_path, ('U3', 'U_C'), 'VTCXO_VNTC')
+    code, out = run(p)
+    assert code == 1, out
+    assert 'TWO OR MORE regulator OUTPUTS' in out and 'VTCXO_VNTC' in out
+
+
+def test_vout_tie_rule_unit_positive_and_negative():
+    """Drive the net-level rule directly: it must fire on two outputs on one net and stay
+    silent for one output with a passive load, and for outputs on DIFFERENT nets.
+
+    End-to-end is the wrong harness for the negative case: this gate independently
+    requires LoRa2021 pad 13 to be OPEN (`assignments: 13` == the mandatory set), so any
+    connected pad 13 also trips the module-count rule and the tie rule's own verdict
+    would be untestable through the CLI. A separate finding records that tension.
+    """
+    sys.path.insert(0, str(GATE.parent))
+    from netlist_pad_map import vout_ties
+    vout = {('U3', '13'), ('U_C', '13'), ('U_D', '13')}
+
+    def ties(net_nodes):
+        problems = []
+        vout_ties(net_nodes, vout, problems)
+        return problems
+
+    # Two outputs on one net: the v11 defect.
+    p = ties({'/VTCXO_VNTC': [('U3', '13'), ('U_C', '13')]})
+    assert len(p) == 1 and 'TWO OR MORE regulator OUTPUTS' in p[0], p
+    # One output plus a passive load: legal, not flagged.
+    assert ties({'/VTCXO_VNTC': [('U3', '13'), ('R_NTC1', '1')]}) == []
+    # One output alone: legal.
+    assert ties({'/VTCXO_VNTC': [('U3', '13')]}) == []
+    # Two outputs on DIFFERENT nets: no tie.
+    assert ties({'/A': [('U3', '13')], '/B': [('U_C', '13')]}) == []
+    # Three outputs on one net is still one finding per net, not three.
+    p = ties({'/V': [('U3', '13'), ('U_C', '13'), ('U_D', '13')]})
+    assert len(p) == 1, p
+
+
+def test_vout_tie_mutation_is_killed(tmp_path):
+    """Kill the net-level rule and the v11 tie must stop being reported. Without this, a
+    rule that never runs reads exactly like a rule that found nothing."""
+    source = GATE.read_text()
+    assert 'def vout_ties' in source and 'TWO OR MORE regulator OUTPUTS' in source
+    mutant = tmp_path / 'mutant.py'
+    mutant.write_text(source.replace('        if len(outs) >= 2:', '        if False:'))
+    p = lr_shared_netlist(tmp_path, ('U3', 'U_C'), 'VTCXO_VNTC')
+    env = dict(os.environ, PYTHONPATH=str(GATE.parent))
+    result = subprocess.run([sys.executable, str(mutant), '--netlist', str(p)],
+                            capture_output=True, text=True, env=env)
+    assert 'TWO OR MORE regulator OUTPUTS' not in (result.stdout + result.stderr)
+    assert 'TWO OR MORE regulator OUTPUTS' in run(p)[1]
+
+
+def test_real_v11_netlist_reports_the_tied_outputs():
+    """The committed v11 sheet of record carries this defect today. Asserting the real
+    artefact keeps the control tied to the design, not to a fixture that cannot drift."""
+    code, out = run(PROJECT.parent / 'schematics/flight_board/v11_flight.net')
+    assert code == 1, out
+    assert 'VTCXO_VNTC' in out
+    assert 'TWO OR MORE regulator OUTPUTS' in out
+
+
 def test_real_v2_netlist_resolves_and_every_pad_exists():
     code, out = run(PROJECT / 'base_station_v2.net', '--require-refs', 'U_MCU,U_LR1,U_LR2')
     assert code == 0, out
