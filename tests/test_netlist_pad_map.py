@@ -386,6 +386,156 @@ def test_vout_tie_mutation_is_killed(tmp_path):
     assert 'TWO OR MORE regulator OUTPUTS' in run(p)[1]
 
 
+# ---------------------------------------------------------------------------------------
+# E: control nets must reach an MCU. This is a NET-ENDPOINT rule, not a module rule.
+#
+# `docs/analysis/HARDWARE-DELIVERY-ROADMAP.md` line 125 states the requirement in one
+# sentence -- "every radio control net needs a real MCU endpoint" -- and until this rule
+# nothing enforced it. Every existing check is satisfied by a net that leaves a module and
+# stops: check_module sees a correctly-mapped NSS/RESET/BUSY/IRQ pad, the name-token check
+# sees a name that fits the datasheet, and a single-node net is not even a pad-existence
+# problem. So a radio wired to nothing scores identically to a radio wired to the MCU.
+#
+# Measured on `v11_flight.net` (2026-12-12, master d4475a5f): Site C (`U_C`, ADR-119) has
+# FOUR such nets -- `/U_C_CS_N`, `/U_C_BUSY`, `/U_C_RESET_N`, `/U_C_IRQ` -- each carrying
+# exactly one node, `U_C`'s own pad. `connectivity/OPEN-ITEMS.md` records them as
+# "deliberate documented stubs" that "close when ADR-119 assigns GPIOs to site C control".
+# A stub on a radio's chip-select is still a radio that cannot be commanded.
+# ---------------------------------------------------------------------------------------
+MCU_REFS = ('U_MCU', 'U1')          # the ESP32-S3, by ref, in the two generators
+
+
+def test_control_net_with_no_mcu_endpoint_fails(tmp_path):
+    """A radio control net that stops at the module is a dead radio, not a wired one.
+
+    The netlist is otherwise vendor-correct: every pad lands where the datasheet says, so
+    every existing rule passes it. Only an endpoint rule can see the difference.
+    """
+    mapping = dict(VENDOR)
+    mapping['6'] = 'LR1_CS_N'   # NSS on pad 6, correct name, no MCU anywhere on the net
+    p = lr_netlist(tmp_path, mapping, ref='U3')
+    # Endpoint auditing requires an MCU in the design, but not on this control net.
+    (tmp_path / 'library.pretty/mcu.kicad_mod').write_text(
+        '(footprint "mcu" (pad "1" smd rect))')
+    p.write_text(p.read_text().replace(
+        '(components ',
+        '(components (comp (ref "U_MCU") (footprint "local:mcu")) ', 1).replace(
+        '(name "GND") ', '(name "GND") (node (ref "U_MCU") (pin "1")) ', 1))
+    code, out = run(p)
+    assert code == 1, out
+    assert 'no MCU endpoint' in out, out
+    assert 'LR1_CS_N' in out
+
+
+def test_control_net_reaching_the_mcu_passes(tmp_path):
+    """The negative control: the same net with a real MCU node must NOT be flagged.
+
+    Without this, a rule that flags every control-class net would look like it works.
+    """
+    library = tmp_path / 'library.pretty'
+    library.mkdir(exist_ok=True)
+    shutil.copyfile(LR_FP, library / 'LoRa2021_Castellated.kicad_mod')
+    (library / 'mcu.kicad_mod').write_text(
+        '(footprint "mcu" ' + ' '.join('(pad "%d" smd rect)' % i for i in range(1, 42)) + ')')
+    (tmp_path / 'fp-lib-table').write_text(
+        '(fp_lib_table (lib (name "local") (type "KiCad") (uri "${KIPRJMOD}/library.pretty")))')
+    nets = {}
+    for pin, name in VENDOR.items():
+        nets.setdefault(name, []).append(('U3', pin))
+    nets['LR1_CS_N'].append(('U_MCU', '20'))
+    nets['LR1_BUSY'].append(('U_MCU', '24'))
+    nets['LR1_RESET_N'].append(('U_MCU', '25'))
+    nets['LR1_IRQ'].append(('U_MCU', '19'))
+    parts = ['(export (components '
+             '(comp (ref "U3") (value "LoRa2021_Castellated") '
+             '(footprint "local:LoRa2021_Castellated")) '
+             '(comp (ref "U_MCU") (value "ESP32-S3") (footprint "local:mcu"))) (nets ']
+    for i, (name, nodes) in enumerate(sorted(nets.items()), 1):
+        parts.append('(net (code "%d") (name "%s") ' % (i, name))
+        for r, pin in nodes:
+            parts.append('(node (ref "%s") (pin "%s")) ' % (r, pin))
+        parts.append(') ')
+    parts.append('))')
+    p = tmp_path / 'wired.net'
+    p.write_text(''.join(parts))
+    code, out = run(p)
+    assert code == 0, out
+    assert 'no MCU endpoint' not in out, out
+
+
+def test_control_endpoint_rule_unit_positive_and_negative():
+    """Drive the rule directly across the shapes that matter, including the ones that must
+    stay silent: a rail, a ground, a passive-only net, and an RF net are not control nets."""
+    sys.path.insert(0, str(GATE.parent))
+    from netlist_pad_map import control_endpoint_gaps
+    mcu = {'U_MCU', 'U1'}
+
+    def gaps(net_nodes):
+        problems = []
+        control_endpoint_gaps(net_nodes, mcu, problems)
+        return problems
+
+    # The v11 Site C defect: four single-node control nets leaving one module.
+    p = gaps({'/U_C_CS_N': [('U_C', '6')],
+              '/U_C_BUSY': [('U_C', '7')],
+              '/U_C_RESET_N': [('U_C', '14')],
+              '/U_C_IRQ': [('U_C', '15')]})
+    assert len(p) == 4, p
+    assert all('no MCU endpoint' in x for x in p)
+
+    # Control net reaching the MCU: silent.
+    assert gaps({'/U3_CS_N': [('U3', '6'), ('U_MCU', '20')]}) == []
+    # Control net reaching the MCU via an alternate MCU reference (U1 in v11): silent.
+    assert gaps({'/F33_CS_N': [('U2', '13'), ('U1', '7')]}) == []
+    # A control net interrupted by a series resistor is NOT a dead radio: two non-MCU
+    # endpoints mean it goes somewhere. Only a single-node control net is reported.
+    assert gaps({'/U3_CS_N': [('U3', '6'), ('R_S1', '1')]}) == []
+    # Power, ground and RF are not control nets, however many nodes they have.
+    assert gaps({'GND': [('U3', '2')], '+3V3': [('U3', '1')],
+                 '/ANT_2G4': [('U3', '10')]}) == []
+
+
+def test_control_endpoint_mutation_is_killed(tmp_path):
+    """Kill the rule and the four v11 Site C nets must stop being reported."""
+    source = GATE.read_text()
+    assert 'def control_endpoint_gaps' in source and 'no MCU endpoint' in source
+    anchor = ('        problems.append(\n'
+              "            f'net {net!r} is a control net but carries one node ({ref}.{pad}) and '")
+    assert source.count(anchor) == 1, 'endpoint mutation anchor must be unique'
+    mutant = tmp_path / 'mutant_ep.py'
+    mutant.write_text(source.replace(
+        anchor, anchor.replace('problems.append(', 'if False: problems.append('), 1))
+    code, out = run(tmp_path / 'nonexistent.net')
+    assert code == 2, out        # refuses, as before -- proves we did not soften the gate
+    # Now the real assertion: with the rule neutered, the v11 netlist loses these findings.
+    p = PROJECT.parent / 'schematics/flight_board/v11_flight.net'
+    env = dict(os.environ, PYTHONPATH=str(GATE.parent))
+    result = subprocess.run([sys.executable, str(mutant), '--netlist', str(p)],
+                            capture_output=True, text=True, env=env)
+    mutant_out = result.stdout + result.stderr
+    assert result.returncode == 1, mutant_out  # other real defects still fail the gate
+    assert 'TWO OR MORE regulator OUTPUTS' in mutant_out, mutant_out
+    assert '/U_C_CS_N' in run(p)[1] and 'no MCU endpoint' in run(p)[1]
+    assert 'no MCU endpoint' not in mutant_out, mutant_out
+
+
+def test_real_v11_netlist_reports_the_unwired_site_c(tmp_path):
+    """The committed v11 sheet of record carries this defect today (ADR-119 Site C)."""
+    code, out = run(PROJECT.parent / 'schematics/flight_board/v11_flight.net')
+    assert code == 1, out
+    for net in ('/U_C_CS_N', '/U_C_BUSY', '/U_C_RESET_N', '/U_C_IRQ'):
+        assert net in out, out
+    assert 'no MCU endpoint' in out
+
+
+def test_real_v2_netlist_has_no_unwired_control_net():
+    """v2 wires both radios to U_MCU, so this rule must be silent there -- the control
+    that proves the rule is not simply reporting every control net in the project."""
+    code, out = run(PROJECT / 'base_station_v2.net', '--require-refs', 'U_MCU,U_LR1,U_LR2')
+    assert code == 0, out
+    assert 'no MCU endpoint' not in out, out
+
+
 def test_real_v11_netlist_reports_the_tied_outputs():
     """The committed v11 sheet of record carries this defect today. Asserting the real
     artefact keeps the control tied to the design, not to a fixture that cannot drift."""

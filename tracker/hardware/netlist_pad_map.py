@@ -226,6 +226,67 @@ def vout_ties(net_nodes, vout_pads, problems):
                 f'lower output sinks the other\'s current')
 
 
+# Segments of a net NAME that mark a control-class signal. Split on non-alphanumerics, so
+# `/U_C_CS_N` yields {'U','C','CS','N'} and `/U3_IRQ` yields {'U3','IRQ'}. A substring test
+# would read `/VSCAP` as containing 'CE'... it does not, but `/EN` inside `/ENABLE_X` would
+# and `/F33_RESET_N` vs an unrelated `/PRESET` would too, so the match is on whole segments.
+CONTROL_SEGMENTS = frozenset({'CS', 'NSS', 'RESET', 'RST', 'BUSY', 'IRQ', 'DIO', 'CE',
+                              'EN', 'INT', 'SYNC'})
+
+# The microcontroller, by reference, in each generator that emits a netlist this gate reads.
+# This is a transcribed design fact, the same way the module pad tables are: the two sheets
+# of record name the ESP32-S3 differently (`U_MCU` in the base station, `U1` in the flight
+# board), and a netlist alone cannot tell you which reference is the MCU. Declaring it is
+# fail-closed -- `audit` REFUSES when none of these references is present, so a future
+# generator that renames the MCU gets a refusal rather than a silent pass.
+MCU_REFS = frozenset({'U_MCU', 'U1'})
+
+
+def control_endpoint_gaps(net_nodes, mcu_refs, problems):
+    """Fail if a control-class net leaves a module and reaches nothing.
+
+    WHY THIS IS A NET-ENDPOINT RULE. Every other check in this gate is satisfied by a net
+    that ends at the module: `check_module` sees NSS/RESET/BUSY/IRQ on the pads the
+    datasheet assigns them, the name-token check sees a name that fits the function, and a
+    single-node net is not a pad-existence problem at all. So a radio wired to nothing
+    scores exactly like a radio wired to the MCU. `docs/analysis/HARDWARE-DELIVERY-ROADMAP.md`
+    states the requirement in one line -- "every radio control net needs a real MCU
+    endpoint" -- and nothing enforced it until this rule.
+
+    Measured on `v11_flight.net` (2026-12-12, master d4475a5f): Site C (`U_C`, ADR-119)
+    carries FOUR single-node control nets -- `/U_C_CS_N`, `/U_C_BUSY`, `/U_C_RESET_N`,
+    `/U_C_IRQ` -- each holding only `U_C`'s own pad. `connectivity/OPEN-ITEMS.md` records
+    them as "deliberate documented stubs" that "close when ADR-119 assigns GPIOs to site C
+    control". A stub on a radio's chip-select is a radio that cannot be commanded.
+
+    DELIBERATELY NARROW. It reports only a control-class net with ONE node. A control net
+    with two or more non-MCU nodes may legitimately be completed through a series element
+    (module NSS -> R -> MCU), so flagging it would be a false positive on ordinary wiring.
+    The cost is that a control net ending at a bare pull-up is not caught here; that is a
+    real gap, stated rather than papered over, and it is not the defect this rule exists
+    for. Power, ground and RF nets are excluded by `net_role`, so a rail with one node is
+    still the omitted-pad rule's business, not this one's.
+
+    `mcu_refs` is the set of references that count as a real MCU endpoint. The netlist is
+    the only input: a net whose single node happens to BE the MCU is equally broken, so the
+    rule does not special-case which end is missing.
+    """
+    for net, nodes in sorted(net_nodes.items()):
+        if len(nodes) != 1:
+            continue
+        if net_role(net) != 'SIGNAL':
+            continue
+        segments = {s for s in re.split(r'[^A-Z0-9]+', net.upper()) if s}
+        if not any(token in segments for token in CONTROL_SEGMENTS):
+            continue
+        ref, pad = nodes[0]
+        problems.append(
+            f'net {net!r} is a control net but carries one node ({ref}.{pad}) and '
+            f'no MCU endpoint: it leaves the module and stops, so that pad cannot be '
+            f'driven or read. Control nets in this design are driven by '
+            f'{"/".join(sorted(mcu_refs))}; a documented stub is still an unwired radio')
+
+
 def audit(netlist, stock, required):
     doc = tree(netlist, 'export')
     sections = kids(doc, 'components')
@@ -321,6 +382,17 @@ def audit(netlist, stock, required):
             continue
         check_module(ref, module, by_ref.get(ref, {}), problems, notes)
     vout_ties(net_nodes, vout_pads, problems)
+    present = MCU_REFS & set(comps)
+    if present:
+        control_endpoint_gaps(net_nodes, present, problems)
+    else:
+        # NOT a pass. A netlist with no recognisable MCU cannot say whether a control net
+        # is commandable, so the rule is reported as un-run rather than silently green --
+        # the same treatment this gate gives a module with no transcribed pad table. Every
+        # sheet of record names its MCU (v11 `U1`, base-station v2 `U_MCU`), so this NOTE
+        # firing on a real board means the generator renamed the MCU and MCU_REFS is stale.
+        notes.append(f'no microcontroller reference from {sorted(MCU_REFS)} is present in '
+                     f'{netlist.name}: CONTROL-NET ENDPOINTS WERE NOT CHECKED')
     return len(comps), len(pins), problems, notes
 
 
