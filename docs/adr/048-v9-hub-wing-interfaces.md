@@ -381,3 +381,73 @@ and the rest of §5 (items 1–5, 7–9) are unchanged. Both resolved values are
 registered in `docs/ssot/parameters.json`
 (`wing_plane_orientation`, `hub_outline`); the gate is
 `scripts/param_ssot_check.py`.
+
+---
+
+> ## §8 CORRECTION (2026-12-11) — the slot this ADR specifies is not on the board, and 0.9 mm does not close against the measured tab
+>
+> This ADR commits to **Option A** at **0.9 mm × 6.0 mm ±0.10** (§`Slot`, citing ADR-046 §4.1 and the
+> socket spec). Measured on `tracker/hardware/hub_board_v10.kicad_pcb`, that slot **does not exist**.
+> The full measurement, the citation defect behind the 0.6 mm tab, and the reproduction commands are in
+> **ADR-046 §9**; this block records only what changes here.
+>
+> **Design authority / dependency:** PR815 ADR-092 at exact head
+> `c35fe14e46bbee952bfec94de397f52ad8746b62` (`origin/pr/board-mass-audit`,
+> `docs/adr/092-wing-joint-notch-1p2mm-tab-0p8mm.md`) selects **DESIGN Option A:
+> 1.2 mm × 6.0 mm NPTH notch / 0.8 mm tab**. It supersedes ADR-046 §4.1's
+> slot/tab/gap values and §4.3 rationale and resolves §4.2's A-vs-B choice;
+> ADR-048's inherited 0.9 mm intent is superseded on the same basis.
+> This is an explicit cross-PR dependency, not a claim that ADR-092 has locally
+> landed; authority does not depend on merge order. The existing board does
+> **not implement this design and is not qualified**. Qualification remains **OPEN**.
+>
+> ### 8.1 The specified slot is absent from the board
+>
+> `J_W1` carries a **0.500 mm wide × 6.000 mm deep slit contour** meeting the board edge at x=0 — **four**
+> `Edge.Cuts` segments forming a closed rectangle in the footprint, one side of which lies on the board
+> outline. (An earlier version of this block said *three* segments forming a U; that was wrong on the
+> count and on the shape, and it transposed the axes. ADR-046 §9.2 carries the corrected measurement
+> and the figure.) The four lands sit at x=3.000, 4.0 × 1.2 mm, at y = −2.7 / −0.9 / +0.9 / +2.7 —
+> **outside** the slit's ±0.25 band, on both faces, by **0.050 mm** at the nearest pair (pads 2 and 3,
+> nets `GND` and `/CUT_SENSE_W1`). This is copper-to-cut clearance; pad-to-pad copper
+> separation is 0.600 mm. Coincident closed contours do not prove a manufacturable open notch.
+>
+> Two consequences this ADR did not anticipate:
+>
+> - **The lands are not in the slot**, so §`Across the interface edge itself`'s "the land IS the
+>   interface … on the **slot's centre line**" describes a geometry that is not built. The lands flank
+>   a 0.5 mm slit, but this alone does not exclude tab insertion or a fillet joint.
+> - **The claimed 1.0 mm slot keep-out** (shown as a non-enforcing `Dwgs.User` dashed rectangle, x −1.0…7.0,
+>   y −1.45…1.45) is drawn around a slot that is 0.4 mm narrower than specified. Keep-outs sized from
+>   a number the board does not carry are the class of defect that put a stale 22 × 22 mm citation into
+>   this record in the first place.
+>
+> ### 8.2 Nominal 0.9 mm clearance does not qualify fit
+>
+> | pairing | gap | verdict |
+> |---|---|---|
+> | 0.9 slot − **0.8 CAD panel** | **+0.10 mm** → 0.05 mm per side | nominal clearance only; fit unresolved |
+> | 0.9 slot − 0.6 *cited* tab | +0.30 mm | the number §4.1 was sized from |
+> | 0.5 slit − 0.8 CAD panel | **−0.30 mm** | a full-thickness 0.8 mm tab cannot enter a 0.5 mm opening; mating geometry unqualified |
+>
+> **The 0.9 mm figure was derived from the 0.6 mm tab**, which traces to `docs/hardware-design.md`
+> line 63 — a 29-line file (ADR-046 §9.1). Against the measured panel, the tolerance band
+> (0.9 − 0.10 = 0.80 mm) is **exactly the tab thickness**: the proposed lower-limit slot is the nominal panel and
+> leaves no nominal clearance. Tab tolerance and assembly requirements remain unresolved; the
+> nominal 0.9 mm slot is not automatically impossible.
+>
+> ### 8.3 What this ADR now asserts
+>
+> - **RETRACTED as an as-built claim: "Slot 0.9 mm wide × 6.0 mm deep, ±0.10 mm".** That remains this
+>   ADR's historical *intent*, superseded by PR815 ADR-092, and is **not what the board carries**. Its fit to a
+>   nominal 0.8 mm panel remains unqualified. Any figure derived from it — including the 1.0 mm
+>   keep-out — needs re-derivation from qualified mating geometry.
+> - **DESIGN SELECTED: Option A**, by PR815 ADR-092 as cited above, not a qualified joint.
+> - **OPEN qualification item: selected slot width and mating geometry.** No ≥1.0–1.1 mm minimum
+>   follows from fillet size alone. Qualify tab thickness/tolerance, insertion path, corner radii,
+>   solder process and supplier routing capability before fabrication of the selected dimensions.
+> - **DECISION: withhold fabrication and interface changes pending that qualification.**
+>
+> Registered as DESIGN SELECTED / QUALIFICATION OPEN in `docs/ssot/parameters.json` (`hub_slot_geometry`, `wing_tab_thickness`).
+> Gate: `scripts/param_ssot_check.py`. **No interface drawing to a fabricator** until the
+> qualification in ADR-046 §9.4–9.5 is complete.

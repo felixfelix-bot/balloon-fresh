@@ -1,0 +1,27 @@
+param_ssot_check — registry: docs/ssot/parameters.json
+  ok   [esp32s3_flash_size] anchor ok: docs/adr/029-dual-band-flight-board.md asserts '8\\s*MB'
+  ok   [esp32s3_flash_size] anchor ok: tracker/firmware/sdkconfig.defaults.esp32s3 asserts 'CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y'
+  ok   [esp32s3_flash_size] anchor ok: tracker/firmware/sdkconfig asserts 'CONFIG_ESPTOOLPY_FLASHSIZE="8MB"'
+  ok   [esp32s3_flash_size] exempt (reasoned): docs/analysis/onboard-storage.md
+  ok   [v9_2g4_rx_radio] anchor ok: docs/adr/034-radio-band-split-433-tx-2g4-rx.md asserts '\\|\\s*RX\\s*\\|\\s*bare'
+  ok   [v9_2g4_rx_radio] anchor ok: docs/V9-RADIO-SITE-MATRIX.md asserts 'one LP on 433 TX, one LP on 2\\.4 RX'
+  ok   [wing_plane_orientation] anchor ok: docs/adr/049-wing-architecture.md asserts 'Wing plane orientation is VERTICAL'
+  ok   [wing_plane_orientation] anchor ok: docs/adr/046-wing-board-interface.md asserts 'wing plane normal to the hub plane'
+  ok   [hub_outline] anchor ok: tracker/hardware/hub_board_v9.kicad_pcb asserts '\\(end\\s+70\\s+70\\)'
+  ok   [hub_outline] anchor ok: tracker/hardware/build_hub_board_v9.py asserts 'DEFAULT_W,\\s*DEFAULT_H\\s*=\\s*70\\.0,\\s*70\\.0'
+  ok   [hub_outline] anchor ok: docs/adr/068-hub-v9-outline-60x60.md asserts '70\\s*(?:x|\\u00d7)\\s*70'
+  ok   [hub_outline] anchor ok: docs/fab/hub-v9/SEAT-PROBE-RESULT.md asserts '70\\s*\\u00d7\\s*70'
+  ok   [f33_castellation_land_size] anchor ok: scripts/gen_f33_landpattern.py asserts 'D \\+ 2\\s*\\*\\s*0\\.25 = 0\\.80 \\+ 0\\.50 = 1\\.30'
+  ok   [f33_castellation_land_size] exempt (reasoned): docs/f33-module/F33-LANDPATTERN-VERIFICATION.md
+  ok   [e28_2g4m27s_chip] anchor ok: docs/OPEN-ITEMS-E28-CHIP-IDENTITY.md asserts 'Status: UNRESOLVED'
+  ok   [hub_v10_board_extent] anchor ok: docs/analysis/FINDING-board-extent-centreline-vs-bbox.md asserts '72\\.000.*80\\.000'
+  ok   [hub_v10_board_extent] anchor ok: docs/analysis/FINDING-cpl-coordinate-transform.md asserts '72\\.00 x 80\\.00'
+  ok   [application_mcu] anchor ok: docs/adr/089-application-mcu-esp32-s3.md asserts 'ESP32-S3-WROOM-1U'
+  ok   [application_mcu] anchor ok: tracker/hardware/connectivity/v11_pinmap.reg asserts 'ESP32-S3-WROOM-1U'
+  ok   [wing_tab_thickness] anchor ok: docs/adr/046-wing-board-interface.md asserts 'RETRACTED: the 0\\.6 mm tab thickness is authoritative'
+  ok   [wing_tab_thickness] anchor ok: tracker/hardware/wing_board/wing_board_v9.kicad_pcb asserts '\\(thickness 0\\.8\\)'
+  ok   [hub_slot_geometry] anchor ok: docs/adr/048-v9-hub-wing-interfaces.md asserts 'RETRACTED as an as-built claim'
+  ok   [hub_slot_geometry] anchor ok: docs/adr/046-wing-board-interface.md asserts '0\\.500 mm wide.{0,40}6\\.000 mm deep'
+VERDICT: PASS (exit 0)
+
+exit_code=0

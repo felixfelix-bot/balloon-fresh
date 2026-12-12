@@ -8,6 +8,7 @@ the tree it is RUN IN rather than the tree it happens to live in.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -168,7 +169,12 @@ def test_claim_reports_how_many_parameters_were_checked(tmp_path: Path) -> None:
     p = run(["--claim", str(claim), "--tree", "--allow-dirty"], REPO)
     assert p.returncode == PASS, p.stdout + p.stderr
     assert "registered parameter(s) checked" in p.stdout
-    assert "0 registered" not in p.stdout
+    # Parse the COUNT rather than substring-match "0": the old `"0 registered" not in
+    # stdout` check also rejected "10 registered", so adding a tenth parameter turned a
+    # correct report into a test failure. The intent is "the check is not vacuous".
+    m = re.search(r"(\d+) registered parameter\(s\) checked", p.stdout)
+    assert m, "the report must state how many parameters were checked: " + p.stdout
+    assert int(m.group(1)) > 0, "a vacuous pass checked 0 parameters: " + p.stdout
 
 
 def test_line_annotation_exempts_but_file_marker_does_not(tmp_path: Path) -> None:
