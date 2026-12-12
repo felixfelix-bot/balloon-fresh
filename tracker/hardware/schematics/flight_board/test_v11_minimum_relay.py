@@ -59,7 +59,23 @@ class MinimumRelayEmissionTest(unittest.TestCase):
             nets, _ = board.B.v10_read_registry(board.V11_REG)
             expected = {n.lstrip('/'): {(r, p) for r, p in nodes if r in refs}
                         for n, nodes, _ in nets}
+            # Sole retained-pin delta: unloaded LoRa2021 VTCXO output is NC.
+            self.assertEqual(expected.pop('VTCXO_VNTC'), {('U3', '13')})
             expected = {n: nodes for n, nodes in expected.items() if nodes}
+            self.assertFalse(any(('U3', '13') in nodes for name, nodes in actual.items()
+                                 if not name.startswith('unconnected-')))
+            import re
+            source = sch.read_text()
+            # Locate the U3 instance rather than matching across earlier instances.
+            instances = source.split('\n\t(symbol\n')[1:]
+            u3 = next(s for s in instances if '(property "Reference" "U3"' in s)
+            lid = re.search(r'\(lib_id "([^"]+)"', u3)[1]
+            x, y = map(float, re.search(r'\(at ([\d.]+) ([\d.]+) 0\)', u3).groups())
+            pin = board.B.symbol_pins(board.B.v10_custom_symbols()[
+                lid.replace(board.V11_LIBNAME, board.B.V10_LIBNAME)])['13']
+            px, py = board.B.pin_point(x, y, pin)
+            self.assertRegex(source, r'\(no_connect\s*\(at ' + re.escape(
+                board.B.fmt(px) + ' ' + board.B.fmt(py)) + r'\)')
             for n, nodes in expected.items():
                 self.assertEqual(actual.get(n), nodes, n)
             self.assertFalse(set(actual) & {n.lstrip('/') for n, nodes, _ in nets

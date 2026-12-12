@@ -62,3 +62,33 @@ Full SVGs are reproducible exports, not committed. No PCB routing performed.
 Generation and the 4-test suite rerun after replacing the stale removed-site
 heading; both rc=0. Visual tools initially lacked cairosvg/fitz; system
 rsvg-convert supplied the working raster path.
+
+## U3 VTCXO correction (2026-12-12)
+
+Minimum-relay ONLY now removes U3.13 from `/VTCXO_VNTC` and emits an
+explicit no-connect at the actual symbol pin endpoint. Independently checked
+NiceRF `docs/assets/lr2021/LoRa2021-Module-Datasheet-V1.3.pdf`, section 7,
+page 6: pad 13 VTCXO is an output that can power an external TCXO. This
+population has no external TCXO load. No GPIO substitution, registry edits,
+legacy edits, shunt edits, or PCB changes were made.
+
+Observed RED: the new exported-netlist assertion failed because U3.13 was
+still net-assigned (4 tests, 1 failure). GREEN: all 4 tests pass, including
+pin-coordinate explicit-NC assertion, every other retained net's exact node
+set, and pre-existing-file hash preservation. The sole retained-pin parity
+exception is explicitly asserted as exactly `{('U3', '13')}` on VTCXO_VNTC.
+Real generation/export: 99 components, 86 named nets, 333 connected nodes.
+Fast board regression: 7 passed, 2 deselected. Analog self-test: both poisoned
+fixtures rejected; legacy regeneration hash remains `fa08730a7a5f`, ERC 9/9.
+
+The unmodified netlist-pad-map gate still FAILS: 8 defects (previously 9).
+All eight are R_SH1–R_SH4 pads 3/4 absent from their two-pad 2512 footprints.
+U3.13 is now reported deliberately open. F33 pad-function semantics remain
+unverified by that gate; passing this change is NOT fabrication readiness.
+KiCad annotation warnings and inherited source text overlaps remain.
+
+Actual KiCad SVG exports were cropped at identical viewBox `235 30 75 38`
+and rasterized to `visual/u3-vtcxo-before.png` / `visual/u3-vtcxo-after.png`.
+Both carry SOURCE ONLY / no PCB change headings. Visual inspection confirms
+the old VTCXO_VNTC stub versus the new blue NC cross; pin 13 is readable,
+though inherited central value/pin-label collisions remain outside this fix.
