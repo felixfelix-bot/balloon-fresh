@@ -1,5 +1,66 @@
 # ADR-092 — The wing joint is Option A: a 1.2 mm milled notch, 0.8 mm tab, 0.40 mm gap
 
+## CORRECTION (2026-12-12): accepted direction, qualification still OPEN
+
+**This additive amendment takes precedence over the historical claims below, including
+its heading, status summary and §10 rule.** It clarifies the accepted decision; it does
+not reverse Option A or authorise a hardware change. The operator (c08r4d0r) approved
+**Option A as the design direction**. The **1.2 × 6.0 mm non-plated notch and 0.8 mm tab
+are candidate dimensions**, not established fabricated dimensions or a qualified joint.
+The 0.40 mm gap is candidate arithmetic (1.2 − 0.8), not a measured finished-part gap.
+
+### Superseded premises and bounded evidence
+
+The following claims in §§1–7 and §10 are retained below as **superseded historical
+reasoning**, not qualification evidence. Source snapshot: `c35fe14e46bbee952bfec94de397f52ad8746b62`.
+
+- **Wing thickness is internally inconsistent.** In
+  `tracker/hardware/wing_board/wing_board_v9.kicad_pcb`, `general.thickness` says
+  0.8 mm, but the explicit stack is **0.035 + 0.51 + 0.035 + 0.01 + 0.01 = 0.60 mm**
+  including mask (0.58 mm without mask). The claims that the stack agrees with 0.8 mm,
+  or that 0.8 mm is a measured finished panel thickness, are retracted. Neither field
+  proves the finished tab thickness; reconcile the intended and supplier-approved stackup.
+- **J_W1 has four Edge.Cuts segments forming a closed rectangular contour**, with one
+  side coincident with the hub perimeter, not a U of three segments. The four endpoint
+  pairs already printed in §1 demonstrate this. The contour alone establishes neither
+  manufacturing interpretation nor historical purpose.
+- **Nearest pad inner edges are at ±0.30 mm**, not ±0.65 mm: centres ±0.90 mm minus
+  half-width 0.60 mm. Against the existing ±0.25 mm contour walls, the nominal separation
+  is 0.05 mm. Widening to ±0.60 mm in place intersects those pads. A compatible mating
+  pad layout must be designed and checked on both boards; §7's promise to preserve pitch
+  while re-spacing is not an established solution.
+- **Supplier limits depend on process and feature classification.** The historical
+  capability figures and tolerance table are assumptions, not current CAM approval.
+  They do not prove that 1.2 mm is uniquely necessary, that every narrower edge feature
+  is impossible, or that a plated feature necessarily shorts all lands. Obtain approval
+  for the actual contour, copper clearances, stackup and tolerance allocation.
+- **Hub thickness is Z; the slot/tab gap is in-plane.** Changing hub laminate thickness
+  does not change that in-plane gap. It can affect engagement and joint mechanics, which
+  still need qualification. A checker message implying otherwise is not authority.
+
+### Hold and relationship to the registry
+
+**Qualification remains on hold** pending (1) a reconciled finished wing/tab stackup,
+(2) compatible mating geometry and pad/net correspondence on both boards, (3) supplier
+CAM approval and a defensible tolerance/clearance budget, and (4) joint qualification,
+including insertion, soldering, angular control and mechanical loading. Passing a docs
+check, a render, a consultant review or the current geometry checker cannot release this hold.
+The older mass-audit and deflection claims are outside this bounded correction and are
+explicitly **excluded as joint-qualification evidence**. No present order/manufacture state
+is inferred from the stale `FAB-REVIEW-STATE.md` quotation in §9.
+
+The companion reconciliation is [PR817](https://github.com/felixfelix-bot/balloon-fresh/pull/817),
+covering ADR-046/048 and `docs/ssot/parameters.json`. Its wing-tab/slot **OPEN** state is to
+mean **dimensional and hardware qualification outstanding**, not reversal of the accepted
+Option A direction. Earlier wording that leaves A-vs-B undecided is superseded by this
+clarification; the PR817 reconciliation must retain that distinction. Its published Astra
+review at `16d3cb031ad0955fc2ed7e4ef771ae6171949ffb` does not itself qualify hardware.
+See also the additive note in [the socket spec](../WING-TO-HUB-SOCKET-SPEC.md).
+
+---
+
+**Historical record follows; superseded claims are scoped by the correction above.**
+
 - **Status:** accepted (mechanical interface, **Option A chosen**); supersedes **ADR-046 §4.1
   slot width / tab thickness / solder gap**, **§4.3 slot-tolerance rationale**, and resolves the
   **A-vs-B interface question that ADR-046 §4.2 left recommended-but-unbuilt**.
