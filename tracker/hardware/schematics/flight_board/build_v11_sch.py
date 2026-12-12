@@ -232,8 +232,10 @@ V11_TODO = B.V10_TODO + [
 ]
 
 
-def v11_components():
-    """v10's component list with the value revisions and the ADR-148 additions."""
+def v11_components(variant="legacy"):
+    """Return the legacy population, or opt in to the minimum-relay subset."""
+    if variant not in ("legacy", "minimum-relay"):
+        raise ValueError(f"Unknown v11 population variant: {variant!r}")
     comps = []
     for (ref, lib_id, value, fp, dnp, note) in B.V10_COMPONENTS:
         if ref in VALUE_CHANGES:
@@ -251,6 +253,8 @@ def v11_components():
         comps.append((ref, lib_id, value, fp, dnp, note))
     comps.extend(V11_ADDED)
     comps.extend(CUT.components())
+    if variant == "minimum-relay":
+        comps = [component for component in comps if component[0] not in {"U_C", "U_LORA1280"}]
     return comps
 
 
