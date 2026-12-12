@@ -259,16 +259,26 @@ wing is a different board, not a population change.
 
 ## 4. MECHANICAL interface — the tab/socket joint
 
+> **VOID (2026-12-11) — superseded by ADR-092.** The three rows marked below (`Wing tab
+> thickness`, `Hub slot width`, `Nominal solder gap`) and all of **§4.3** describe a joint that
+> cannot close: the measured cavity is **0.50 mm**, the wing is **0.80 mm**, so the nominal gap
+> is **−0.30 mm** (interference), and both the 0.5 mm and 0.9 mm widths are below JLCPCB's
+> 1.0 mm non-plated-slot minimum. Those rows also cite `docs/hardware-design.md` line 63,
+> which now resolves only to `archive/docs/hardware-design.md` — a **superseded 65 × 28 mm
+> wing**, not the 176 × 25 mm wing this ADR adopted two rows earlier. **Read ADR-092 for the
+> current numbers (1.2 mm notch, 0.8 mm tab, 0.40 mm gap).** The rest of §4 — the Option A/B
+> decision, land geometry, nets and keep-outs — stands unchanged.
+
 ### 4.1 Geometry (this ADR's numbers)
 
 | Parameter | Value | Source / basis |
 |---|---|---|
 | Wing tab width | **9.0 mm** | §2.1 (4 pads at 1.8 mm pitch) |
-| Wing tab thickness | **0.6 mm** (= substrate) | `docs/hardware-design.md` line 63 |
+| Wing tab thickness | ~~**0.6 mm** (= substrate)~~ **VOID — ADR-092: 0.80 mm**, measured on `wing_board_v9.kicad_pcb` | `docs/hardware-design.md` line 63 resolves only to `archive/`, describing a superseded 65 × 28 mm wing |
 | Tab protrusion beyond the body | **8.0 mm** | §3.2 |
 | **Insertion depth into the hub** | **6.0 mm** | `docs/hardware-design.md` line 46 gives "~1 mm wide slot"; the depth is not given. 6.0 mm keeps the slot 5.0 mm short of the 22 mm hub's centre, clear of the component court. `TODO(unverified)`: the hub's actual component keep-out at the slot location is an **hub-layout** number owned by the concurrent v9 hub worker; see `docs/WING-TO-HUB-SOCKET-SPEC.md` §3. |
-| Hub slot width | **0.9 mm nominal, ±0.10 mm** | proposed; see §4.3 |
-| Nominal solder gap | 0.30 mm (0.9 mm slot − 0.6 mm tab) | derived |
+| Hub slot width | ~~**0.9 mm nominal, ±0.10 mm**~~ **VOID — ADR-092: 1.2 mm non-plated notch**, the narrowest width whose worst case (slot −0.2, tab +0.1) stays positive against a 0.8 mm tab | proposed here; below JLCPCB's 1.0 mm NPTH minimum, so never manufacturable |
+| Nominal solder gap | ~~0.30 mm (0.9 mm slot − 0.6 mm tab)~~ **VOID — ADR-092: +0.40 mm (1.2 − 0.8)**, worst case +0.10 over fab tolerance | derived; the old figure is −0.30 mm interference on the real boards |
 | Attach angle | **90°** to the hub plane, wing plane normal to the hub plane | `docs/hardware-design.md` lines 46–48, §3D-Assembly |
 | Slots per hub | **4, at 90° spacing** | `docs/hardware-design.md` line 47 |
 
@@ -397,6 +407,14 @@ operator must read the live quote. This ADR records the *shape* of the cost (a f
 a line item, against a cheaper plain-pad joint that relies on the fillet) and not a number.
 
 ### 4.3 Slot tolerance rationale
+
+> **VOID (2026-12-11) — superseded by ADR-092 §3–§4.** The paragraph below argues for
+> `0.9 ± 0.10 mm` on the grounds that "a 0.4 mm gap is more solder than the joint needs". Two
+> things void it: **0.9 mm is below JLCPCB's 1.0 mm non-plated-slot minimum**, so the width
+> was never manufacturable; and the judgement was written for a **0.6 mm** tab, whereas the
+> wing is **0.80 mm**, which makes 0.40 mm the joint's *requirement* rather than an excess.
+> The `±0.10 mm` tolerance is also **tighter than the fab's ±0.2 mm** capability. Current
+> numbers: **1.2 mm notch, 0.8 mm tab, +0.40 mm nominal, +0.10 mm worst case** — see ADR-092.
 
 `docs/hardware-design.md` line 46 says the slot is "~1 mm wide" for a board it also says is
 0.6 mm thick, i.e. a 0.4 mm nominal gap. Recorded here: **0.9 mm ± 0.10 mm** is preferred
