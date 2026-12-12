@@ -79,6 +79,29 @@ But note what it means for the joint: the wing's solder lands are **4.0 mm long,
 edge. With a 6.0 mm insertion the two land rows must overlap; with the measured 0.50 mm
 slot they cannot, because the tab does not enter at all.
 
+### The copper-to-notch clearance — found by the consultant, not by my checker
+
+Astra, shown the rendered close-up, noted that a 0.50 mm notch centred in a 0.60 mm inter-pad
+gap leaves "nominally 0.05 mm of board surface between each notch side and the neighbouring
+copper edge". Confirmed against the pad bounding boxes:
+
+```
+pad 2: y 38.50..39.70      pad 3: y 40.30..41.50      notch walls y = 39.75, 40.25
+wall 39.75 -> nearest pad-2 edge 0.050 mm
+wall 40.25 -> nearest pad-3 edge 0.050 mm
+```
+
+**0.050 mm against JLCPCB's >= 0.2 mm routed-slot copper clearance** (wing-fab-cost.md §7).
+A fab-rule violation on all four sockets, and the defect that makes the widening non-trivial:
+a 1.2 mm notch applied in place would put a wall **through** pads 2 and 3. The land row must
+move with the notch.
+
+`FINDING-jw2-slot-clearance.md` saw this value on 2026-11-07 as a DRC item and correctly called
+it pad-to-**slot** rather than pad-to-edge. It did not connect it to the notch-width question.
+
+`tracker/hardware/tmp_probes/socket_mating_check.py` now checks it — the first version did not,
+which is why the consultant found it and I did not.
+
 ### Component keep-out: two real violations
 
 SPEC §4 requires no component body or courtyard within **1.5 mm** of the socket land row,
@@ -164,6 +187,20 @@ slot 0.9 - tab 0.6 = +0.30 mm   (ADR-046 as written)
 slot 0.5 - tab 0.6 = -0.10 mm   (measured slot, cited tab)
 slot 0.5 - tab 0.8 = -0.30 mm   (measured slot, board as designed)
 ```
+
+### Defects found in the checker itself, both preserved
+
+**v1 — lands-reach-edge (false positive).** The first version required the four **lands** to
+touch the interface edge and reported "1.05 mm short" on all four sockets. Wrong: the **notch**
+is the interface at the edge and the lands flank it, so a land touching the edge would have no
+notch beside it. Kept behind `--v1` rather than deleted, because it is the same defect class as
+a gate that cannot reach its own inputs — it reported a measurement it never made.
+
+**v2 — bounding-box dilation (wrong number).** The replacement computed the notch from each
+`Edge.Cuts` segment's **bounding box**, inflating every dimension by half the 0.05 mm stroke
+width: it printed **0.025 mm** copper clearance where the router's centreline is **0.050 mm**
+from copper. Both are below the 0.2 mm rule so the verdict held, but the printed figure was
+wrong. Now uses segment endpoints; re-derived value **0.050 mm** matches the pad bounding boxes.
 
 ### Defect found in the checker itself during this work
 

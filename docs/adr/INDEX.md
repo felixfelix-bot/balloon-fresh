@@ -125,7 +125,7 @@ None.
 | 089 | `089-application-mcu-esp32-s3.md` | Application MCU is ESP32-S3-WROOM-1U — S3 supersedes the ADR-026 C3 choice | ACCEPTED |
 | 090 | `090-enforce-adr137-no-board-rf.md` | Enforce ADR-137: no antenna connector and no RF copper on our laminate | Accepted 2026-12-01 |
 | 091 | `091-ordinary-internet-over-slow-radio.md` | Ordinary Internet over slow radio, with Ethernet edges | Proposed — implementation and end-to-end qualification outstanding |
-| 092 | `092-wing-joint-notch-1p2mm-tab-0p8mm.md` | The wing joint is a 1.2 mm milled notch with a 0.8 mm tab; ADR-046 §4's slot numbers are void | accepted |
+| 092 | `092-wing-joint-notch-1p2mm-tab-0p8mm.md` | The wing joint is Option A: a 1.2 mm milled notch, 0.8 mm tab, 0.40 mm gap | accepted |
 | 094 | `094-mtu-clamping-and-link-gated-dhcp.md` | MTU clamping and link-gated DHCP are mandatory where the balloon link meets IP | Accepted 2026-12-09 |
 | 100 | `100-tollgate-over-fips-mesh-udp.md` | TollGate Payment Messages Transport Over FIPS Mesh UDP | ACCEPTED |
 | 101 | `101-lr2021-only-ban-sx1280.md` | REVISED — LR2021 SPI Protocol Clarification | SUPERSEDED by ADR-020 |

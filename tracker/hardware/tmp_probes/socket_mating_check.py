@@ -2,7 +2,7 @@
 """Measure the wing-socket mating geometry on a real board against the spec.
 
 WHY. The wing joint is the one interface where board thickness is not a free parameter:
-ADR-046 s4.3 sizes the routed slot at 0.9 mm +/- 0.10 against a 0.6 mm tab, and
+ADR-046 s4.3 sizes the slot at 0.9 mm +/- 0.10 against a 0.6 mm tab, and
 WING-TO-HUB-SOCKET-SPEC s2 pins the land row (4.0 x 1.2 mm lands at 1.8 mm pitch,
 1.0 mm inboard from the edge). A thickness change moves the gap the fillet has to fill,
 so the interfaces must be measured BEFORE a thinner stack is ordered -- not eyeballed.
@@ -11,14 +11,23 @@ WHAT IT MEASURES, per socket (J_W*):
   - each pad's size, position, and distance to the nearest board edge
   - land pitch between consecutive pads
   - whether all four lands sit on ONE face or are duplicated front+back
+  - the SLOT/NOTCH geometry from the footprint's own Edge.Cuts, its width, depth and
+    whether it reaches its edge
   - the component keep-out: nearest non-socket courtyard body to the land row
-  - the slot-side clearance: whether any copper/part intrudes into the 6.0 mm insertion
-    depth plus its 1.0 mm keep-out measured inward from the edge
+  - the slot-side clearance: whether any copper or part intrudes into the insertion
+    depth plus its keep-out, measured inward from the edge
 
-It reports geometry only. It does NOT decide whether a thickness is acceptable: that
-is the stiffness gate (ADR-055 D4 / ADR-062 D6), which is not done.
+It reports geometry only. It does NOT decide whether a thickness is acceptable: that is
+the stiffness gate (ADR-055 D4 / ADR-062 D6), which is not done.
 
-Usage: socket_mating_check.py <board.kicad_pcb> [--depth 6.0] [--keepout 1.0]
+DEFECT PRESERVED ON PURPOSE -- `--v1` reproduces the FIRST version of this checker, which
+required the four LANDS to reach the interface edge and therefore reported "1.05 mm short"
+on all four sockets. That was a false positive: the SLOT is the interface at the edge and
+the lands flank it, so a land touching the edge would have no slot beside it. It is kept
+rather than deleted because it is the same defect class as a gate that cannot reach its
+own inputs: it reported a measurement it never made. Run `--v1` to see it.
+
+Usage: socket_mating_check.py <board> [--depth 6.0] [--keepout 1.0] [--v1]
 """
 import argparse
 import math
@@ -43,6 +52,9 @@ def main():
     ap.add_argument("board")
     ap.add_argument("--depth", type=float, default=6.0)
     ap.add_argument("--keepout", type=float, default=1.0)
+    ap.add_argument("--v1", action="store_true",
+                    help="reproduce the FIRST checker's land-reaches-edge test (a known "
+                         "false positive, kept as a regression exhibit)")
     args = ap.parse_args()
 
     board = pcbnew.LoadBoard(args.board)
@@ -128,6 +140,34 @@ def main():
             if got != want:
                 fails.append(f"{ref} pad {num} size {got} != spec {want}")
 
+        if args.v1:
+            # PRESERVED REGRESSION EXHIBIT. This is what the first version did: it required
+            # the LANDS to reach the edge, which reports 1.05 mm "short" on all four sockets
+            # and is a FALSE POSITIVE. Reproduced behind a flag rather than deleted, because
+            # a checker that cannot reach its own input reports a defect it never measured.
+            ext = {}
+            for p in pads:
+                bb = p.GetBoundingBox()
+                n = p.GetNumber()
+                x0, y0 = mm(bb.GetX()), mm(bb.GetY())
+                x1, y1 = x0 + mm(bb.GetWidth()), y0 + mm(bb.GetHeight())
+                if n in ext:
+                    ext[n] = (min(ext[n][0], x0), min(ext[n][1], y0),
+                              max(ext[n][2], x1), max(ext[n][3], y1))
+                else:
+                    ext[n] = (x0, y0, x1, y1)
+            reach = min(min(e[0] for e in ext.values()) - bx0,
+                        bx1 - max(e[2] for e in ext.values()),
+                        min(e[1] for e in ext.values()) - by0,
+                        by1 - max(e[3] for e in ext.values()))
+            print(f"   [v1] land outer end: {reach:5.2f} mm from the nearest edge "
+                  f"({'REACHES' if reach <= 0.05 else 'STOPS SHORT'})")
+            if reach > 0.05:
+                fails.append(f"[v1 FALSE POSITIVE] {ref} land outer end stops {reach:.2f} mm "
+                             f"short of an edge -- the lands flank the slot, they are not "
+                             f"the interface")
+            continue
+
         # THE SLOT is the interface at the edge, not the lands. The footprint defines the
         # slot as Edge.Cuts geometry on the footprint's own datum, and the lands flank it
         # (4.0 mm long at local x=+1.0..+5.0). WING-TO-HUB-SOCKET-SPEC s4: the interface
@@ -136,20 +176,24 @@ def main():
         # and was a FALSE POSITIVE: a land at the interface edge would have no slot to sit
         # beside. Measured here instead, from the real Edge.Cuts geometry.
         slot = [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.Edge_Cuts]
+        # The router follows the Edge.Cuts CENTRELINE; the 0.05 mm line width is a drawing
+        # artefact. Use segment endpoints, not bounding boxes: a bbox inflates every
+        # dimension by half the stroke width and reported 0.025 mm clearance where the cut
+        # is actually 0.050 mm from copper. (Measured discrepancy, caught by re-deriving.)
+        seg_pts = [(mm(g.GetStart().x), mm(g.GetStart().y),
+                    mm(g.GetEnd().x), mm(g.GetEnd().y)) for g in slot]
         if slot:
-            sx0 = min(mm(g.GetBoundingBox().GetX()) for g in slot)
-            sx1 = max(mm(g.GetBoundingBox().GetX()) + mm(g.GetBoundingBox().GetWidth())
-                      for g in slot)
-            sy0 = min(mm(g.GetBoundingBox().GetY()) for g in slot)
-            sy1 = max(mm(g.GetBoundingBox().GetY()) + mm(g.GetBoundingBox().GetHeight())
-                      for g in slot)
+            sx0 = min(min(a, c) for a, b, c, d in seg_pts)
+            sx1 = max(max(a, c) for a, b, c, d in seg_pts)
+            sy0 = min(min(b, d) for a, b, c, d in seg_pts)
+            sy1 = max(max(b, d) for a, b, c, d in seg_pts)
             gap_l, gap_r = sx0 - bx0, bx1 - sx1
             gap_t, gap_b = sy0 - by0, by1 - sy1
             if min(gap_l, gap_r, gap_t, gap_b) < -0.05:
                 # slot runs outward through the edge in its short direction
                 pass
             long_dir = "x" if (sx1 - sx0) > (sy1 - sy0) else "y"
-            width = min(sx1 - sx0, sy1 - sy0) - 0.05   # minus the 0.05 outline stroke
+            width = min(sx1 - sx0, sy1 - sy0)
             depth = max(sx1 - sx0, sy1 - sy0)
             print(f"   slot: {width:.2f} mm wide x {depth:.2f} mm deep, centred "
                   f"({'x' if abs((sy0+sy1)/2 - (by0+by1)/2) < 1 else 'y'} axis)")
@@ -164,6 +208,32 @@ def main():
             if reach > 0.10:
                 fails.append(f"{ref} slot stops {reach:.2f} mm short of every edge "
                              f"(spec: the interface edge is the slot centre line)")
+
+            # COPPER-TO-SLOT CLEARANCE. JLCPCB requires >= 0.2 mm from a routed slot wall
+            # (docs/analysis/wing-fab-cost.md s7). This check was MISSING from the first
+            # version -- the consultant found the 0.05 mm value, not this script.
+            # Measured against the real pad bounding boxes, per wall.
+            if (sx1 - sx0) < (sy1 - sy0):
+                walls, axis = (sx0, sx1), 0        # slot runs along y; walls are x
+            else:
+                walls, axis = (sy0, sy1), 1        # slot runs along x; walls are y
+            worst = None
+            for p in pads:
+                bb = p.GetBoundingBox()
+                px0, py0 = mm(bb.GetX()), mm(bb.GetY())
+                px1, py1 = px0 + mm(bb.GetWidth()), py0 + mm(bb.GetHeight())
+                lo, hi = (px0, px1) if axis == 0 else (py0, py1)
+                for w in walls:
+                    d = min(abs(lo - w), abs(hi - w))
+                    if worst is None or d < worst[1]:
+                        worst = (f"pad {p.GetNumber()}", d, w)
+            if worst:
+                ok = worst[1] >= 0.2 - 1e-6
+                print(f"   copper-to-slot: {worst[1]:.3f} mm at {worst[0]} (wall {worst[2]:.2f})"
+                      f"  {'ok' if ok else 'BELOW 0.20 mm FAB RULE'}")
+                if not ok:
+                    fails.append(f"{ref} {worst[0]} copper {worst[1]:.3f} mm from the slot "
+                                 f"wall at {worst[2]:.2f} (fab rule >= 0.20 mm)")
 
         # component keep-out from this socket's land row
         lx0 = ly0 = lx1 = ly1 = 0.0

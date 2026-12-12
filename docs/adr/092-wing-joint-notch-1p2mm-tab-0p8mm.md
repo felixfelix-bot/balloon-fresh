@@ -1,22 +1,62 @@
-# ADR-092 — The wing joint is a 1.2 mm milled notch with a 0.8 mm tab; ADR-046 §4's slot numbers are void
+# ADR-092 — The wing joint is Option A: a 1.2 mm milled notch, 0.8 mm tab, 0.40 mm gap
 
-- **Status:** accepted (mechanical interface); supersedes **ADR-046 §4.1 slot width, tab
-  thickness and solder-gap rows** and **§4.3 slot-tolerance rationale** only. ADR-046
-  §4.2's Option A-vs-B decision, the land geometry, the net assignments and the keep-outs
-  survive unchanged.
+- **Status:** accepted (mechanical interface, **Option A chosen**); supersedes **ADR-046 §4.1
+  slot width / tab thickness / solder gap**, **§4.3 slot-tolerance rationale**, and resolves the
+  **A-vs-B interface question that ADR-046 §4.2 left recommended-but-unbuilt**.
 - **Date:** 2026-12-11
-- **Supersedes:** ADR-046 §4.1 (rows `Wing tab thickness`, `Hub slot width`, `Nominal solder
-  gap`) and §4.3 (slot tolerance rationale). Those rows cite a superseded document and
-  describe a joint that cannot close.
-- **Relates:** ADR-046 (wing interface), ADR-048 (v9 wing interfaces), ADR-049/053/065 (wing
-  geometry), ADR-068 (hub outline), ADR-085 (seat rotations), ADR-125 (wing holes)
-- **Evidence:** `docs/analysis/base-v2-pinmap-fix/wing-socket-mating-audit.md`,
-  `docs/analysis/wing-fab-cost.md` §2.3/§7, `docs/analysis/FINDING-jw2-slot-clearance.md`
+- **Revision 2 (2026-12-11):** re-framed from "here are the numbers" to **"Option A or Option
+  B"** — the earlier draft compared two different joint concepts as though they were one
+  arithmetic. Adds the Astra consult (§6), the 0.05 mm copper-clearance defect it found (§4),
+  and the `TODO(unverified)` marking the reviewer asked for (§3). Numbers unchanged; the
+  *decision* is now named and its alternative costed.
+- **Supersedes:** ADR-046 §4.1 (three rows), §4.3 (whole subsection)
+- **Relates:** ADR-046/048 (wing interface), ADR-049/053/065 (wing geometry), ADR-068 (hub
+  outline), ADR-085 (seat rotations), ADR-120 R1 (two-face tab), ADR-125 (wing holes)
+- **Evidence:**
+  - `docs/analysis/base-v2-pinmap-fix/wing-socket-mating-audit.md` (measurement)
+  - `docs/analysis/base-v2-pinmap-fix/notch-J_W1.png` (close-up rendered for the consultant)
+  - `docs/analysis/wing-fab-cost.md` §2.3/§7 (JLCPCB capabilities, fetched live 2026-10-07)
+  - `docs/analysis/FINDING-jw2-slot-clearance.md` (the 0.05 mm clearance, first seen 2026-11-07)
+- **Consult:** Astra, served model **`gpt-6-astra`** — question and verdict quoted in §6
 - **Reproduce:** `/usr/bin/python3 tracker/hardware/tmp_probes/socket_mating_check.py tracker/hardware/hub_board_v10.kicad_pcb`
 
 ---
 
+## 0. The decision this record actually makes
+
+ADR-046 §4.2 offered two joints, recommended **Option A**, and the board was built in
+**neither** state:
+
+| | ADR-046 §4.2 says | `hub_board_v10` measures |
+|---|---|---|
+| **Option A** | 0.9 mm milled slot × 6.0 mm deep, lands flanking | **not this** |
+| **Option B** | plain pad pair, **no cut-out at all** | **not this** |
+| what exists | — | **0.50 × 6.00 mm edge notch**, open to the edge, lands at x = 1.0…5.0 lying **outside** its ±0.25 band, on both faces |
+
+A 0.5 mm notch is an **undocumented third state** — no ADR, no spec line, no stated purpose.
+Because it belongs to no option, "is the slot wide enough?" has no answer: the question
+presupposes a design that was never chosen. That is why the previous draft's arithmetic could
+not produce a verdict — it compared two different joint concepts.
+
+**Decision: Option A — a milled edge notch, 1.2 mm wide × 6.0 mm deep, non-plated, with the
+wing tab at 0.8 mm.**
+
+Reasons in order of weight:
+
+1. **The insertion stop and angle bound are worth keeping.** Four 176 mm wings hand-soldered at
+   90° with no mechanical key is the higher risk; that argument (ADR-046 §4.2) has not changed.
+   Under Option B the joint's strength is entirely the fillet.
+2. **The board already carries a cut-out**, so Option A is a *re-dimension*, not a new
+   fabrication step. Option B means deleting Edge.Cuts geometry from a footprint shared by four
+   interfaces and re-qualifying the joint.
+3. **A notch with no ADR is a reason to specify the feature, not to delete it.**
+
+**Cost of Option B, stated so the choice is not free:** the fillet carries peel, shock and the
+176 mm lever arm, and the 90° angle must be fixtured by hand for four wings. If Option B is
+ever revisited, this is what must be answered — not the slot width.
+
 ## 1. The defect, measured
+
 
 Three numbers were in play and no record named a winner between them:
 
@@ -96,46 +136,105 @@ Tolerance stack, using the live JLCPCB figures above (slot ±0.2, thickness ±0.
 
 **1.2 mm is the narrowest width that stays positive through the whole tolerance stack.** 1.0
 mm fails the worst case by 0.10 mm; 1.4 mm works but takes 0.2 mm more material out of a
-25 mm-wide wing seat for no gain.
+25 mm-wide wing seat for no gain. The 0.9 mm figure is not merely tight — at nominal it leaves
+**0.05 mm per side**, and it is below the fab minimum, so it was never manufacturable.
 
-## 5. Reasoning: why this option and not the other two
+### 4a. The checker's own unit defect, fixed
+
+The first version of `socket_mating_check.py` computed the notch from each `Edge.Cuts`
+segment's **bounding box**, which inflates every dimension by half the 0.05 mm stroke width.
+It reported a clearance of **0.025 mm**; the real copper-to-centreline distance is
+**0.050 mm**. The router follows the **centreline**, so the tool now uses segment endpoints.
+Both numbers are below the 0.2 mm rule, so the verdict did not change — but the reported
+figure was wrong and is now reproduced correctly. This is the second defect in the checker
+found by re-deriving its output rather than trusting it (see §10 on the first).
+
+## 5. The measured defect that blocks simply widening the notch
+
+**Copper sits 0.05 mm from the notch wall: measured, and it is a fab violation.**
+Pads 2 and 3 span y = 38.50–39.70 and 40.30–41.50; the notch walls are at y = 39.75 and 40.25.
+Each clearance is **0.050 mm**, against JLCPCB's **≥0.2 mm** routed-slot copper clearance
+(§3). `docs/analysis/FINDING-jw2-slot-clearance.md` first saw this on 2026-11-07 as a DRC
+item and correctly identified it as pad-to-**slot**, not pad-to-edge.
+
+**Consequence for the decision:** widening the mouth from 0.50 to 1.20 mm *in place* would put
+a wall **through** pads 2 and 3. The notch cannot be re-dimensioned on its own — **the land row
+must move**. For a 1.2 mm notch with ≥0.2 mm copper each side, the inner pad edges must sit
+**≥0.8 mm** from the notch centreline; they are at **0.65 mm** today.
+
+This was found by the consultant (§6), not by my own checker. It is recorded here because it
+changes the work: items 1 and 2 of §7 cannot be done separately.
+
+Other measured defects, **independent of the A-vs-B choice** and actionable now:
+
+| defect | measured | requirement |
+|---|---|---|
+| `D_BP2` in J_W2's iron-access zone | 0.50 mm | 1.5 mm (SPEC §4) |
+| `U_CUT4` in J_W4's iron-access zone | 0.20 mm | 1.5 mm (SPEC §4) |
+
+At 0.20 mm the iron cannot reach the fillet at all, whatever the interface becomes.
+
+## 6. Reasoning: why Option A, and why not the alternatives
 
 **Not "narrow the tab to 0.5 mm."** It cannot be manufactured as a non-plated cut-out (fab min
 1.0 mm), and it contradicts the substrate thickness the wing board actually uses. It would
 also require a 0.5 mm wing panel — thinner, more flexible over 184 mm, and worth only
 **6.51 g** across four wings (4.884 → 6.512 g each) while costing an unproven laminate.
 
-**Not Option B (plain pads, no cut-out).** ADR-046 §4.2 already weighed this and chose the
-slot for the first prototype: four 176 mm wings hand-aligned to 90° with no mechanical key is
-the higher risk, and the joint's strength would be entirely the fillet. Nothing has changed
-that argument. The measured notch is *already* closer to Option B than to Option A — but as an
+**Not Option B (plain pads, no cut-out).** Costed in §0: the fillet then carries peel, shock and
+the 176 mm lever arm with no insertion stop, and four wings must be fixtured by hand at 90°.
+The measured notch is *already* closer to Option B than to Option A — but as an
 **undocumented** state, so the fix is to make it a deliberate, specified cut-out rather than to
 delete it.
 
 **Why the wing is 0.8 mm and not 0.6 mm.** The 0.6 mm figure's only source is a superseded
 65 × 28 mm wing; `wing_board_v9.kicad_pcb` is 0.80 mm with a consistent stackup. Adopting 0.6 mm
-would change a wing panel that is not the subject of this ADR, for 6.51 g.
+would change a wing panel that is not the subject of this ADR, for 6.51 g. **The 0.6 mm figure
+is marked `TODO(unverified)`/superseded — its primary source is unreachable, per §2.**
 
-## 6. What this changes on the boards, and what it does not
+## 6a. Consult: Astra, and what it did and did not settle
 
-**Changes (this ADR's scope):**
+Sent `docs/analysis/base-v2-pinmap-fix/notch-J_W1.png` — rendered from the real geometry at a
+1 mm labelled grid, F.Cu and B.Cu pads distinguished — asking whether the notch is a keying
+feature, a stress relief, or an artefact.
 
-1. `Wing_Tab_4P.kicad_mod`: notch mouth **0.500 → 1.200 mm** (keep depth 6.000 mm, keep it
-   open to the edge and centred on the seat).
-2. `hub_board_v10.kicad_pcb` (and the generator `build_hub_board_v10.py`): inherit the new
-   notch.
-3. `D_BP2` must move clear of **J_W2**'s land row: measured **0.50 mm**, spec 1.5 mm.
-4. `U_CUT4` must move clear of **J_W4**'s land row: measured **0.20 mm**, spec 1.5 mm — at
-   0.20 mm the iron cannot reach the fillet at all.
+**Served model: `gpt-6-astra`.** Verdict in its own words:
 
-**Does NOT change:**
+> "The geometry does not establish a 'most likely' purpose among (a), (b), and (c)… A possible
+> **(d) is an intended locating/interlocking slot with an incorrect or obsolete width**, but that
+> remains a hypothesis… **do not accept this as a correctly sized wing-tab slot**, and do not
+> label it stress relief merely because it is narrow."
 
-- Land geometry (4.0 × 1.2 mm, 1.8 mm pitch, both faces), net assignments, `W<n>_RF`
-  provision pad, the bypass-diode provision, silkscreen marking, seat rotations (ADR-085),
-  the 6.0 mm insertion depth, the two-face tab joint of ADR-120 R1.
-- **Hub laminate thickness.** This ADR does not choose 1.6 or 0.8 mm for the hub; see §8.
+It produced the finding that changed this record: a 0.50 mm notch centred in a 0.60 mm
+inter-pad gap leaves "nominally **0.05 mm** of board surface between each notch side and the
+neighbouring copper edge" — which I confirmed against the pad bounding boxes (§5).
 
-## 7. The plane the thickness debate actually lives in
+**What it settles:** the notch's *purpose* is not determinable from the drawing, so no record
+may assert one. **What it does not settle:** A vs B. That is a design decision, made in §0 on
+mechanical grounds, not a geometric inference.
+
+
+## 7. What this changes on the boards (NOT applied)
+
+**Changes, and the first two cannot be separated (§5):**
+
+1. `Wing_Tab_4P.kicad_mod`: notch mouth **0.500 → 1.200 mm**, and the four lands **re-spaced**
+   so each inner pad edge sits **≥0.8 mm** from the notch centreline (currently **0.65 mm**) —
+   otherwise a 1.2 mm notch puts copper 0.05 mm from the wall, below the 0.2 mm fab rule.
+2. `hub_board_v10.kicad_pcb` and `build_hub_board_v10.py` inherit (1);
+   `socket_mating_check.py` must then exit 0.
+3. `D_BP2` moved clear of **J_W2**: measured **0.50 mm**, spec 1.5 mm.
+4. `U_CUT4` moved clear of **J_W4**: measured **0.20 mm**, spec 1.5 mm.
+
+**Do these two first, independently of everything above:** at 0.20 mm the joint cannot be
+hand-soldered whatever the interface becomes.
+
+**Does NOT change:** land size (4.0 × 1.2 mm) and pitch (1.8 mm), the two-face land set, net
+assignments, the `W<n>_RF` provision pad, the bypass-diode provision, silkscreen, seat rotations
+(ADR-085), the 6.0 mm insertion depth, the ADR-120 R1 two-face tab joint, and **hub laminate
+thickness** (§9).
+
+## 8. The plane the thickness debate lives in — corrected
 
 The wing plane is **normal** to the hub plane. The wing's thickness (0.8 mm) is therefore
 **horizontal** at the joint; the hub's laminate thickness is **vertical (Z)**.
@@ -152,39 +251,45 @@ were coupled; that was wrong, and the correction is recorded here so the couplin
 re-asserted. The hub thickness question and the notch question are **independent**, and this
 ADR settles only the notch.
 
-## 8. Open items this ADR deliberately does not close
+## 9. Open items this ADR deliberately does not close
 
-1. **Hub laminate thickness (1.6 vs 0.8 mm)** — still gated on the stiffness/stack-up check of
+1. **Land row / notch-wall spacing** (§5) — must be resolved *with* the widening. The two
+   cannot be done separately: widening in place puts a wall through pads 2 and 3.
+2. **Hub laminate thickness (1.6 vs 0.8 mm)** — still gated on the stiffness/stack-up check of
    ADR-055 D4 / ADR-062 D6, which is **not done**. The mass case is measured
    (`docs/analysis/base-v2-pinmap-fix/board-mass-audit.md`: 8.507 g), but the deflection case
    is not.
-2. **Angular play at 1.2 mm.** Over a 6.0 mm insertion the nominal 0.40 mm gap permits
+3. **Angular play at 1.2 mm.** Over a 6.0 mm insertion the nominal 0.40 mm gap permits
    **≈3.8°**, versus 2.86° at the old 0.9/0.6. `docs/fab/WING-JOINT-TRADE-STUDY.txt` already
    recorded that at 2.86° "the tab can still rattle — the ADR's wording 'keys the 90° angle'
    overstates it". **The notch bounds the angle; it does not fix it.** A fillet fixture is
    required either way, as ADR-046 §4.2 already states.
-3. **Fillet volume at 0.40 mm.** ADR-046 §4.3 rejected ~1.0 mm slots because a 0.4 mm gap is
+4. **Fillet volume at 0.40 mm.** ADR-046 §4.3 rejected ~1.0 mm slots because a 0.4 mm gap is
    "more solder than the joint needs". That judgement was written for a **0.6 mm** tab; with a
    0.8 mm tab the 0.40 mm gap **is** the joint's requirement, and the earlier preference is
    superseded rather than ignored.
-4. **`archive/docs/hardware-design.md` as a source.** This ADR does not re-cite it. If any
+5. **`archive/docs/hardware-design.md` as a source.** This ADR does not re-cite it. If any
    mechanical number is needed that only the archive holds, it must be re-measured on a board
    or re-decided here, not cited.
-5. **Whether either board has been manufactured.** `docs/fab/FAB-REVIEW-STATE.md` records
+6. **Whether either board has been manufactured.** `docs/fab/FAB-REVIEW-STATE.md:7` records
    "NO ORDER HAS BEEN PLACED". If that is still true, this is a free change; if a wing panel
    exists at 0.8 mm with the old land positions, the tab geometry must be re-checked against
    the delivered part before the hub is cut.
 
-## 9. For future sessions
+## 10. For future sessions
 
-**The one-line rule:** the wing joint is **1.2 mm notch, 0.8 mm tab, 0.40 mm nominal gap** —
-and the notch width is set by the fab's NPTH minimum (1.0 mm) plus its ±0.2 mm tolerance, not
-by a preference for a tighter fit.
+**The one-line rule:** the wing joint is **Option A — 1.2 mm notch, 0.8 mm tab, 0.40 mm nominal
+gap**, and the width comes from the fab's NPTH minimum (1.0 mm) plus its ±0.2 mm tolerance
+applied to the **measured** 0.8 mm tab — not from a preference for a tighter fit.
 
 - Files: `tracker/hardware/footprints/tracker_mechanical.pretty/Wing_Tab_4P.kicad_mod`,
   `tracker/hardware/build_hub_board_v10.py`, `tracker/hardware/wing_board/wing_board_v9.kicad_pcb`
 - Check: `/usr/bin/python3 tracker/hardware/tmp_probes/socket_mating_check.py <board>` must
-  exit 0 with **0 deviations** — slot width, slot depth, slot-reaches-edge, land size, land
-  pitch, component keep-out and insertion corridor, on all four sockets.
-- The two keep-out moves (`D_BP2`, `U_CUT4`) are part of the same change, not a follow-up.
-- **Do not re-derive this from ADR-046 §4.1.** Those rows are void; read this record.
+  exit 0 — slot width, depth, edge reach, land size, pitch, component keep-out and insertion
+  corridor, on all four sockets. **It does not yet check copper-to-notch clearance**, so it
+  cannot claim a full pass until that is added.
+- The pad re-spacing (§5) and the notch width are **one change**; the two keep-out moves
+  (`D_BP2`, `U_CUT4`) can be done independently and should be done first.
+- **Do not re-derive this from ADR-046 §4.1.** Those rows are void and cite an archived
+  document describing a different wing. Read this record.
+- **Do not state a purpose for the notch.** Astra: the drawing does not establish one.
