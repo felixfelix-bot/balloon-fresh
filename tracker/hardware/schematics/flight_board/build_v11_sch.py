@@ -424,6 +424,8 @@ def v11_emit(variant="legacy", output_dir=None):
             % (reg_sha[:16], len(nets), len(netless), B.uid()),
             ]
     for ci, title in enumerate(V11_COL_TITLES):
+        if variant != "legacy" and not columns[ci]:
+            title = "Removed radio sites - minimum-relay source variant"
         body.append('\t(text "%s"\n\t\t(exclude_from_sim no)\n'
                     '\t\t(at %s 43.18 0)\n\t\t(effects\n\t\t\t(font\n'
                     '\t\t\t\t(size 1.524 1.524)\n\t\t\t)\n'

@@ -6271,7 +6271,7 @@
 			(justify left bottom)
 		)
 		(uuid "3e185958-8d4b-5e4a-a5f6-3dc1e71d073e")
-	)	(text "U_C bare LoRa2021 (site C, ADR-119)"
+	)	(text "Removed radio sites - minimum-relay source variant"
 		(exclude_from_sim no)
 		(at 335.28 43.18 0)
 		(effects
@@ -6281,7 +6281,7 @@
 			(justify left bottom)
 		)
 		(uuid "e637b1c5-47bf-5738-baa8-5a0d393bc449")
-	)	(text "U_LORA1280 LoRa1280 (2.4 GHz ranging, site D, ADR-139)"
+	)	(text "Removed radio sites - minimum-relay source variant"
 		(exclude_from_sim no)
 		(at 381 43.18 0)
 		(effects
