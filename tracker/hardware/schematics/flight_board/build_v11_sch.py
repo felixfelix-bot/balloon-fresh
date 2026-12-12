@@ -264,7 +264,7 @@ def v11_read_channels():
         return json.load(fh)
 
 
-def v11_emit():
+def v11_emit(variant="legacy", output_dir=None):
     """Emit v11_flight.kicad_sch from v11_pinmap.reg.
 
     Deliberately a near-copy of B.v10_emit(): the two differ only in the paths, the
@@ -272,12 +272,27 @@ def v11_emit():
     body would mean parameterising the v10 function, i.e. editing the v10 code path to
     add a v11 target -- the failure mode this file exists to avoid.
     """
-    os.makedirs(V11_LIBDIR, exist_ok=True)
-    os.makedirs(V11_FPLIB, exist_ok=True)
+    comps = v11_components(variant)
+    isolated = variant != "legacy" or output_dir is not None
+    dest = os.path.abspath(output_dir or (os.path.join(HERE, "minimum-relay")
+                                        if isolated else HERE))
+    if isolated and dest == HERE:
+        raise ValueError("variant output must not overwrite the legacy directory")
+    project = "v11_minimum_relay" if variant == "minimum-relay" else V11_PROJECT
+    libdir = os.path.join(dest, "v11_lib")
+    fplib = os.path.join(libdir, V11_LIBNAME + ".pretty")
+    symlib = os.path.join(libdir, V11_LIBNAME + ".kicad_sym")
+    out_sch = os.path.join(dest, project + ".kicad_sch")
+    os.makedirs(libdir, exist_ok=True)
+    os.makedirs(fplib, exist_ok=True)
 
     nets_all, netless = B.v10_read_registry(V11_REG)
-    nets = [n for n in nets_all if n[1]]
-    comps = v11_components()
+    removed = {c[0] for c in v11_components()} - {c[0] for c in comps}
+    nets = [(n, [(r, p) for r, p in nodes if r not in removed], src)
+            for n, nodes, src in nets_all]
+    nets = [n for n in nets if n[1]]
+    netless = [(r, p, why) for r, p, why in netless if r not in removed]
+    columns = [[r for r in col if r not in removed] for col in V11_COLUMNS]
 
     # custom symbols: v10's own set (F33/baro/LoRa2021/etc.) re-homed to the v11 lib name,
     # plus every stock symbol the component table names.
@@ -323,7 +338,7 @@ def v11_emit():
         sys.exit(3)
 
     # ---- every component must be on the sheet exactly once ---------------
-    placed_refs = [r for col in V11_COLUMNS for r in col]
+    placed_refs = [r for col in columns for r in col]
     dup = {r for r in placed_refs if placed_refs.count(r) > 1}
     if dup:
         sys.exit("v11 layout places refs twice: %s" % sorted(dup))
@@ -357,11 +372,11 @@ def v11_emit():
                       '(footprint "%s:%s"\n\t\t(version 20250114)\n'
                       '\t\t(generator "pcbnew")\n\t\t(generator_version "9.0")'
                       % (V11_LIBNAME, leaf), body, count=1)
-        with open(os.path.join(V11_FPLIB, leaf + ".kicad_mod"), "w") as fh:
+        with open(os.path.join(fplib, leaf + ".kicad_mod"), "w") as fh:
             fh.write(B.clean(body) + "\n")
         written.append(leaf)
 
-    with open(V11_FPTABLE, "w") as fh:
+    with open(os.path.join(dest, "v11_fp-lib-table"), "w") as fh:
         fh.write('(fp_lib_table\n\t(version 7)\n'
                  '\t(lib (name "Tracker_Mechanical")(type "KiCad")'
                  '(uri "${KIPRJMOD}/../../footprints/tracker_mechanical.pretty")'
@@ -380,11 +395,11 @@ def v11_emit():
     sizes = {c[0]: ((lambda e: (e[2] - e[0], e[3] - e[1]))(
         B.symbol_extent(lib_blocks[c[1]]))) for c in comps}
     col_x, x = [], 30.48
-    for col in V11_COLUMNS:
+    for col in columns:
         col_x.append(x)
-        x += max(sizes[r][0] for r in col) + 45.72
+        x += max((sizes[r][0] for r in col), default=0) + 45.72
     pos, y_bottom = {}, 0.0
-    for ci, col in enumerate(V11_COLUMNS):
+    for ci, col in enumerate(columns):
         y = 50.8
         for ref in col:
             pos[ref] = (round(col_x[ci] / 1.27) * 1.27, round(y / 1.27) * 1.27)
@@ -462,7 +477,7 @@ def v11_emit():
             % (lib_id, B.fmt(sx), B.fmt(sy), "yes" if dnp else "no", B.uid(),
                ref, B.fmt(sx + 2.54), B.fmt(sy - 7.62), value, B.fmt(sx + 2.54),
                B.fmt(sy + 2.54), footprint, B.fmt(sx), B.fmt(sy), pin_txt,
-               V11_PROJECT, B.inst_path(), ref))
+               project, B.inst_path(), ref))
 
         for pnum in sorted(pins, key=lambda k: (len(k), k)):
             pin = pins[pnum]
@@ -577,7 +592,7 @@ def v11_emit():
                      '\t\t\t\t\t(unit 1)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n'
                      % (net, B.fmt(x), B.fmt(y), B.uid(), B.fmt(x + 2.54),
                         B.fmt(y + 2.54), net, B.fmt(x + 2.54), B.fmt(y - 2.54),
-                        B.fmt(x), B.fmt(y), B.uid(), V11_PROJECT, B.inst_path()))
+                        B.fmt(x), B.fmt(y), B.uid(), project, B.inst_path()))
                      .replace('#PWR', pref))
     for i, (net, x, y) in enumerate(flags):
         body.append('\t(symbol\n\t\t(lib_id "power:PWR_FLAG")\n'
@@ -599,7 +614,7 @@ def v11_emit():
                     '\t\t\t\t\t(unit 1)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n'
                     % (B.fmt(x), B.fmt(y), B.uid(), i + 1, B.fmt(x + 2.54),
                        B.fmt(y + 2.54), B.fmt(x + 2.54), B.fmt(y - 2.54),
-                       B.fmt(x), B.fmt(y), B.uid(), V11_PROJECT, B.inst_path(), i + 1))
+                       B.fmt(x), B.fmt(y), B.uid(), project, B.inst_path(), i + 1))
     for (x, y) in ncs:
         body.append('\t(no_connect\n\t\t(at %s %s)\n\t\t(uuid "%s")\n\t)\n'
                     % (B.fmt(x), B.fmt(y), B.uid()))
@@ -625,10 +640,13 @@ def v11_emit():
            '\t)\n\t(lib_symbols\n%s\n\t)\n%s'
            '\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n)\n'
            % (B.uid(), reg_sha[:32], libdefs, "".join(body)))
-    with open(V11_OUT_SCH, "w") as fh:
+    if variant != "legacy":
+        sch = sch.replace("Balloon v11 Hub Flight Board", "Balloon v11 Minimum Relay - SOURCE ONLY")
+        sch = sch.replace("BALLOON v11 HUB FLIGHT BOARD", "MINIMUM RELAY - SOURCE ONLY - NO PCB ROUTING")
+    with open(out_sch, "w") as fh:
         fh.write(B.clean(sch))
 
-    with open(V11_SYMLIB, "w") as fh:
+    with open(symlib, "w") as fh:
         fh.write('(kicad_symbol_lib\n\t(version 20241209)\n'
                  '\t(generator "kicad_symbol_editor")\n'
                  '\t(generator_version "9.0")\n')
@@ -640,8 +658,8 @@ def v11_emit():
 
     pro_src = os.path.join(HERE, "v_c3_flight.kicad_pro")
     if os.path.exists(pro_src):
-        pro = open(pro_src).read().replace("v_c3_flight", V11_PROJECT)
-        with open(os.path.join(HERE, V11_PROJECT + ".kicad_pro"), "w") as fh:
+        pro = open(pro_src).read().replace("v_c3_flight", project)
+        with open(os.path.join(dest, project + ".kicad_pro"), "w") as fh:
             fh.write(pro)
 
     sym_libs = sorted({k.split(":")[0] for k in lib_blocks})
@@ -663,7 +681,7 @@ def v11_emit():
             uri = os.path.join(B.SYMDIR, lib + ".kicad_sym")
             descr = ""
         entries.append((lib, uri, descr))
-    added_sym = B.merge_lib_table(B.OUT_LIBTABLE, "sym_lib_table", entries)
+    added_sym = B.merge_lib_table(os.path.join(dest, "sym-lib-table") if isolated else B.OUT_LIBTABLE, "sym_lib_table", entries)
 
     fp_entries = [
         (V11_LIBNAME, "${KIPRJMOD}/v11_lib/%s.pretty" % V11_LIBNAME,
@@ -674,8 +692,26 @@ def v11_emit():
          "${KIPRJMOD}/../../footprints/tracker_mechanical.pretty",
          "Repo-local mechanical footprints: Wing_Tab_4P - ADR-046/ADR-048"),
     ]
-    added_fp = B.merge_lib_table(B.OUT_FPTABLE, "fp_lib_table", fp_entries)
+    added_fp = B.merge_lib_table(os.path.join(dest, "fp-lib-table") if isolated else B.OUT_FPTABLE, "fp_lib_table", fp_entries)
 
+    if isolated:
+        # Rebase inherited library URIs; never edit shared tables.
+        from pathlib import Path
+        for table in ("sym-lib-table", "fp-lib-table", "v11_fp-lib-table"):
+            path = Path(dest) / table
+            text = path.read_text()
+            import re
+            def rebase(match):
+                leaf = match.group(1)
+                if not leaf.startswith(("v9_lib/", "v10_lib/", "../../footprints/", "balloon_flight.kicad_sym")):
+                    return match.group(0)
+                target = os.path.normpath(os.path.join(HERE, leaf))
+                return '${KIPRJMOD}/' + os.path.relpath(target, dest)
+            path.write_text(re.sub(r'\$\{KIPRJMOD\}/([^"\n]+)', rebase, text))
+        import subprocess
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '-o',
+                        os.path.join(dest, project + '.net'), out_sch], check=True)
+    stats.update(dict(out_sch=out_sch, symlib=symlib, fplib=fplib))
     stats.update(dict(added_lib=added_sym, added_fplib=added_fp,
                       comp=len(comps), fp=written, undrawn=undrawn,
                       netless=len(netless), todo=len(V11_TODO)))
@@ -696,12 +732,17 @@ B.v10_emit_fp_sources = _v10_emit_fp_sources
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--variant', choices=('legacy', 'minimum-relay'), default='legacy')
+    parser.add_argument('--output-dir')
+    args = parser.parse_args()
     print("v11 schematic variant (design-intent, from the v11 CONNECTIVITY REGISTRY)")
     print("registry     :", V11_REG)
     print("registry sha :", hashlib.sha256(open(V11_REG, "rb").read()).hexdigest())
     print("channels     :", V11_CHANNELS)
     print("board        : NONE -- no v11 PCB exists; this sheet is not derived from copper")
-    stats = v11_emit()
+    stats = v11_emit(args.variant, args.output_dir)
     print("components   :", stats["comp"])
     print("symbol pins  :", stats["pins"])
     print("net labels   :", stats["labels"])
@@ -714,9 +755,9 @@ def main():
     print("TODO(unverified) notes:", stats["todo"])
     print("distinct nets:", len(stats["nets"]), sorted(stats["nets"]))
     print("footprints   :", stats["fp"])
-    print("wrote        :", V11_OUT_SCH)
-    print("             ", V11_SYMLIB)
-    print("             ", V11_FPLIB)
+    print("wrote        :", stats["out_sch"])
+    print("             ", stats["symlib"])
+    print("             ", stats["fplib"])
 
 
 if __name__ == "__main__":
