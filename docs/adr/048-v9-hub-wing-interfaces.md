@@ -381,3 +381,61 @@ and the rest of §5 (items 1–5, 7–9) are unchanged. Both resolved values are
 registered in `docs/ssot/parameters.json`
 (`wing_plane_orientation`, `hub_outline`); the gate is
 `scripts/param_ssot_check.py`.
+
+---
+
+> ## §8 CORRECTION (2026-12-11) — the slot this ADR specifies is not on the board, and 0.9 mm does not close against the measured tab
+>
+> This ADR commits to **Option A** at **0.9 mm × 6.0 mm ±0.10** (§`Slot`, citing ADR-046 §4.1 and the
+> socket spec). Measured on `tracker/hardware/hub_board_v10.kicad_pcb`, that slot **does not exist**.
+> The full measurement, the citation defect behind the 0.6 mm tab, and the reproduction commands are in
+> **ADR-046 §9**; this block records only what changes here.
+>
+> ### 8.1 The specified slot is absent from the board
+>
+> `J_W1` carries a **0.500 mm wide × 6.000 mm deep slit** cut in from the board edge at x=0 — **four**
+> `Edge.Cuts` segments forming a closed rectangle in the footprint, one side of which lies on the board
+> outline. (An earlier version of this block said *three* segments forming a U; that was wrong on the
+> count and on the shape, and it transposed the axes. ADR-046 §9.2 carries the corrected measurement
+> and the figure.) The four lands sit at x=3.000, 4.0 × 1.2 mm, at y = −2.7 / −0.9 / +0.9 / +2.7 —
+> **outside** the slit's ±0.25 band, on both faces, by **0.050 mm** at the nearest pair (pads 2 and 3,
+> nets `GND` and `/CUT_SENSE_W1`).
+>
+> Two consequences this ADR did not anticipate:
+>
+> - **The lands are not in the slot**, so §`Across the interface edge itself`'s "the land IS the
+>   interface … on the **slot's centre line**" describes a geometry that is not built. The lands flank
+>   a 0.5 mm slit, they do not line a slot.
+> - **The 1.0 mm slot keep-out** (realised as the `Dwgs.User` dashed rectangle, x −1.0…7.0,
+>   y −1.45…1.45) is drawn around a slot that is 0.4 mm narrower than specified. Keep-outs sized from
+>   a number the board does not carry are the class of defect that put a stale 22 × 22 mm citation into
+>   this record in the first place.
+>
+> ### 8.2 0.9 mm ±0.10 does not close against the measured tab
+>
+> | pairing | gap | verdict |
+> |---|---|---|
+> | 0.9 slot − **0.8 measured tab** | **+0.10 mm** → 0.05 mm per side | below fillet; not buildable |
+> | 0.9 slot − 0.6 *cited* tab | +0.30 mm | the number §4.1 was sized from |
+> | 0.5 slit − 0.8 measured tab | **−0.30 mm** | cannot enter (recorded for completeness: the lands flank the slit, so no insertion exists) |
+>
+> **The 0.9 mm figure was derived from the 0.6 mm tab**, which traces to `docs/hardware-design.md`
+> line 63 — a 29-line file (ADR-046 §9.1). Against the measured panel, the tolerance band
+> (0.9 − 0.10 = 0.80 mm) is **exactly the tab thickness**: the worst-case slot is the nominal tab and
+> there is no clearance at all.
+>
+> ### 8.3 What this ADR now asserts
+>
+> - **RETRACTED as an as-built claim: "Slot 0.9 mm wide × 6.0 mm deep, ±0.10 mm".** That remains this
+>   ADR's *intent*, but it is **not what the board carries**, and 0.9 mm is **not adequate** for the
+>   measured 0.8 mm tab regardless. Any figure derived from it — including the 1.0 mm keep-out — needs
+>   re-derivation after the option decision, not before.
+> - **UPHELD: Option A is the committed direction** (§`What stays open` unchanged). Nothing in this
+>   correction reopens A-vs-B; it records that A is unbuilt and under-dimensioned.
+> - **NEW OPEN ITEM (§5 item 10): slot width.** A slot for a measured 0.8 mm tab with a real fillet
+>   needs **≥1.0–1.1 mm**, not 0.9 mm. The exact figure follows from the chosen fillet and the fab's
+>   routing tolerance, neither of which is in any in-repo source.
+>
+> Registered as OPEN in `docs/ssot/parameters.json` (`hub_slot_geometry`, `wing_tab_thickness`).
+> Gate: `scripts/param_ssot_check.py`. **No interface drawing to a fabricator** until ADR-046 §9.4's
+> decision is recorded and this slot number is re-derived from it.

@@ -524,3 +524,119 @@ fixture argument survives. **The mechanical interface is therefore OPEN**, pendi
 wing-side land geometry (W1), a peel figure for this joint geometry, and the JLCPCB
 cut-out cost delta. Until it closes, **the board stays as built and no interface drawing
 is to be issued to a fabricator.**
+
+---
+
+> ## §9 CORRECTION (2026-12-11) — the tab/slot joint does not close as written, and the board built a third thing
+>
+> Measured against `tracker/hardware/hub_board_v10.kicad_pcb` (1.6 mm) and the wing panel file.
+> Every number below is reproduced by the command in §9.5. **Nothing here is an operator decision:
+> this block records the contradiction and registers the values as OPEN.**
+>
+> ### 9.1 The arithmetic is negative under every pairing
+>
+> | pairing | arithmetic | verdict |
+> |---|---|---|
+> | slot 0.9 − tab 0.6 (this ADR, §4.1) | **+0.30 mm** | closes on paper only |
+> | slot 0.9 − **measured** wing panel 0.8 | **+0.10 mm** | 0.05 mm per side — below any fillet |
+> | **measured** 0.50 slit − tab 0.6 | **−0.10 mm** | cannot enter |
+> | **measured** 0.50 slit − panel 0.8 | **−0.30 mm** | cannot enter |
+>
+> The last two rows compare the tab against the **0.500 mm-wide edge slit** measured in §9.2. They are
+> recorded because that is the number a reader will reach for; they do **not** describe an insertion
+> that exists, because the lands flank the slit rather than lying in it.
+>
+> **The 0.6 mm tab was never sourced and is not the value in use.** §4.1 cites `docs/hardware-design.md` line 63 for it.
+> That file is **29 lines long** (measured). It is not one bad citation: this ADR cites that file at
+> lines **8, 14, 46, 47, 51–57, 62, 63, 64, 100 and 162** — i.e. essentially the whole provenance of
+> §4. The **0.6 mm figure is therefore the least trustworthy number in this ADR**, and it is the one
+> the entire joint geometry was sized from.
+>
+> The measured wing panel is `tracker/hardware/wing_board/wing_board_v9.kicad_pcb`,
+> **0.8 mm thick, 184.1 × 25.1 mm**. (Do not confuse it with
+> `tracker/hardware/wing_interconnect/wing_interconnect_v1.kicad_pcb`, which is **0.4 mm / 34.7 ×
+> 20.1 mm** and holds only `D_SMA_Wing` / `Tab_2P` / `SolarTail_2P` connector land patterns — not a
+> wing panel. A thickness measurement taken from that file measures a connector.)
+>
+> ### 9.2 The board does not implement §4.2's Option A, and does not implement Option B either
+>
+> `J_W1` (origin 0,40) carries **four** `Edge.Cuts` segments forming a **closed 6.000 mm × 0.500 mm
+> rectangle** in the footprint — i.e. a **0.500 mm wide slit, 6.000 mm deep, cut in from the board
+> edge** at x=0 (the board outline is `gr_rect` 0,0 → 72,80, and the slit's x=0 side lies exactly on
+> it). **Correction to an earlier version of this block:** it described *three* segments "forming a
+> U". That was wrong twice — there are four, and the rectangle is closed; it only *reads* as a U
+> because one side coincides with the board edge. The width/depth axes were also transposed: the
+> slit is **0.5 mm across y** (its width) and **6.0 mm along x** (its depth).
+>
+> Its four lands sit at x=3.000, size **4.0 × 1.2 mm**, at y = −2.7 / −0.9 / +0.9 / +2.7, present on
+> both `F.Cu` and `B.Cu` (8 pad objects per connector). **The slit's long edges (y = ±0.250) come
+> within 0.050 mm of pads 2 and 3.** Those are not spare lands:
+>
+> | land | net |
+> |---|---|
+> | `J_W1` pad 1 | `/W1_SOLAR_P` |
+> | `J_W1` pad 2 | **`GND`** |
+> | `J_W1` pad 3 | **`/CUT_SENSE_W1`** |
+> | `J_W1` pad 4 | `/W1_SOLAR_N` |
+>
+> So the slit separates **ground from the cut-sense land** by 0.050 mm of routed air. That is
+> consistent with an isolation/creepage feature for the cut-sense channel (`docs/analysis/
+> V11-CUT-CHANNEL-RESISTORS.md` §"Sense divider" and `FINDING-18-reclassified.md` both treat pad 3 as
+> the `RF_FEED` cut-sense land) — **but no record in this repo states the slit's purpose, width or
+> depth, and this block does not invent one.** What it states is the measurement: a 0.5 mm slit
+> 0.05 mm from two specific nets.
+>
+> Therefore the lands are **not inside a slot** (Option A) and the interface is **not** flush pads on
+> a plain edge (Option B) either: it is a third arrangement, a two-face land set flanking a
+> 0.5 mm edge slit. §4.2.1's v9 reconciliation ("as built, the board is Option B") still stands for
+> the *joint*; what is new is that v10's slit is **not** the 0.9 mm slot §4.1 specifies, and that it
+> is close enough to two lands that treating it as free space is unsafe.
+>
+> ### 9.3 The laminate lever does not move this gap
+>
+> §4.1's tab thickness and the 0.5 mm notch are both **horizontal** dimensions. The hub's stackup
+> (1.6 → 0.8 mm) is **vertical**: the wing plane is normal to the hub plane (ADR-049). Thinning the
+> hub thins the depth the notch passes through and halves the vertical fillet bite; it does **not**
+> narrow the 0.5 mm horizontal notch. **The −0.30 mm gap is stackup-invariant.** Any mass work
+> premised on "0.8 mm laminate helps the joint fit" is measuring the wrong axis.
+>
+> ### 9.4 What this ADR now asserts, and what it retracts
+>
+> - **RETRACTED: the 0.6 mm tab thickness is authoritative.** It is a citation to a line that does not
+>   exist in a 29-line file. Until a primary source is produced, the tab thickness is the **measured
+>   panel thickness, 0.8 mm**, and no number in §4.1 is to be used to size a slot.
+> - **RETRACTED: "Hub slot width 0.9 mm nominal, ±0.10 mm" as an as-built statement.** 0.9 mm is a
+>   §4.3 *proposal*; the built geometry is a 0.5 mm notch. Both are registered as OPEN below.
+> - **UPHELD: the joint must be Option A or Option B, and that decision is still not made.** §4.2.2's
+>   finding that ADR-048 commits to Option A stands as a *direction*; the board on disk does not
+>   implement it, which is exactly the gap §4.2.1 recorded for v9 and v10 has not closed.
+> - **UPHELD: no interface drawing is to be issued to a fabricator** until §9.4's decision is made and
+>   the tab thickness has a reachable source.
+>
+> ### 9.5 What would close it, in order
+>
+> 1. **Decide Option A or Option B**, as a recorded operator decision. This is the only step that
+>    makes the rest arithmetic instead of argument.
+> 2. If **Option B** — delete the 0.5 mm notch (it serves nothing under B), tab thickness becomes
+>    unconstrained, the 1.6 mm hub stands, and the mass work is orthogonal to the joint.
+> 3. If **Option A** — size the slot from the **measured 0.8 mm tab**: slot ≥ tab + 2 × fillet. The
+>    §4.3 0.9 mm proposal gives 0.05 mm per side and **does not close**; ≥1.0–1.1 mm is required.
+> 4. **Re-source §4** against documents that exist, and mark every figure still traced to
+>    `docs/hardware-design.md` as `TODO(unverified)` in place.
+>
+> Reproduce every number above:
+>
+> ```
+> /usr/bin/python3 -c "import re;t=open('tracker/hardware/hub_board_v10.kicad_pcb').read();i=t.find('\"J_W1\"');s=t.rfind('(footprint ',0,i);print(t[s:t.find('(footprint ',s+10)][:6000])"
+> grep -m1 thickness tracker/hardware/wing_board/wing_board_v9.kicad_pcb
+> wc -l docs/hardware-design.md
+> grep -o "hardware-design.md[^)]*line[s]* [0-9/–-]*" docs/adr/046-wing-board-interface.md | sort -u
+> ```
+>
+> Registered as OPEN in `docs/ssot/parameters.json`: `wing_tab_thickness`, `hub_slot_geometry`.
+> Gate: `scripts/param_ssot_check.py`.
+>
+> **Figure:** `docs/analysis/adr-wing-socket-conflict/notch-geometry.svg` (and `.png`) — drawn from
+> the board file by `docs/analysis/adr-wing-socket-conflict/generate_notch_figure.py`, which asserts
+> the 0.500 × 6.000 mm slit, the 0.050 mm land gap and the board-edge coincidence before it will
+> emit anything. If the board changes, the generator fails rather than drawing a stale figure.

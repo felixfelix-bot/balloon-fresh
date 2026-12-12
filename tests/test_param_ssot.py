@@ -238,3 +238,89 @@ def test_real_registry_owners_are_cited_in_their_rows():
     assert "VERTICAL" in by_id["wing_plane_orientation"]["canonical"]
     assert "70.0 x 70.0 mm" in by_id["hub_outline"]["canonical"]
     assert "1.30 × 1.30 mm" in by_id["f33_castellation_land_size"]["canonical"]
+
+
+# --------------------------------------------------------------------------- #
+# 3. THE TWO NEW OPEN ENTRIES ARE NOT DECORATIVE
+#
+# Both wing-socket parameters were registered OPEN on 2026-12-11 after the tab
+# thickness citation was found to point at a line that does not exist in a
+# 29-line file. A registry entry that cannot fire is worse than none: it reads
+# as enforcement while checking nothing. These controls prove the forbid rules
+# actually catch an un-annotated restatement.
+# --------------------------------------------------------------------------- #
+
+def _registry_with_real_rule(param_id, rule_id):
+    """Fixture registry carrying the rule AS STORED in the real registry.
+
+    Deliberately not a copy of the regex: if someone edits or deletes the rule in
+    docs/ssot/parameters.json, these controls must fail, otherwise they are testing
+    a hardcoded string that no longer enforces anything.
+    """
+    data = json.loads(REAL_REGISTRY.read_text(encoding="utf-8"))
+    real = {p["id"]: p for p in data["parameters"]}[param_id]
+    rule = [r for r in real["forbid"] if r["id"] == rule_id]
+    assert rule, "%s/%s is no longer in the registry" % (param_id, rule_id)
+    reg = fixture_registry()
+    reg["parameters"][0]["forbid"] = rule
+    return reg
+
+
+def test_real_registry_marks_the_wing_socket_values_open():
+    """Neither value may be given a canonical number while the conflict is open."""
+    data = json.loads(REAL_REGISTRY.read_text(encoding="utf-8"))
+    by_id = {p["id"]: p for p in data["parameters"]}
+    for pid in ("wing_tab_thickness", "hub_slot_geometry"):
+        assert pid in by_id, "%s is not registered" % pid
+        assert "OPEN" in by_id[pid]["canonical"].upper(), (
+            "%s must be registered OPEN, not given a canonical value" % pid)
+
+
+def test_wing_tab_forbid_rule_fires_on_an_unannotated_claim(tmp_path):
+    """MUTATION: a clean-file restatement of the retired 0.6 mm tab must FAIL.
+
+    The real ADR-046/048 are exempted wholesale because they carry CORRECTION
+    markers (file-level annotation), so this control runs the rule against a
+    file with no marker -- which is what a NEW record asserting 0.6 mm would be.
+    """
+    root, reg = build_tree(tmp_path, registry=_registry_with_real_rule(
+        "wing_tab_thickness", "TAB-06-UNANNOTATED"))
+    (root / "docs" / "bad.md").write_text(
+        "The wing tab is 0.6 mm thick and seats in the hub.\n", encoding="utf-8")
+    r = run_checker(root, reg)
+    assert r.returncode == EXIT_FAIL, (
+        "the 0.6 mm tab forbid rule MUST fire on an un-annotated claim: "
+        + r.stdout + r.stderr)
+    assert "TAB-06-UNANNOTATED" in r.stdout
+    assert "docs/bad.md:1" in r.stdout
+
+
+def test_hub_slot_forbid_rule_fires_on_an_asbuilt_claim(tmp_path):
+    """MUTATION: 'the hub slot is 0.9 mm' stated as built must FAIL.
+
+    The board carries a 0.5 mm notch; 0.9 mm is a proposal that also fails
+    against the measured 0.8 mm tab. Stating it as built is the defect.
+    """
+    root, reg = build_tree(tmp_path, registry=_registry_with_real_rule(
+        "hub_slot_geometry", "SLOT-09-AS-BUILT"))
+    (root / "docs" / "bad.md").write_text(
+        "The hub slot is 0.9 mm wide and the wing seats in it.\n", encoding="utf-8")
+    r = run_checker(root, reg)
+    assert r.returncode == EXIT_FAIL, (
+        "the 0.9 mm slot forbid rule MUST fire on an as-built claim: "
+        + r.stdout + r.stderr)
+    assert "SLOT-09-AS-BUILT" in r.stdout
+
+
+def test_hub_slot_rule_allows_a_proposal(tmp_path):
+    """NEGATIVE CONTROL: labelled as a proposal, the same number must pass.
+
+    Without this half, a rule that refused every mention of 0.9 mm would satisfy
+    the mutation test above while making the ADRs unmaintainable.
+    """
+    root, reg = build_tree(tmp_path, registry=_registry_with_real_rule(
+        "hub_slot_geometry", "SLOT-09-AS-BUILT"))
+    (root / "docs" / "bad.md").write_text(
+        "The slot is 0.9 mm in the proposal and not built.\n", encoding="utf-8")
+    r = run_checker(root, reg)
+    assert r.returncode == EXIT_PASS, r.stdout + r.stderr

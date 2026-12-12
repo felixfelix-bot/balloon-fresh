@@ -357,6 +357,66 @@
      "reason": "ADR-026 is the dual-MCU record whose application-MCU half ADR-089 supersedes. Its SPI-throughput measurement and RP2040-radio reasoning stand, so the record stays; only its C3 naming is historical."
     }
    ]
+  },
+  {
+   "id": "wing_tab_thickness",
+   "name": "Thickness of the wing tab that enters the hub wing socket",
+   "owner": "docs/adr/046-wing-board-interface.md",
+   "canonical": "OPEN \u2014 no canonical value. ADR-046 \u00a74.1 asserted 0.6 mm citing `docs/hardware-design.md` line 63; that file is 29 lines long, so the citation resolves to nothing, and the same ADR cites the same file at lines 8, 14, 46, 47, 51-57, 62, 63, 64, 100 and 162. Measured instead: the wing panel `tracker/hardware/wing_board/wing_board_v9.kicad_pcb` is 0.8 mm thick (184.1 x 25.1 mm). Until a primary source for 0.6 mm is produced, treat the tab as the MEASURED 0.8 mm panel. Registered OPEN 2026-12-11 (ADR-046 \u00a77): the value is not owned because no document in the repo establishes it, and picking one would be the defect this registry exists to prevent.",
+   "anchors": [
+    {
+     "file": "docs/adr/046-wing-board-interface.md",
+     "regex": "RETRACTED: the 0\\.6 mm tab thickness is authoritative"
+    },
+    {
+     "file": "tracker/hardware/wing_board/wing_board_v9.kicad_pcb",
+     "regex": "\\(thickness 0\\.8\\)"
+    }
+   ],
+   "who_else_asserted": "ADR-046 \u00a74.1 table row `Wing tab thickness | **0.6 mm** (= substrate) | docs/hardware-design.md line 63` -- the only assertion of 0.6 mm anywhere, and its cited source does not exist at that length. ADR-046 \u00a77.1 measured the panel at 0.8 mm. The 0.4 mm `tracker/hardware/wing_interconnect/wing_interconnect_v1.kicad_pcb` is NOT a wing panel (34.7 x 20.1 mm; holds D_SMA_Wing / Tab_2P / SolarTail_2P connector land patterns) and must not be read as the tab thickness.",
+   "scan": [
+    "docs/adr/046-*.md",
+    "docs/adr/048-*.md",
+    "docs/WING-TO-HUB-SOCKET-SPEC.md"
+   ],
+   "exempt": [],
+   "forbid": [
+    {
+     "id": "TAB-06-UNANNOTATED",
+     "regex": "tab[^\\n]{0,60}0\\.6\\s*mm|0\\.6\\s*mm[^\\n]{0,60}tab",
+     "note": "asserts the wing tab is 0.6 mm with no annotation. That figure traces only to a citation which resolves to nothing (docs/hardware-design.md line 63 in a 29-line file); the measured panel is 0.8 mm. Annotate the line as historical (was / superseded / TODO(unverified)) or cite ADR-046 \u00a77."
+    }
+   ]
+  },
+  {
+   "id": "hub_slot_geometry",
+   "name": "Hub wing-socket slot/slit width and depth",
+   "owner": "docs/adr/048-v9-hub-wing-interfaces.md",
+   "canonical": "OPEN \u2014 no canonical value, and the numbers in play describe two different features. (1) ADR-048 and ADR-046 \u00a74.1/\u00a74.3 SPECIFY a routed slot 0.9 mm x 6.0 mm +/-0.10, keep-out slot outline + 1.0 mm. (2) The board BUILT, tracker/hardware/hub_board_v10.kicad_pcb, carries a 0.500 mm wide x 6.000 mm deep SLIT cut in from the board edge at J_W1..J_W4: FOUR Edge.Cuts segments forming a closed rectangle in the footprint, one side coincident with the board outline (gr_rect 0,0-72,80). (An earlier draft of this entry said 'three segments forming a notch' and transposed the axes; that was wrong and is corrected here.) The four 4.0 x 1.2 mm lands sit at x=3.000, y=-2.7/-0.9/+0.9/+2.7, i.e. OUTSIDE the slit band by only 0.050 mm at the nearest pair (pads 2 and 3, nets GND and /CUT_SENSE_W1). The lands flank the slit; they do not line a slot, so the board implements neither Option A (slot) nor Option B (flush pads) as ADR-046 \u00a74.2 defines them. The slit's purpose is recorded in no record in this repo; it is NOT invented here. (3) The 0.9 mm figure was derived from the unowned 0.6 mm tab and does NOT close against the measured 0.8 mm tab: 0.9 - 0.8 = +0.10 mm, i.e. 0.05 mm per side, and the tolerance band (0.9 - 0.10 = 0.80 mm) equals the tab thickness exactly. A slot for a 0.8 mm tab with a real fillet needs >=1.0-1.1 mm. Registered OPEN 2026-12-11 (ADR-046 \u00a79, ADR-048 \u00a78); the value depends on the unmade Option A-vs-B decision.",
+   "anchors": [
+    {
+     "file": "docs/adr/048-v9-hub-wing-interfaces.md",
+     "regex": "RETRACTED as an as-built claim"
+    },
+    {
+     "file": "docs/adr/046-wing-board-interface.md",
+     "regex": "0\\.500 mm wide.{0,40}6\\.000 mm deep"
+    }
+   ],
+   "who_else_asserted": "ADR-048 table row `Slot | **0.9 mm wide x 6.0 mm deep, +/-0.10 mm**, plus a keep-out of the slot outline + 1.0 mm` (CITED to ADR-046 \u00a74.1 and socket spec \u00a72.1/\u00a77) states the slot as if it were built. ADR-046 \u00a74.2.1 already measured v9 as Option B ('there is NO routed slot'); v10 has a 0.5 mm notch instead. ADR-046 \u00a74.1's `Hub slot width | 0.9 mm nominal, +/-0.10 mm | proposed` is the origin of the 0.9 mm number. No record states the purpose or size of the 0.5 mm notch.",
+   "scan": [
+    "docs/adr/046-*.md",
+    "docs/adr/048-*.md",
+    "docs/WING-TO-HUB-SOCKET-SPEC.md"
+   ],
+   "exempt": [],
+   "forbid": [
+    {
+     "id": "SLOT-09-AS-BUILT",
+     "regex": "slot[^\\n]{0,40}0\\.9\\s*mm(?![^\\n]{0,80}(proposed|specif|RETRACTED|intent|TODO|was|not what))",
+     "note": "asserts a 0.9 mm slot as an as-built fact. The board carries a 0.5 mm notch; 0.9 mm is a proposal that also fails against the measured 0.8 mm tab. Mark it proposed/intent, cite ADR-046 \u00a77 / ADR-048 \u00a78, or state the measured 0.5 mm notch."
+    }
+   ]
   }
  ]
 }
