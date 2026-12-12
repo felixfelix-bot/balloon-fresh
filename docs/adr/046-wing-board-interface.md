@@ -533,18 +533,28 @@ is to be issued to a fabricator.**
 > Every number below is reproduced by the command in §9.5. **Nothing here is an operator decision:
 > this block records the contradiction and registers the values as OPEN.**
 >
-> ### 9.1 The arithmetic is negative under every pairing
+> **Design authority / dependency:** PR815 ADR-092 at exact head
+> `c35fe14e46bbee952bfec94de397f52ad8746b62` (`origin/pr/board-mass-audit`,
+> `docs/adr/092-wing-joint-notch-1p2mm-tab-0p8mm.md`) selects **DESIGN Option A:
+> 1.2 mm × 6.0 mm NPTH notch / 0.8 mm tab**. It supersedes ADR-046 §4.1's
+> slot/tab/gap values and §4.3 rationale and resolves §4.2's A-vs-B choice;
+> ADR-048's inherited 0.9 mm intent is superseded on the same basis.
+> This is an explicit cross-PR dependency, not a claim that ADR-092 has locally
+> landed; authority does not depend on merge order. The existing board does
+> **not implement this design and is not qualified**. Qualification remains **OPEN**.
+>
+> ### 9.1 Nominal clearance is not a qualified mating fit
 >
 > | pairing | arithmetic | verdict |
 > |---|---|---|
 > | slot 0.9 − tab 0.6 (this ADR, §4.1) | **+0.30 mm** | closes on paper only |
-> | slot 0.9 − **measured** wing panel 0.8 | **+0.10 mm** | 0.05 mm per side — below any fillet |
+> | slot 0.9 − **measured** wing panel 0.8 | **+0.10 mm** | 0.05 mm per side nominal; tolerances unresolved |
 > | **measured** 0.50 slit − tab 0.6 | **−0.10 mm** | cannot enter |
 > | **measured** 0.50 slit − panel 0.8 | **−0.30 mm** | cannot enter |
 >
 > The last two rows compare the tab against the **0.500 mm-wide edge slit** measured in §9.2. They are
-> recorded because that is the number a reader will reach for; they do **not** describe an insertion
-> that exists, because the lands flank the slit rather than lying in it.
+> recorded because that is the number a reader will reach for; they do **not** establish the mating geometry. Flanking lands can support a
+> tab-and-fillet joint; their position alone does not prove insertion impossible.
 >
 > **The 0.6 mm tab was never sourced and is not the value in use.** §4.1 cites `docs/hardware-design.md` line 63 for it.
 > That file is **29 lines long** (measured). It is not one bad citation: this ADR cites that file at
@@ -558,11 +568,11 @@ is to be issued to a fabricator.**
 > 20.1 mm** and holds only `D_SMA_Wing` / `Tab_2P` / `SolarTail_2P` connector land patterns — not a
 > wing panel. A thickness measurement taken from that file measures a connector.)
 >
-> ### 9.2 The board does not implement §4.2's Option A, and does not implement Option B either
+> ### 9.2 CAD geometry differs from the specified slot; mating function remains unqualified
 >
 > `J_W1` (origin 0,40) carries **four** `Edge.Cuts` segments forming a **closed 6.000 mm × 0.500 mm
-> rectangle** in the footprint — i.e. a **0.500 mm wide slit, 6.000 mm deep, cut in from the board
-> edge** at x=0 (the board outline is `gr_rect` 0,0 → 72,80, and the slit's x=0 side lies exactly on
+> rectangle** in the footprint — a **0.500 mm wide slit, 6.000 mm deep in the CAD**, meeting the board
+> edge at x=0 (the board outline is `gr_rect` 0,0 → 72,80, and the slit's x=0 side lies exactly on
 > it). **Correction to an earlier version of this block:** it described *three* segments "forming a
 > U". That was wrong twice — there are four, and the rectangle is closed; it only *reads* as a U
 > because one side coincides with the board edge. The width/depth axes were also transposed: the
@@ -579,48 +589,44 @@ is to be issued to a fabricator.**
 > | `J_W1` pad 3 | **`/CUT_SENSE_W1`** |
 > | `J_W1` pad 4 | `/W1_SOLAR_N` |
 >
-> So the slit separates **ground from the cut-sense land** by 0.050 mm of routed air. That is
-> consistent with an isolation/creepage feature for the cut-sense channel (`docs/analysis/
-> V11-CUT-CHANNEL-RESISTORS.md` §"Sense divider" and `FINDING-18-reclassified.md` both treat pad 3 as
-> the `RF_FEED` cut-sense land) — **but no record in this repo states the slit's purpose, width or
-> depth, and this block does not invent one.** What it states is the measurement: a 0.5 mm slit
-> 0.05 mm from two specific nets.
+> **0.050 mm is copper-to-cut clearance, not pad-to-pad separation**: the nominal
+> copper gap between pads 2 and 3 is **0.600 mm**. Net names do not establish an isolation,
+> anti-bridging or cut-access purpose; that function remains unproven.
 >
-> Therefore the lands are **not inside a slot** (Option A) and the interface is **not** flush pads on
-> a plain edge (Option B) either: it is a third arrangement, a two-face land set flanking a
-> 0.5 mm edge slit. §4.2.1's v9 reconciliation ("as built, the board is Option B") still stands for
-> the *joint*; what is new is that v10's slit is **not** the 0.9 mm slot §4.1 specifies, and that it
-> is close enough to two lands that treating it as free space is unsafe.
+> The flanking lands do not establish either mating option. The coincident closed contours
+> are **not a proven manufacturable open notch**: CAM must resolve an unambiguous perimeter.
+> This v10 CAD feature is not the 0.9 mm slot specified in §4.1; no physical joint is qualified here.
 >
 > ### 9.3 The laminate lever does not move this gap
 >
 > §4.1's tab thickness and the 0.5 mm notch are both **horizontal** dimensions. The hub's stackup
 > (1.6 → 0.8 mm) is **vertical**: the wing plane is normal to the hub plane (ADR-049). Thinning the
-> hub thins the depth the notch passes through and halves the vertical fillet bite; it does **not**
+> hub thins the depth the notch passes through and changes the available joint height; it does **not**
 > narrow the 0.5 mm horizontal notch. **The −0.30 mm gap is stackup-invariant.** Any mass work
 > premised on "0.8 mm laminate helps the joint fit" is measuring the wrong axis.
 >
 > ### 9.4 What this ADR now asserts, and what it retracts
 >
 > - **RETRACTED: the 0.6 mm tab thickness is authoritative.** It is a citation to a line that does not
->   exist in a 29-line file. Until a primary source is produced, the tab thickness is the **measured
->   panel thickness, 0.8 mm**, and no number in §4.1 is to be used to size a slot.
+>   exist in a 29-line file. The CAD
+>   panel thickness is **0.8 mm**, not a qualified tab thickness or tolerance. No number in §4.1
+>   is to be used alone to size a slot.
 > - **RETRACTED: "Hub slot width 0.9 mm nominal, ±0.10 mm" as an as-built statement.** 0.9 mm is a
->   §4.3 *proposal*; the built geometry is a 0.5 mm notch. Both are registered as OPEN below.
-> - **UPHELD: the joint must be Option A or Option B, and that decision is still not made.** §4.2.2's
->   finding that ADR-048 commits to Option A stands as a *direction*; the board on disk does not
->   implement it, which is exactly the gap §4.2.1 recorded for v9 and v10 has not closed.
-> - **UPHELD: no interface drawing is to be issued to a fabricator** until §9.4's decision is made and
->   the tab thickness has a reachable source.
+>   superseded §4.3 *proposal*; the CAD geometry is a 0.5 mm closed slit contour. Qualification is OPEN below.
+> - **DECISION: withhold fabrication and interface changes pending qualified mating geometry.**
+>   PR815 ADR-092 selects Option A as specified above; this does not prove a joint.
+> - **UPHELD: no interface drawing is to be issued to a fabricator** until the mating geometry, tab tolerance
+>   and supplier process are qualified.
 >
 > ### 9.5 What would close it, in order
 >
-> 1. **Decide Option A or Option B**, as a recorded operator decision. This is the only step that
->    makes the rest arithmetic instead of argument.
-> 2. If **Option B** — delete the 0.5 mm notch (it serves nothing under B), tab thickness becomes
->    unconstrained, the 1.6 mm hub stands, and the mass work is orthogonal to the joint.
-> 3. If **Option A** — size the slot from the **measured 0.8 mm tab**: slot ≥ tab + 2 × fillet. The
->    §4.3 0.9 mm proposal gives 0.05 mm per side and **does not close**; ≥1.0–1.1 mm is required.
+> 1. Document the mating tab cross-section, thickness tolerance, insertion path and solder process.
+> 2. For **selected Option A (1.2 mm NPTH / 0.8 mm tab)**, qualify the slot against tab and routing tolerances, radiused corners and
+>    assembly clearance. The nominal 0.9 − 0.8 = 0.10 mm gap is not automatically impossible,
+>    but the proposed slot lower limit equals the nominal panel thickness. Fit remains unresolved;
+>    no ≥1.0–1.1 mm requirement follows from a fillet allowance alone.
+> 3. **Option B is not selected**; revisiting it requires a new decision. Omission of the slit needs a separately justified
+>    function; do not delete it or declare tab thickness unconstrained without a qualified joint.
 > 4. **Re-source §4** against documents that exist, and mark every figure still traced to
 >    `docs/hardware-design.md` as `TODO(unverified)` in place.
 >
@@ -633,10 +639,10 @@ is to be issued to a fabricator.**
 > grep -o "hardware-design.md[^)]*line[s]* [0-9/–-]*" docs/adr/046-wing-board-interface.md | sort -u
 > ```
 >
-> Registered as OPEN in `docs/ssot/parameters.json`: `wing_tab_thickness`, `hub_slot_geometry`.
+> Registered as DESIGN SELECTED / QUALIFICATION OPEN in `docs/ssot/parameters.json`: `wing_tab_thickness`, `hub_slot_geometry`.
 > Gate: `scripts/param_ssot_check.py`.
 >
 > **Figure:** `docs/analysis/adr-wing-socket-conflict/notch-geometry.svg` (and `.png`) — drawn from
 > the board file by `docs/analysis/adr-wing-socket-conflict/generate_notch_figure.py`, which asserts
-> the 0.500 × 6.000 mm slit, the 0.050 mm land gap and the board-edge coincidence before it will
+> the 0.500 × 6.000 mm slit, the 0.050 mm copper-to-cut clearance and the board-edge coincidence before it will
 > emit anything. If the board changes, the generator fails rather than drawing a stale figure.

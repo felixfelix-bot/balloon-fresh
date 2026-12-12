@@ -241,7 +241,7 @@ def test_real_registry_owners_are_cited_in_their_rows():
 
 
 # --------------------------------------------------------------------------- #
-# 3. THE TWO NEW OPEN ENTRIES ARE NOT DECORATIVE
+# 3. THE TWO WING-SOCKET ENTRIES ARE NOT DECORATIVE
 #
 # Both wing-socket parameters were registered OPEN on 2026-12-11 after the tab
 # thickness citation was found to point at a line that does not exist in a
@@ -266,14 +266,21 @@ def _registry_with_real_rule(param_id, rule_id):
     return reg
 
 
-def test_real_registry_marks_the_wing_socket_values_open():
-    """Neither value may be given a canonical number while the conflict is open."""
+def test_real_registry_separates_selected_design_from_open_qualification():
+    """PR815 selects dimensions; it does not qualify or implement the joint."""
     data = json.loads(REAL_REGISTRY.read_text(encoding="utf-8"))
     by_id = {p["id"]: p for p in data["parameters"]}
     for pid in ("wing_tab_thickness", "hub_slot_geometry"):
-        assert pid in by_id, "%s is not registered" % pid
-        assert "OPEN" in by_id[pid]["canonical"].upper(), (
-            "%s must be registered OPEN, not given a canonical value" % pid)
+        canonical = by_id[pid]["canonical"]
+        for claim in ("DESIGN SELECTED", "PR815", "ADR-092",
+                      "c35fe14e46bbee952bfec94de397f52ad8746b62",
+                      "Option A", "1.2 mm x 6.0 mm NPTH", "0.8 mm tab",
+                      "QUALIFICATION OPEN", "not implemented", "not locally landed"):
+            assert claim in canonical, f"{pid} missing {claim}"
+        assert "no canonical value" not in canonical
+        assert "reconciliation pending" not in canonical
+        owner = (REPO / by_id[pid]["owner"]).read_text(encoding="utf-8")
+        assert "c35fe14e46bbee952bfec94de397f52ad8746b62" in owner
 
 
 def test_wing_tab_forbid_rule_fires_on_an_unannotated_claim(tmp_path):
@@ -298,8 +305,8 @@ def test_wing_tab_forbid_rule_fires_on_an_unannotated_claim(tmp_path):
 def test_hub_slot_forbid_rule_fires_on_an_asbuilt_claim(tmp_path):
     """MUTATION: 'the hub slot is 0.9 mm' stated as built must FAIL.
 
-    The board carries a 0.5 mm notch; 0.9 mm is a proposal that also fails
-    against the measured 0.8 mm tab. Stating it as built is the defect.
+    The board carries a 0.5 mm CAD contour; 0.9 mm is a superseded proposal,
+    not qualified against the nominal 0.8 mm panel. Stating it as built is the defect.
     """
     root, reg = build_tree(tmp_path, registry=_registry_with_real_rule(
         "hub_slot_geometry", "SLOT-09-AS-BUILT"))

@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1200" viewBox="0 0 1260 1200">
 <rect width="100%" height="100%" fill="#0f1319"/>
-<text x="20" y="24" fill="#e8edf4" font-family="DejaVu Sans" font-size="15" font-weight="bold">J_W1 notch — hub_board_v10.kicad_pcb, geometry read from the file</text>
-<rect x="756.0" y="566.6" width="184.0" height="593.4" fill="#1c2733"/>
-<rect x="20.0" y="1160.0" width="736.0" height="-1140.0" fill="#1c2733"/>
+<text x="20" y="16" fill="#e8edf4" font-family="DejaVu Sans" font-size="15" font-weight="bold">J_W1 CAD contour — hub_board_v10.kicad_pcb, geometry read from the file</text>
+<rect x="204.0" y="19.2" width="736.0" height="1140.0" fill="#1c2733"/>
 <rect x="296.0" y="782.8" width="368.0" height="110.4" rx="3" fill="#c9a227" fill-opacity="0.85" stroke="#ffd76a" stroke-width="1.4"/>
 <rect x="296.0" y="782.8" width="368.0" height="110.4" rx="3" fill="#8b6b12" fill-opacity="0.45" stroke="#d8b64a" stroke-width="1.4"/>
 <rect x="296.0" y="617.2" width="368.0" height="110.4" rx="3" fill="#c9a227" fill-opacity="0.85" stroke="#ffd76a" stroke-width="1.4"/>
@@ -19,29 +18,38 @@
 <text x="500.0" y="510.8" fill="#dbe4ee" font-family="DejaVu Sans" font-size="12">/CUT_SENSE_W1</text>
 <text x="402.0" y="346.2" fill="#0f1319" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle">4</text>
 <text x="500.0" y="345.2" fill="#dbe4ee" font-family="DejaVu Sans" font-size="12">/W1_SOLAR_N</text>
-<polygon points="204.0,612.6 204.0,566.6 756.0,566.6 756.0,612.6" fill="#07090d" stroke="#ff5d5d" stroke-width="3"/>
+<polygon points="204.0,612.6 204.0,566.6 756.0,566.6 756.0,612.6" fill="none" stroke="#ff5d5d" stroke-width="3"/>
 <line x1="204.0" y1="552.6" x2="204.0" y2="626.6" stroke="#7ee787" stroke-width="3" stroke-dasharray="7 5"/>
 <text x="192.0" y="589.6" fill="#7ee787" font-family="DejaVu Sans" font-size="11" transform="rotate(-90 192.0 589.6)" text-anchor="middle">board edge x=0</text>
-<line x1="622.6" y1="727.6" x2="622.6" y2="612.6" stroke="#ffb454" stroke-width="2"/>
-<text x="629.6" y="674.1" fill="#ffb454" font-family="DejaVu Sans" font-size="12" font-weight="bold">0.05 mm</text>
-<line x1="622.6" y1="451.6" x2="622.6" y2="566.6" stroke="#ffb454" stroke-width="2"/>
-<text x="629.6" y="513.1" fill="#ffb454" font-family="DejaVu Sans" font-size="12" font-weight="bold">0.05 mm</text>
-<text x="480.0" y="550.6" fill="#ff8a8a" font-family="DejaVu Sans" font-size="13" font-weight="bold" text-anchor="middle">6.00 wide × 0.50 deep</text>
-<text x="480.0" y="533.6" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" text-anchor="middle">notch, 4 segments, closed</text>
-<text x="966" y="76" fill="#8fa3bb" font-family="DejaVu Sans" font-size="12" font-weight="normal">ADR-046 §4.2 as written</text>
+<line x1="622.6" y1="617.2" x2="622.6" y2="612.6" stroke="#ffb454" stroke-width="2"/>
+<path d="M 622.6 614.9 L 790 644.8 L 840 644.8" fill="none" stroke="#ffb454"/>
+<text x="845" y="648.8" fill="#ffb454" font-family="DejaVu Sans" font-size="12">0.05 mm</text>
+<line x1="622.6" y1="562.0" x2="622.6" y2="566.6" stroke="#ffb454" stroke-width="2"/>
+<path d="M 622.6 564.3 L 790 534.4 L 840 534.4" fill="none" stroke="#ffb454"/>
+<text x="845" y="538.4" fill="#ffb454" font-family="DejaVu Sans" font-size="12">0.05 mm</text>
+<text x="480.0" y="175.6" fill="#ff8a8a" font-family="DejaVu Sans" font-size="13" font-weight="bold" text-anchor="middle">0.50 mm across y × 6.00 mm along x</text>
+<text x="480.0" y="143.4" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" text-anchor="middle">CAD contour: 4 segments, closed</text>
+<text x="966" y="76" fill="#8fa3bb" font-family="DejaVu Sans" font-size="12" font-weight="normal">ADR-046 §4.1 proposal</text>
 <text x="966" y="96" fill="#7ee787" font-family="DejaVu Sans" font-size="14" font-weight="bold">0.90 − 0.60 = +0.30 mm</text>
 <text x="966" y="135" fill="#8fa3bb" font-family="DejaVu Sans" font-size="12" font-weight="normal">Measured notch vs cited tab</text>
 <text x="966" y="155" fill="#ff8a8a" font-family="DejaVu Sans" font-size="14" font-weight="bold">0.50 − 0.60 = −0.10 mm</text>
-<text x="966" y="194" fill="#8fa3bb" font-family="DejaVu Sans" font-size="12" font-weight="normal">Measured notch vs built wing</text>
+<text x="966" y="194" fill="#8fa3bb" font-family="DejaVu Sans" font-size="12" font-weight="normal">CAD panel (not qualified tab)</text>
 <text x="966" y="214" fill="#ff5d5d" font-family="DejaVu Sans" font-size="14" font-weight="bold">0.50 − 0.80 = −0.30 mm</text>
-<text x="966" y="260" fill="#e8edf4" font-family="DejaVu Sans" font-size="12" font-weight="bold">The lands are NOT in the notch.</text>
+<text x="966" y="260" fill="#e8edf4" font-family="DejaVu Sans" font-size="12" font-weight="bold">Copper-to-cut, not pad gap:</text>
 <text x="966" y="280" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Pads 2 (GND) and 3 (CUT_SENSE)</text>
 <text x="966" y="299" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">clear its band by 0.05 mm each.</text>
-<text x="966" y="318" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">So this is not Option A's slot</text>
-<text x="966" y="337" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">and not Option B's flush pads.</text>
-<text x="966" y="356" fill="#ffb454" font-family="DejaVu Sans" font-size="11" font-weight="bold">Its purpose is recorded nowhere.</text>
-<text x="966" y="397" fill="#e8edf4" font-family="DejaVu Sans" font-size="12" font-weight="bold">Stackup is orthogonal:</text>
-<text x="966" y="417" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">1.6 mm hub laminate is vertical,</text>
-<text x="966" y="436" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">the 0.5 mm notch is horizontal.</text>
-<text x="966" y="455" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Thinning cannot close the gap.</text>
+<text x="966" y="318" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Pad gap is 0.60 mm nominal.</text>
+<text x="966" y="337" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Flanking pads do not rule out</text>
+<text x="966" y="356" fill="#ffb454" font-family="DejaVu Sans" font-size="11" font-weight="bold">a tab-and-fillet joint.</text>
+<text x="966" y="375" fill="#ffb454" font-family="DejaVu Sans" font-size="11" font-weight="bold">Coincidence is not an open notch.</text>
+<text x="966" y="394" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Negative = insertion interference.</text>
+<text x="966" y="435" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Pad 2/3 centres: y = -/+0.9 mm</text>
+<text x="966" y="454" fill="#e8edf4" font-family="DejaVu Sans" font-size="12" font-weight="bold">Stackup is orthogonal:</text>
+<text x="966" y="474" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">1.6 mm hub thickness is out-of-plane,</text>
+<text x="966" y="493" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">0.5 mm contour width is in-plane.</text>
+<text x="966" y="512" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11" font-weight="normal">Thinning cannot widen this contour.</text>
+<path d="M 894.0 617.2 V 562.0" stroke="#7ee787"/>
+<text x="894.0" y="746.0" fill="#7ee787" font-family="DejaVu Sans" font-size="11" text-anchor="end">0.60 mm copper gap</text>
+<line x1="204.0" y1="589.6" x2="756.0" y2="589.6" stroke="#8fa3bb" stroke-dasharray="3 4"/>
+<text x="148.8" y="589.6" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11">y=0</text>
 </svg>

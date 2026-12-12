@@ -4,7 +4,7 @@
 Every number is READ FROM THE BOARD, never typed:
   - J_W1's Edge.Cuts segments (4, forming a closed rectangle in the footprint)
   - J_W1's four land pads, their sizes, layers and nets
-  - the board's outer outline (gr_rect), to prove which notch side is the board edge
+  - the board's outer outline (gr_rect), to measure coincidence with the board edge
   - the board (thickness ...) record
 Re-run:
   /usr/bin/python3 docs/analysis/adr-wing-socket-conflict/generate_notch_figure.py \
@@ -77,7 +77,7 @@ assert gap > 0, "a land overlaps the slit band"
 
 print("board %.1f x %.1f mm, thickness %.2f mm" % (bx2 - bx1, by2 - by1, thickness))
 print("J_W1 origin (%g,%g), Edge.Cuts segments %d" % (ox, oy, len(segs)))
-print("slit %.3f mm wide x %.3f mm deep, open to the board edge: %s"
+print("slit %.3f mm wide x %.3f mm deep, side coincident with board edge: %s"
       % (slit_width, slit_depth, on_edge))
 print("lands: %d objects / %d lands, %.1f x %.1f mm"
       % (len(pads), len({p["num"] for p in pads}),
@@ -107,17 +107,14 @@ def esc(s):
 o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
      'viewBox="0 0 %d %d">' % (W, H, W, H),
      '<rect width="100%" height="100%" fill="#0f1319"/>',
-     '<text x="20" y="24" fill="#e8edf4" font-family="DejaVu Sans" '
-     'font-size="15" font-weight="bold">J_W1 notch \u2014 hub_board_v10.kicad_pcb, '
+     '<text x="20" y="16" fill="#e8edf4" font-family="DejaVu Sans" '
+     'font-size="15" font-weight="bold">J_W1 CAD contour \u2014 hub_board_v10.kicad_pcb, '
      'geometry read from the file</text>']
 
-# substrate to the right of the notch (board body), and the void to its left
+# Neutral schematic board-region shading; not a resolved CAM perimeter.
 o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#1c2733"/>'
-         % (px(nx2, ny2)[0], px(nx2, ny2)[1],
-            (VIEW[1] - nx2) * S, (ny2 - VIEW[2]) * S))
-o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#1c2733"/>'
-         % (px(VIEW[0], VIEW[2])[0], px(VIEW[0], VIEW[2])[1],
-            (nx2 - VIEW[0]) * S, -PH))
+         % (px(nx1, VIEW[3])[0], px(nx1, VIEW[3])[1],
+            (VIEW[1] - nx1) * S, PH))
 
 # lands
 for p in pads:
@@ -142,7 +139,7 @@ for num in sorted({p["num"] for p in pads}, key=int):
 # notch outline, drawn on top
 pts = " ".join("%.1f,%.1f" % px(x, y) for x, y in
                ((nx1, ny1), (nx1, ny2), (nx2, ny2), (nx2, ny1)))
-o.append('<polygon points="%s" fill="#07090d" stroke="#ff5d5d" '
+o.append('<polygon points="%s" fill="none" stroke="#ff5d5d" '
          'stroke-width="3"/>' % pts)
 
 # board edge marker on the x=nx1 side
@@ -159,48 +156,53 @@ o.append('<text x="%.1f" y="%.1f" fill="#7ee787" font-family="DejaVu Sans" '
 # gap callouts to pads 2 and 3
 for num in ("2", "3"):
     land = [p for p in pads if p["num"] == num and p["layer"] == "F.Cu"][0]
-    edge_y = land["y"] + (-land["h"] / 2 if land["y"] < 0 else land["h"] / 2)
+    edge_y = land["y"] + (land["h"] / 2 if land["y"] < 0 else -land["h"] / 2)
     band_y = ny2 if land["y"] > 0 else ny1
     xa = px(land["x"] + 1.55, edge_y)[0]
     o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#ffb454" '
              'stroke-width="2"/>' % (xa, px(0, edge_y)[1], xa, px(0, band_y)[1]))
-    o.append('<text x="%.1f" y="%.1f" fill="#ffb454" font-family="DejaVu Sans" '
-             'font-size="12" font-weight="bold">%.2f mm</text>'
-             % (xa + 7, (px(0, edge_y)[1] + px(0, band_y)[1]) / 2 + 4, gap))
+    label_y = px(0, 0.6 if land["y"] > 0 else -0.6)[1]
+    o.append('<path d="M %.1f %.1f L 790 %.1f L 840 %.1f" fill="none" stroke="#ffb454"/>'
+             % (xa, (px(0, edge_y)[1] + px(0, band_y)[1]) / 2, label_y, label_y))
+    o.append('<text x="845" y="%.1f" fill="#ffb454" font-family="DejaVu Sans" '
+             'font-size="12">%.2f mm</text>' % (label_y + 4, gap))
 
 # width / depth dimension on the notch
 o.append('<text x="%.1f" y="%.1f" fill="#ff8a8a" font-family="DejaVu Sans" '
-         'font-size="13" font-weight="bold" text-anchor="middle">%.2f wide \u00d7 %.2f deep</text>'
-         % (px((nx1 + nx2) / 2, 0)[0], px(0, ny2)[1] - 16, slit_depth, slit_width))
+         'font-size="13" font-weight="bold" text-anchor="middle">%.2f mm across y \u00d7 %.2f mm along x</text>'
+         % (px((nx1 + nx2) / 2, 0)[0], px(0, 4.5)[1], slit_width, slit_depth))
 o.append('<text x="%.1f" y="%.1f" fill="#8fa3bb" font-family="DejaVu Sans" '
-         'font-size="11" text-anchor="middle">notch, 4 segments, closed</text>'
-         % (px((nx1 + nx2) / 2, 0)[0], px(0, ny2)[1] - 33))
+         'font-size="11" text-anchor="middle">CAD contour: 4 segments, closed</text>'
+         % (px((nx1 + nx2) / 2, 0)[0], px(0, 4.85)[1]))
 
 # right-hand panel: the arithmetic and the findings
 tx = PW + 46
 ty = 58
 lines = [
     ("", 10, "", "normal"),
-    ("ADR-046 \u00a74.2 as written", 12, "#8fa3bb", "normal"),
+    ("ADR-046 \u00a74.1 proposal", 12, "#8fa3bb", "normal"),
     ("0.90 \u2212 0.60 = +0.30 mm", 14, "#7ee787", "bold"),
     ("", 9, "", "normal"),
     ("Measured notch vs cited tab", 12, "#8fa3bb", "normal"),
     ("0.50 \u2212 0.60 = \u22120.10 mm", 14, "#ff8a8a", "bold"),
     ("", 9, "", "normal"),
-    ("Measured notch vs built wing", 12, "#8fa3bb", "normal"),
+    ("CAD panel (not qualified tab)", 12, "#8fa3bb", "normal"),
     ("0.50 \u2212 0.80 = \u22120.30 mm", 14, "#ff5d5d", "bold"),
     ("", 16, "", "normal"),
-    ("The lands are NOT in the notch.", 12, "#e8edf4", "bold"),
+    ("Copper-to-cut, not pad gap:", 12, "#e8edf4", "bold"),
     ("Pads 2 (GND) and 3 (CUT_SENSE)", 11, "#8fa3bb", "normal"),
     ("clear its band by %.2f mm each." % gap, 11, "#8fa3bb", "normal"),
-    ("So this is not Option A's slot", 11, "#8fa3bb", "normal"),
-    ("and not Option B's flush pads.", 11, "#8fa3bb", "normal"),
-    ("Its purpose is recorded nowhere.", 11, "#ffb454", "bold"),
+    ("Pad gap is 0.60 mm nominal.", 11, "#8fa3bb", "normal"),
+    ("Flanking pads do not rule out", 11, "#8fa3bb", "normal"),
+    ("a tab-and-fillet joint.", 11, "#ffb454", "bold"),
+    ("Coincidence is not an open notch.", 11, "#ffb454", "bold"),
+    ("Negative = insertion interference.", 11, "#8fa3bb", "normal"),
     ("", 14, "", "normal"),
+    ("Pad 2/3 centres: y = -/+0.9 mm", 11, "#8fa3bb", "normal"),
     ("Stackup is orthogonal:", 12, "#e8edf4", "bold"),
-    ("%.1f mm hub laminate is vertical," % thickness, 11, "#8fa3bb", "normal"),
-    ("the 0.5 mm notch is horizontal.", 11, "#8fa3bb", "normal"),
-    ("Thinning cannot close the gap.", 11, "#8fa3bb", "normal"),
+    ("%.1f mm hub thickness is out-of-plane," % thickness, 11, "#8fa3bb", "normal"),
+    ("0.5 mm contour width is in-plane.", 11, "#8fa3bb", "normal"),
+    ("Thinning cannot widen this contour.", 11, "#8fa3bb", "normal"),
 ]
 for s, size, colour, weight in lines:
     if s:
@@ -209,6 +211,17 @@ for s, size, colour, weight in lines:
                  % (tx, ty, colour, size, weight, esc(s)))
     ty += size + 8
 
+# Separate copper separation dimension and centre reference, clear of pads.
+xd = px(7.5, 0)[0]
+o.append('<path d="M %.1f %.1f V %.1f" stroke="#7ee787"/>'
+         % (xd, px(0, -0.3)[1], px(0, 0.3)[1]))
+o.append('<text x="%.1f" y="%.1f" fill="#7ee787" font-family="DejaVu Sans" '
+         'font-size="11" text-anchor="end">0.60 mm copper gap</text>'
+         % (xd, px(0, -1.7)[1]))
+o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#8fa3bb" stroke-dasharray="3 4"/>'
+         % (*px(nx1, 0), *px(nx2, 0)))
+o.append('<text x="%.1f" y="%.1f" fill="#8fa3bb" font-family="DejaVu Sans" font-size="11">y=0</text>'
+         % px(-0.6, 0))
 o.append("</svg>")
 OUT.write_text("\n".join(o))
 print("wrote %s (%d bytes)" % (OUT, OUT.stat().st_size))
