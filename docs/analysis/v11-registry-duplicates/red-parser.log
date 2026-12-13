@@ -1,0 +1,179 @@
+FFFFFFF.                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_registry_rejects_contradictory_pin_rows[UNASSIGNED-/CUT_FIRE] ______
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi0')
+first = 'UNASSIGNED', second = '/CUT_FIRE'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+______ test_registry_rejects_contradictory_pin_rows[/CUT_FIRE-UNASSIGNED] ______
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi1')
+first = '/CUT_FIRE', second = 'UNASSIGNED'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+________ test_registry_rejects_contradictory_pin_rows[/CUT_FIRE-/OTHER] ________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi2')
+first = '/CUT_FIRE', second = '/OTHER'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+__________ test_registry_rejects_contradictory_pin_rows[NC-/CUT_FIRE] __________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi3')
+first = 'NC', second = '/CUT_FIRE'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+__________ test_registry_rejects_contradictory_pin_rows[--/CUT_FIRE] ___________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi4')
+first = '-', second = '/CUT_FIRE'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+_________ test_registry_rejects_contradictory_pin_rows[N/A-/CUT_FIRE] __________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi5')
+first = 'N/A', second = '/CUT_FIRE'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+_________ test_registry_rejects_contradictory_pin_rows[NONE-/CUT_FIRE] _________
+
+tmp_path = PosixPath('/home/c08r4d0r/.tmp/pytest-of-c08r4d0r/pytest-3290/test_registry_rejects_contradi6')
+first = 'NONE', second = '/CUT_FIRE'
+
+    @pytest.mark.parametrize("first,second", [
+        ("UNASSIGNED", "/CUT_FIRE"),
+        ("/CUT_FIRE", "UNASSIGNED"),
+        ("/CUT_FIRE", "/OTHER"),
+        ("NC", "/CUT_FIRE"),
+        ("-", "/CUT_FIRE"),
+        ("N/A", "/CUT_FIRE"),
+        ("NONE", "/CUT_FIRE"),
+    ])
+    def test_registry_rejects_contradictory_pin_rows(tmp_path, first, second):
+        registry = tmp_path / "conflict.reg"
+        registry.write_text(
+            f"# provenance\nU1.15 {first} # original\n"
+            f"U1.15 {second} # conflicting\n"
+        )
+>       with pytest.raises(ValueError, match=r"U1\.15.*line 2.*line 3"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_flight_registry_duplicates.py:31: Failed
+=========================== short test summary info ============================
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[UNASSIGNED-/CUT_FIRE]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[/CUT_FIRE-UNASSIGNED]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[/CUT_FIRE-/OTHER]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[NC-/CUT_FIRE]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[--/CUT_FIRE]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[N/A-/CUT_FIRE]
+FAILED tests/test_flight_registry_duplicates.py::test_registry_rejects_contradictory_pin_rows[NONE-/CUT_FIRE]
+7 failed, 1 passed in 0.13s
