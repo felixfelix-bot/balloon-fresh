@@ -1,0 +1,5 @@
+$ python3 -m pytest tests/test_param_ssot.py tests/test_claim_provenance.py tests/test_root_layout.py -q
+......................s.........                                         [100%]
+31 passed, 1 skipped in 46.99s
+
+exit_code=0
