@@ -1,0 +1,104 @@
+{
+  "commit": "d4475a5fb6ce570998b5f114812538fbdbf48b04",
+  "sources": {
+    "tracker/hardware/schematics/flight_board/v11_flight.net": "ac69e9b84307a2ab38a03236eb17cdc902345a48a07d8b14f876b57d2acde705",
+    "tracker/hardware/base_station/base_station_v2.net": "d1d9f22c993938b434ea4af142112c0043320322bf33c90dd72be134d9fa5c02",
+    "tracker/hardware/schematics/flight_board/v11_flight.kicad_sch": "fa08730a7a5fd925ee62c4523fd0e4d07188de8538136a68f386767a478e7ed4"
+  },
+  "rows": [
+    {
+      "control": "BUSY",
+      "flight_net": "/U_C_BUSY",
+      "flight_nodes": [
+        {
+          "ref": "U_C",
+          "pin": "7",
+          "pinfunction": "BUSY",
+          "pintype": "output"
+        }
+      ],
+      "reference_net": "LR1_BUSY",
+      "reference_nodes": [
+        {
+          "ref": "U_LR1",
+          "pin": "7"
+        },
+        {
+          "ref": "U_MCU",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "control": "CS_N",
+      "flight_net": "/U_C_CS_N",
+      "flight_nodes": [
+        {
+          "ref": "U_C",
+          "pin": "6",
+          "pinfunction": "NSS",
+          "pintype": "input"
+        }
+      ],
+      "reference_net": "LR1_CS_N",
+      "reference_nodes": [
+        {
+          "ref": "U_LR1",
+          "pin": "6"
+        },
+        {
+          "ref": "U_MCU",
+          "pin": "20"
+        }
+      ]
+    },
+    {
+      "control": "IRQ",
+      "flight_net": "/U_C_IRQ",
+      "flight_nodes": [
+        {
+          "ref": "U_C",
+          "pin": "15",
+          "pinfunction": "IRQ_DIO9",
+          "pintype": "output"
+        }
+      ],
+      "reference_net": "LR1_IRQ",
+      "reference_nodes": [
+        {
+          "ref": "U_LR1",
+          "pin": "15"
+        },
+        {
+          "ref": "U_MCU",
+          "pin": "19"
+        }
+      ]
+    },
+    {
+      "control": "RESET_N",
+      "flight_net": "/U_C_RESET_N",
+      "flight_nodes": [
+        {
+          "ref": "U_C",
+          "pin": "14",
+          "pinfunction": "RESET",
+          "pintype": "input"
+        }
+      ],
+      "reference_net": "LR1_RESET_N",
+      "reference_nodes": [
+        {
+          "ref": "U_LR1",
+          "pin": "14"
+        },
+        {
+          "ref": "U_MCU",
+          "pin": "25"
+        }
+      ]
+    }
+  ],
+  "scope": "hardware unchanged; not a PCB routing view",
+  "reference_scope": "LR1 only; reference pin numbers are not a proposed flight assignment"
+}

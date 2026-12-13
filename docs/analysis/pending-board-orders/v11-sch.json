@@ -1,0 +1,155 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-12T18:25:04+0100",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/add7d064-c949-5039-bf75-2c802733cf71",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U5 Pin 8 [VCC, Power input, Line]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 0.3302
+                            },
+                            "uuid": "f46f7ae5-dd44-553d-bad5-4e6bc1394182"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U2 Pin 1 [VCC, Power input, Line]",
+                            "pos": {
+                                "x": 1.6764,
+                                "y": 0.4064
+                            },
+                            "uuid": "80fecb52-a0a6-5d62-baf9-57ca7817e388"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Label not connected to anything",
+                    "items": [
+                        {
+                            "description": "Label 'U_C_CS_N'",
+                            "pos": {
+                                "x": 3.1496,
+                                "y": 0.5334
+                            },
+                            "uuid": "fbb56a79-169b-5525-9fd4-d85de6b30de4"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "label_dangling"
+                },
+                {
+                    "description": "Label not connected to anything",
+                    "items": [
+                        {
+                            "description": "Label 'U_C_BUSY'",
+                            "pos": {
+                                "x": 3.1496,
+                                "y": 0.5588
+                            },
+                            "uuid": "de75ed1e-cf0c-5e6f-90c9-cd747638e300"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "label_dangling"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U_C Pin 6 [NSS, Input, Line]",
+                            "pos": {
+                                "x": 3.2004,
+                                "y": 0.5334
+                            },
+                            "uuid": "b7bd349a-9585-5f22-92c0-3c2ccd465a4e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U_C Pin 14 [RESET, Input, Line]",
+                            "pos": {
+                                "x": 3.5052,
+                                "y": 0.508
+                            },
+                            "uuid": "f5d4f9d6-8f33-5987-a3fb-7e172c7656ea"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Label not connected to anything",
+                    "items": [
+                        {
+                            "description": "Label 'U_C_RESET_N'",
+                            "pos": {
+                                "x": 3.556,
+                                "y": 0.508
+                            },
+                            "uuid": "9b258e48-782f-5c5f-9210-ae473f17a6c1"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "label_dangling"
+                },
+                {
+                    "description": "Label not connected to anything",
+                    "items": [
+                        {
+                            "description": "Label 'U_C_IRQ'",
+                            "pos": {
+                                "x": 3.556,
+                                "y": 0.5334
+                            },
+                            "uuid": "ab09fca6-56b3-52df-9d80-7b85a41e6898"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "label_dangling"
+                },
+                {
+                    "description": "Label not connected to anything",
+                    "items": [
+                        {
+                            "description": "Label 'IO0'",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 0.5842
+                            },
+                            "uuid": "1d285233-e265-5b05-94ef-7f0aa9d6a265"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "label_dangling"
+                }
+            ]
+        }
+    ],
+    "source": "v11_flight.kicad_sch"
+}
