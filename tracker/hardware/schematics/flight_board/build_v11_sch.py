@@ -298,6 +298,21 @@ def v11_emit(variant="legacy", output_dir=None):
         netless.append(("U3", "13", "Unused VTCXO output; no external TCXO load"))
     nets = [n for n in nets if n[1]]
     netless = [(r, p, why) for r, p, why in netless if r not in removed]
+    # A net that reached a removed part and now holds only MCU pins is NOT a net: the
+    # thing it was wired to is not on this variant. Emitting it leaves a control line
+    # hanging off the microcontroller, which the endpoint gate rightly refuses. Retire
+    # those pins to the netless list -- they are genuinely unassigned here -- instead of
+    # deleting the net (which would lose the record) or emitting it (which dangles).
+    retired = []
+    kept = []
+    for name, nodes, src in nets:
+        if nodes and all(ref == "U1" for ref, _ in nodes):
+            retired.extend((ref, pin, f"{name} retired: its other end is not in the "
+                                      f"{variant} population") for ref, pin in nodes)
+            continue
+        kept.append((name, nodes, src))
+    nets = kept
+    netless.extend(retired)
     columns = [[r for r in col if r not in removed] for col in V11_COLUMNS]
 
     # custom symbols: v10's own set (F33/baro/LoRa2021/etc.) re-homed to the v11 lib name,
