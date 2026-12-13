@@ -187,6 +187,7 @@ None.
 | 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
 | 160 | `160-axis-encoders-measure-output-shaft.md` | Azimuth and elevation are measured at the output axis, not inferred from motor steps | accepted |
 | 161 | `161-pin-maps-are-transcribed-from-the-datasheet.md` | Component pin maps are transcribed from the datasheet, never counted around the package | accepted |
+| 162 | `162-site-c-control-interface.md` | Site C's four controls go on an I2C expander, PORTB GPB0..GPB3, four pins, no MCU pin spent | PROPOSED |
 | ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
