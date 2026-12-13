@@ -2856,8 +2856,9 @@ def v10_read_registry(path=None):
     """
     path = path or V10_REG
     buckets, sources, netless = {}, {}, []
+    owners = {}
     with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in fh:
+        for line_number, line in enumerate(fh, 1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -2869,9 +2870,24 @@ def v10_read_registry(path=None):
             authority = " ".join(parts[2:]).strip()
             if authority.startswith("#"):
                 authority = authority[1:].strip()
-            if pin == '""':              # the module shield / exposed pad
+            if pin == '""':             # the module shield / exposed pad
                 pin = ""
-            if net.upper() in V10_NETLESS_TOKENS:
+            # A pin cannot be wired and netless at the same time, and cannot belong to
+            # two nets.  Normalize every no-net spelling first, so `NC` followed by
+            # `UNASSIGNED` is one fact stated twice rather than a contradiction.
+            owner = None if net.upper() in V10_NETLESS_TOKENS else net
+            key = (ref, pin)
+            if key in owners:
+                previous, previous_line = owners[key]
+                if previous != owner:
+                    raise ValueError(
+                        f"{path}: contradictory entries for {ref}.{pin}: "
+                        f"{previous or 'UNASSIGNED'} at line {previous_line}; "
+                        f"{net} at line {line_number}"
+                    )
+                continue                # the same fact, restated -- not a second node
+            owners[key] = (owner, line_number)
+            if owner is None:
                 netless.append((ref, pin, authority))
                 continue
             buckets.setdefault(net, []).append((ref, pin))
