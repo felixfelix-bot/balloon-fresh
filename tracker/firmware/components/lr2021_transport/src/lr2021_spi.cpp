@@ -409,10 +409,13 @@ Lr2021Error EspIdfLr2021Radio::init_sequence(const Lr2021Config& config) {
     err = step({0x01, 0x23, (uint8_t)(fe >> 8), (uint8_t)fe,
                 0, 0, 0, 0, 0, 0});                  // CALIB_FRONT_END
     if (err != Lr2021Error::Ok) return err;
-    vTaskDelay(pdMS_TO_TICKS(5));
-    err = step({0x01, 0x22, 0x5F});                   // carrier CALIBRATE
+    // Settle margin after CALIB_FRONT_END (was 5 ms) — ELRS front-end budget.
+    vTaskDelay(pdMS_TO_TICKS(30));
+    // CALIBRATE all defined blocks (0x7F, was 0x5F — see OP_CALIBRATE_ALL).
+    err = step({0x01, 0x22, 0x7F});                   // carrier CALIBRATE
     if (err != Lr2021Error::Ok) return err;
-    vTaskDelay(pdMS_TO_TICKS(5));
+    // Settle margin after CALIBRATE (was 5 ms).
+    vTaskDelay(pdMS_TO_TICKS(10));
 
     err = step({0x01, 0x12, 0x09, 0x11});             // DIO9 = IRQ/pulldown
     if (err != Lr2021Error::Ok) return err;
@@ -577,12 +580,19 @@ Lr2021Error EspIdfLr2021Radio::init_sequence(const Lr2021Config& config) {
     };
     err = cmd(cal_fe, 6);
     if (err != Lr2021Error::Ok) return err;
+    // Settle margin after CALIB_FRONT_END. This path previously had none
+    // (BUSY polling only). 30 ms is the front-end budget ELRS tolerates
+    // (LR2021.cpp:152 passes 30000 as its BUSY-poll cap, not a sleep).
+    vTaskDelay(pdMS_TO_TICKS(30));
 
-    // Step 7: CALIBRATE (all blocks, 0x5F)
+    // Step 7: CALIBRATE (all defined blocks, 0x7F — was 0x5F, which cleared
+    // bit 5 / MU; see OP_CALIBRATE_ALL for the datasheet derivation)
     err = cmd(Lr2021Opcodes::OP_CALIBRATE_ALL, sizeof(Lr2021Opcodes::OP_CALIBRATE_ALL));
     if (err != Lr2021Error::Ok) return err;
     err = wait_busy();
     if (err != Lr2021Error::Ok) return err;
+    // Settle margin after CALIBRATE. This path previously had none.
+    vTaskDelay(pdMS_TO_TICKS(10));
 
     // Step 8: SET_FLRC_MOD_PARAMS
     uint8_t brbw = bitrate_to_brbw(config.bitrate_kbps);
