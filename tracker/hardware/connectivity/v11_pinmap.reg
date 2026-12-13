@@ -44,7 +44,7 @@ U1.11  /E28_DIO2  # ADR-118 + E28 sidecar pin map
 U1.12  /F33_BUSY  # v9 netlist (F33 control)
 U1.13  /USB_DN  # ADR-121 (J_PROG)
 U1.14  /USB_DP  # ADR-121 (J_PROG)
-U1.15  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
+# U1.15 is assigned by the generated scope item 3 block below.
 U1.16  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
 U1.17  /F33_IRQ  # v9 netlist (F33 control)
 U1.18  /F33_RESET_N  # v9 netlist (F33 control)
@@ -55,7 +55,7 @@ U1.22  /SPI1_SCK  # ADR-123 (2.4GHz bus: U3+U_C+E28)
 U1.23  /GNSS_PPS  # v9 netlist (MAX-M10S)
 U1.24  /U3_BUSY  # v9 netlist + ADR-123
 U1.25  /U3_RESET_N  # v9 netlist + ADR-123
-U1.26  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
+# U1.26 is assigned by the generated scope item 3 block below.
 U1.27  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
 U1.28  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
 U1.29  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
@@ -64,7 +64,7 @@ U1.31  /E28_BUSY  # ADR-118 + E28 sidecar pin map
 U1.32  /E28_RESET_N  # ADR-118 + E28 sidecar pin map
 U1.33  /E28_DIO1  # ADR-118 + E28 sidecar pin map
 U1.34  /E28_DIO3  # ADR-118 + E28 sidecar pin map
-U1.35  UNASSIGNED  # SEE connectivity/OPEN-ITEMS.md
+# U1.35 is assigned by the generated scope item 3 block below.
 U1.36  /GNSS_TX  # v9 netlist (MAX-M10S)
 U1.37  /GNSS_RX  # v9 netlist (MAX-M10S)
 U1.38  /I2C_SCL  # v9 netlist (baro U6)
@@ -627,4 +627,4 @@ R_FPD.1  /CUT_FIRE
 R_FPD.2  GND
 # === END v11 SCOPE ITEM 3 ===
 
-# UNASSIGNED pins on this board: 51 -> U1.15, U1.16, U1.26, U1.27, U1.28, U1.29, U1.30, U1.35, U1."", U2.9, U2.10, U3.9, U3.10, U3.16, U3.17, U5.5, U5.11, U5.13, U5.14, U5.15, U5.16, U5.17, U5.18, U7.4, U_C.9, U_C.10, U_C.16, U_C.17, J_W1.3, J_W2.3, J_W3.3, J_W4.3, U_LORA1280.9, U_HUB_CVT.4, U_HUB_CVT.5, U_HUB_CVT.6, U_HUB_CVT.7, U_HUB_CVT.8, U_HUB_CVT.9, U_HUB_CVT.10, U_HUB_CVT.11, U_HUB_CVT.12, U_HUB_CVT.13, U_HUB_CVT.14, U_HUB_CVT.15, U_HUB_CVT.16, U_HUB_CVT.17, U_HUB_CVT."", J_HUB_PV.3, U_ADC1.2, U_ADC2.2
+# UNASSIGNED pins on this board: 48 -> U1.16, U1.27, U1.28, U1.29, U1.30, U1."", U2.9, U2.10, U3.9, U3.10, U3.16, U3.17, U5.5, U5.11, U5.13, U5.14, U5.15, U5.16, U5.17, U5.18, U7.4, U_C.9, U_C.10, U_C.16, U_C.17, J_W1.3, J_W2.3, J_W3.3, J_W4.3, U_LORA1280.9, U_HUB_CVT.4, U_HUB_CVT.5, U_HUB_CVT.6, U_HUB_CVT.7, U_HUB_CVT.8, U_HUB_CVT.9, U_HUB_CVT.10, U_HUB_CVT.11, U_HUB_CVT.12, U_HUB_CVT.13, U_HUB_CVT.14, U_HUB_CVT.15, U_HUB_CVT.16, U_HUB_CVT.17, U_HUB_CVT."", J_HUB_PV.3, U_ADC1.2, U_ADC2.2
