@@ -1,0 +1,120 @@
+# U_HUB_CVT: reservation blocked by the external-panel input specification
+
+## Verdict
+
+**No flight converter part or complete cell is selected in the inspected authority/source.**
+The precise upstream blocker is **OPEN-26: specify the external hub panel's electrical
+input envelope at the converter connector** (cell series/parallel configuration and
+part, minimum loaded/startup voltage, maximum cold open-circuit voltage and maximum
+available input power over the allowed mounting/illumination envelope). Without that
+contract, choosing a harvester and a numeric courtyard is speculative. This is not a
+request to choose a base-station regulator, delete storage, or shrink the placeholder.
+
+## Pinned trace (2026-12-15)
+
+- Fetched `origin/master`: `839129f0dcb65d49e2554894580f00cb7ac037be`.
+  PR828 remains OPEN at `f647d25cab670d7097cc1f69c9d1fcd92cb1ce8b`;
+  PR819 remains OPEN at `8db04cace66df61421e4cc2ebe178e45dd67ff34`.
+  This note uses PR828's existing `population-reconciliation.json` and measurements,
+  not a new whole-board audit. PR828 was clean; ownership could not be established
+  exclusively from process/PR inspection, so work is isolated on
+  `pr/flight-converter-reservation`, based on that exact PR828 head.
+- At PR819, `tracker/hardware/schematics/flight_board/build_v11_sch.py`,
+  `v11_components()` lines 235–258, imports `B.V10_COMPONENTS`; minimum-relay removes
+  only `U_C` and `U_LORA1280`. It does not choose a converter.
+- Imported `build_flight_sch.py` lines 2969–2974 explicitly specify
+  `HUB_PV input (part TODO(unverified))`. Lines 2841–2845 define a placeholder
+  pin map, and lines 3209–3213 explicitly say **14 unassigned lands, OPEN-26**.
+- The emitted `minimum-relay/v11_minimum_relay.net` and PR828 JSON agree:
+  U_HUB_CVT has only three connected endpoints and no output connection to storage.
+  Source netlist SHA256:
+  `450fe35983d8d45ce5e7d8003c82757db8bd138b1a21489e76d3ca5bfcc21a4d`.
+- **Accepted ADR129 D3** is the decisive flight authority: external panel, connector
+  and bypass diodes on the hub; existing converter *input pads* retained. It explicitly
+  leaves cell count, mounting plane and **harvester part OPEN-26**. Thus two bypass
+  diodes and a five-pin connector do not establish an accepted two-cell source rating.
+- ADR051 §2.1 requires the independent hub string, not a wing-string tap. Its text
+  remains **Proposed**. §2.2 discusses BQ25570 and expressly identifies the input-power
+  blocker, with LTC3105/SPV1040 only unverified alternatives. ADR050's TPS63060
+  discussion concerns the **wing-array charge path**, not U_HUB_CVT. Neither that
+  candidate nor a base-station regulator is an identity for this footprint.
+- Historical `docs/fab/D12-VIALESS-GND-FRAGMENTS.md` calls pin 2 “BQ25504 GND”.
+  This is contradicted by the vendor pin table below; a routing annotation is not a
+  selected BOM or authority to reinterpret the generator.
+
+## Present versus real pad functions
+
+Present PCB and minimum-relay source both use
+`Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm`.
+The JSON counts **17 distinct numbered copper pads**, not the historical “18 pads”.
+
+| Pad | Present PCB/source | TI BQ25504, if it were proposed (NOT selected) |
+|---|---|---|
+| 1 | HUB_PV_P / PV_P | VSS ground — incompatible with present positive input |
+| 2 | GND | VIN_DC — incompatible with present ground |
+| 3 | HUB_PV_N / PV_N | VOC_SAMP, MPPT divider input — not a negative supply |
+| 4 | unassigned | VREF_SAMP, sampled reference capacitor |
+| 5 | unassigned | OT_PROG, temperature threshold selection |
+| 6, 7, 8 | unassigned | VBAT_OV, VRDIV, VBAT_UV |
+| 9, 10, 11 | unassigned | OK_HYST, OK_PROG, VBAT_OK |
+| 12, 13 | unassigned | AVSS, VSS; connect to thermal pad |
+| 14, 15, 16 | unassigned | VBAT storage, VSTOR boost output, LBST switching node |
+| 17 (EP) | unassigned | thermal pad; ground connections required |
+
+**Required production pad map: unknown until an exact part/package is selected.**
+The BQ25504 comparison disproves identification by package resemblance; it is not an ECO.
+BQ25570 is instead a **20-lead RGR, 3.5 × 3.5 mm body** and cannot use this 16-lead
+map. Neither device is a drop-in three-terminal converter module.
+
+## Vendor checks and conditional cell requirements
+
+Direct TI PDFs checked (not search snippets):
+
+1. [BQ25504 datasheet](https://www.ti.com/lit/ds/symlink/bq25504.pdf),
+   **SLUSAH0G, August 2023**, Table 6-1 p5, §7.3 p6, §11.1 p28.
+   Recommended VIN 0.13–3 V after startup, VBAT 2.5–5.25 V and maximum input power
+   **300 mW**; absolute peak input power **400 mW** (§7.1) is not an operating target.
+   The flight 5.4 V bank-top intent is outside its recommended VBAT range.
+2. [BQ25570 datasheet](https://www.ti.com/lit/ds/symlink/bq25570.pdf),
+   **SLUSBH2G, March 2019**, device information p1, §6.1/6.3 p5.
+   Recommended VIN up to 5.1 V and maximum input power **400 mW**, absolute peak
+   input power 510 mW. ADR051's illustrative 61.2 cm² vertical panel peak is
+   approximately **1.15 W** (§2.2), already above both limits. This is a conditional
+   model, not the missing accepted panel rating. Its advertised 110 mA output is
+   the buck-output specification, not proof of available charging power.
+
+For scale only, a **BQ25504 implementation** requires more than the IC: 22 µH boost
+inductor between pins 2/16; at least 4.7 µF input capacitor between 2/1; at least
+4.7 µF plus 100 nF local VSTOR bypass between 15 and ground; 10 nF low-leakage
+VREF_SAMP capacitor; MPPT divider, OV/UV threshold dividers and any used battery-good
+threshold network; storage at VBAT with at least 100 µF equivalent capacitance;
+explicit temperature/status tie-offs. Values above come from Table 6-1 and §7.3,
+not an approved flight BOM. Actual voltage-bias, cold, saturation and leakage ratings,
+thresholds, reverse-current behavior and bank/load connection still need design.
+Do not count existing F33 C_BULK/C_HF or the distant storage bank as these local caps.
+
+TI §11.1 requires short/wide power paths, local output caps first (100 nF then
+CSTOR), input cap next, inductor next; short high-impedance divider connections and
+separate signal returns to AVSS. The PowerPad is not to be used as the power-return
+path. TI also recommends no ground pour near voltage-setting resistors/sample-hold
+capacitor and careful cleaning against leakage. These rules require a complete local
+cell and explicit copper constraints, not just an IC courtyard. They are conditional
+BQ25504 rules, not authority to route this unselected device. BQ25570's optional buck
+stage brings its own inductor/output network if used; no such stage is selected here.
+
+## Reservation / next decision
+
+| Quantity | Defensible result |
+|---|---|
+| Existing placeholder courtyard polygon | 15.3301 mm² (library geometry only) |
+| Existing placeholder bbox | 4.19 × 4.19 mm; PCB (40.805,53.905)–(44.995,58.095) mm |
+| Qualified replacement IC courtyard | **unknown** |
+| Complete converter-cell area / side allocation | **unknown**, not zero or 15.3301 mm² |
+| Mandatory support component count / final pad map | **unknown**, topology-dependent |
+
+Retain current geometry as historical evidence, but do not use it as a fit allowance.
+Resolve **one upstream decision: OPEN-26's connector-level panel input envelope**.
+Then select a part within recommended limits and qualify the complete charging/storage
+interface, support BOM, vendor land pattern and cell layout before packing. No numeric
+minimum cell rectangle can honestly be published now. No board, schematic, storage,
+routing, thickness or legacy artifact is changed by this note.
