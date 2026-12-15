@@ -1,5 +1,15 @@
 # Current-source placement constraints — bounded audit, not a PCB revision
 
+## Follow-up: exact source population reconciliation
+
+[Population milestone](population-milestone.md) reconciles the pinned PR819 source
+against this unchanged PCB: 27 keep (including 8 mechanical-only holes), 20 change,
+60 add, 2 remove. [Per-ref inventory](population-inventory.md) and
+[pad/net/geometry JSON](population-reconciliation.json) enumerate every mapping and
+unknown reservation. Run `reconcile.py` after the tests below to reproduce them.
+This supersedes count-only population reasoning, not the current-board measurements
+or image. Compact placement remains blocked; no board revision is included.
+
 ![Current PCB with proposed classification](keep-optional-remove-current.png)
 
 ## Provenance and reuse
