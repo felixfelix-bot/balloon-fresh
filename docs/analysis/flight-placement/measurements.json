@@ -1,0 +1,840 @@
+{
+  "board": "tracker/hardware/hub_board_v10.kicad_pcb",
+  "sha256": "ea9d1bc28b601b5ef8adbd9bc01224315a6802f3e5c7e4f1940b80c70587a9b0",
+  "outline_mm2": 5748.0,
+  "outline_bounds_mm": [
+    0.0,
+    0.0,
+    72.0,
+    80.0
+  ],
+  "thickness_mm": 1.6,
+  "layers": 4,
+  "rule_areas": 0,
+  "footprints": [
+    {
+      "ref": "R_DIV2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205000000000072,
+      "bounds_mm": [
+        40.075,
+        44.035,
+        41.925,
+        44.965
+      ],
+      "position_mm": [
+        41.0,
+        44.5
+      ]
+    },
+    {
+      "ref": "HW1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        4.5,
+        50.5
+      ]
+    },
+    {
+      "ref": "C_CAP2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 86.39838400113099,
+      "bounds_mm": [
+        45.057498,
+        32.257498,
+        55.544999,
+        42.742502
+      ],
+      "position_mm": [
+        47.8,
+        37.5
+      ]
+    },
+    {
+      "ref": "H2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        3.3,
+        68.5
+      ]
+    },
+    {
+      "ref": "R_MON2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205,
+      "bounds_mm": [
+        21.535,
+        6.575,
+        22.465,
+        8.425
+      ],
+      "position_mm": [
+        22.0,
+        7.5
+      ]
+    },
+    {
+      "ref": "J_W2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 67.03410000000011,
+      "bounds_mm": [
+        31.205,
+        73.505,
+        40.795,
+        80.495
+      ],
+      "position_mm": [
+        36.0,
+        80.0
+      ]
+    },
+    {
+      "ref": "U_HUB_CVT",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 15.330099999999987,
+      "bounds_mm": [
+        40.805,
+        53.905,
+        44.995,
+        58.095
+      ],
+      "position_mm": [
+        42.9,
+        56.0
+      ]
+    },
+    {
+      "ref": "U5",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 124.85609999999997,
+      "bounds_mm": [
+        10.005,
+        53.505,
+        21.795,
+        64.095
+      ],
+      "position_mm": [
+        15.9,
+        58.8
+      ]
+    },
+    {
+      "ref": "R_MON1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205,
+      "bounds_mm": [
+        14.535,
+        6.575,
+        15.465,
+        8.425
+      ],
+      "position_mm": [
+        15.0,
+        7.5
+      ]
+    },
+    {
+      "ref": "D1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 10.740100000000028,
+      "bounds_mm": [
+        0.655,
+        44.855,
+        5.345,
+        47.145
+      ],
+      "position_mm": [
+        3.0,
+        46.0
+      ]
+    },
+    {
+      "ref": "J_HUB_PV",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 48.325700000000005,
+      "bounds_mm": [
+        67.235,
+        62.235,
+        70.765,
+        75.925
+      ],
+      "position_mm": [
+        69.0,
+        64.0
+      ]
+    },
+    {
+      "ref": "HW2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        36.0,
+        66.5
+      ]
+    },
+    {
+      "ref": "C10",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.6471000000000022,
+      "bounds_mm": [
+        9.045,
+        41.595,
+        9.955,
+        43.405
+      ],
+      "position_mm": [
+        9.5,
+        42.5
+      ]
+    },
+    {
+      "ref": "C_BULK",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 10.511099999999999,
+      "bounds_mm": [
+        15.705,
+        6.355,
+        20.295,
+        8.645
+      ],
+      "position_mm": [
+        18.0,
+        7.5
+      ]
+    },
+    {
+      "ref": "U7",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 12.275099999999991,
+      "bounds_mm": [
+        46.755,
+        53.505,
+        50.845,
+        56.895
+      ],
+      "position_mm": [
+        48.8,
+        55.2
+      ]
+    },
+    {
+      "ref": "C_CAP1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 86.398384001131,
+      "bounds_mm": [
+        33.257498,
+        32.257498,
+        43.744999,
+        42.742502
+      ],
+      "position_mm": [
+        36.0,
+        37.5
+      ]
+    },
+    {
+      "ref": "R_F1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7204999999999941,
+      "bounds_mm": [
+        22.035,
+        58.075,
+        22.965,
+        59.925
+      ],
+      "position_mm": [
+        22.5,
+        59.0
+      ]
+    },
+    {
+      "ref": "HW3",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        67.5,
+        50.5
+      ]
+    },
+    {
+      "ref": "U1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 392.52860000000004,
+      "bounds_mm": [
+        10.055,
+        32.455,
+        29.545,
+        52.595
+      ],
+      "position_mm": [
+        19.8,
+        42.3
+      ]
+    },
+    {
+      "ref": "HW4",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        66.0,
+        76.5
+      ]
+    },
+    {
+      "ref": "C_HF",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.6470999999999936,
+      "bounds_mm": [
+        20.545,
+        6.595,
+        21.455,
+        8.405
+      ],
+      "position_mm": [
+        21.0,
+        7.5
+      ]
+    },
+    {
+      "ref": "J_PROG",
+      "side": "F",
+      "classification": "optional",
+      "courtyard_mm2": 57.291900000000034,
+      "bounds_mm": [
+        29.235,
+        52.935,
+        32.765,
+        69.165
+      ],
+      "position_mm": [
+        31.0,
+        54.7
+      ]
+    },
+    {
+      "ref": "D_HUB2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 24.395099999999946,
+      "bounds_mm": [
+        36.755,
+        54.005,
+        40.245,
+        60.995
+      ],
+      "position_mm": [
+        38.5,
+        57.5
+      ]
+    },
+    {
+      "ref": "R_DIV1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205000000000072,
+      "bounds_mm": [
+        42.075,
+        43.035,
+        43.925,
+        43.965
+      ],
+      "position_mm": [
+        43.0,
+        43.5
+      ]
+    },
+    {
+      "ref": "H1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        3.3,
+        76.5
+      ]
+    },
+    {
+      "ref": "J_W3",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 67.03410000000011,
+      "bounds_mm": [
+        65.505,
+        35.205,
+        72.495,
+        44.795
+      ],
+      "position_mm": [
+        72.0,
+        40.0
+      ]
+    },
+    {
+      "ref": "H4",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        3.3,
+        11.5
+      ]
+    },
+    {
+      "ref": "J_W4",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 67.03410000000002,
+      "bounds_mm": [
+        31.205,
+        -0.495,
+        40.795,
+        6.495
+      ],
+      "position_mm": [
+        36.0,
+        0.0
+      ]
+    },
+    {
+      "ref": "U6",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 19.709100000000024,
+      "bounds_mm": [
+        52.605,
+        54.055,
+        56.195,
+        59.545
+      ],
+      "position_mm": [
+        54.4,
+        56.8
+      ]
+    },
+    {
+      "ref": "J_W1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 67.03410000000002,
+      "bounds_mm": [
+        -0.495,
+        35.205,
+        6.495,
+        44.795
+      ],
+      "position_mm": [
+        0.0,
+        40.0
+      ]
+    },
+    {
+      "ref": "C4",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.6470999999999958,
+      "bounds_mm": [
+        22.045,
+        56.095,
+        22.955,
+        57.905
+      ],
+      "position_mm": [
+        22.5,
+        57.0
+      ]
+    },
+    {
+      "ref": "D_HUB1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 24.395099999999946,
+      "bounds_mm": [
+        39.505,
+        50.255,
+        46.495,
+        53.745
+      ],
+      "position_mm": [
+        43.0,
+        52.0
+      ]
+    },
+    {
+      "ref": "R_BAL1",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205000000000072,
+      "bounds_mm": [
+        40.075,
+        43.035,
+        41.925,
+        43.965
+      ],
+      "position_mm": [
+        41.0,
+        43.5
+      ]
+    },
+    {
+      "ref": "R_BAL2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.7205000000000072,
+      "bounds_mm": [
+        38.075,
+        43.035,
+        39.925,
+        43.965
+      ],
+      "position_mm": [
+        39.0,
+        43.5
+      ]
+    },
+    {
+      "ref": "C_MON",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 1.6471,
+      "bounds_mm": [
+        13.545,
+        6.595,
+        14.455,
+        8.405
+      ],
+      "position_mm": [
+        14.0,
+        7.5
+      ]
+    },
+    {
+      "ref": "H3",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 0.0,
+      "bounds_mm": null,
+      "position_mm": [
+        3.3,
+        3.5
+      ]
+    },
+    {
+      "ref": "U2",
+      "side": "F",
+      "classification": "keep",
+      "courtyard_mm2": 854.7480999999999,
+      "bounds_mm": [
+        10.005,
+        9.305,
+        49.595,
+        30.895
+      ],
+      "position_mm": [
+        29.8,
+        20.1
+      ]
+    },
+    {
+      "ref": "U_C",
+      "side": "B",
+      "classification": "remove",
+      "courtyard_mm2": 317.628,
+      "bounds_mm": [
+        33.5,
+        8.915,
+        53.9,
+        24.485
+      ],
+      "position_mm": [
+        43.7,
+        16.7
+      ]
+    },
+    {
+      "ref": "D_BP1",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 24.39509999999999,
+      "bounds_mm": [
+        0.505,
+        31.255,
+        7.495,
+        34.745
+      ],
+      "position_mm": [
+        4.0,
+        33.0
+      ]
+    },
+    {
+      "ref": "J_VCC",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 11.429100000000005,
+      "bounds_mm": [
+        15.705,
+        3.755,
+        20.295,
+        6.245
+      ],
+      "position_mm": [
+        18.0,
+        5.0
+      ]
+    },
+    {
+      "ref": "U_CUT2",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 13.065100000000001,
+      "bounds_mm": [
+        33.955,
+        68.805,
+        38.045,
+        72.195
+      ],
+      "position_mm": [
+        36.0,
+        70.5
+      ]
+    },
+    {
+      "ref": "D_BP2",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 24.395100000000046,
+      "bounds_mm": [
+        27.255,
+        72.505,
+        30.745,
+        79.495
+      ],
+      "position_mm": [
+        29.0,
+        76.0
+      ]
+    },
+    {
+      "ref": "D_BP3",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 24.39510000000002,
+      "bounds_mm": [
+        64.505,
+        31.255,
+        71.495,
+        34.745
+      ],
+      "position_mm": [
+        68.0,
+        33.0
+      ]
+    },
+    {
+      "ref": "U_CUT4",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 13.06510000000001,
+      "bounds_mm": [
+        40.955,
+        0.305,
+        45.045,
+        3.695
+      ],
+      "position_mm": [
+        43.0,
+        2.0
+      ]
+    },
+    {
+      "ref": "U3",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 317.62800000000004,
+      "bounds_mm": [
+        10.7,
+        8.915,
+        31.1,
+        24.485
+      ],
+      "position_mm": [
+        20.9,
+        16.7
+      ]
+    },
+    {
+      "ref": "U_CUT1",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 13.065099999999994,
+      "bounds_mm": [
+        5.455,
+        45.305,
+        9.545,
+        48.695
+      ],
+      "position_mm": [
+        7.5,
+        47.0
+      ]
+    },
+    {
+      "ref": "U_E28",
+      "side": "B",
+      "classification": "remove",
+      "courtyard_mm2": 379.72709999999984,
+      "bounds_mm": [
+        41.955,
+        58.005,
+        64.045,
+        75.195
+      ],
+      "position_mm": [
+        53.0,
+        66.6
+      ]
+    },
+    {
+      "ref": "D_BP4",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 24.395100000000014,
+      "bounds_mm": [
+        27.255,
+        0.505,
+        30.745,
+        7.495
+      ],
+      "position_mm": [
+        29.0,
+        4.0
+      ]
+    },
+    {
+      "ref": "U_CUT3",
+      "side": "B",
+      "classification": "keep",
+      "courtyard_mm2": 13.065099999999987,
+      "bounds_mm": [
+        60.805,
+        37.955,
+        64.195,
+        42.045
+      ],
+      "position_mm": [
+        62.5,
+        40.0
+      ]
+    }
+  ],
+  "F": {
+    "count": 37,
+    "courtyard_union_clipped_mm2": 2023.6829680022618,
+    "outline_minus_courtyards_mm2": 3724.317031997738,
+    "missing_courtyard": [
+      "HW1",
+      "H2",
+      "HW2",
+      "HW3",
+      "HW4",
+      "H1",
+      "H4",
+      "H3"
+    ]
+  },
+  "B": {
+    "count": 12,
+    "courtyard_union_clipped_mm2": 1176.253,
+    "outline_minus_courtyards_mm2": 4571.747,
+    "missing_courtyard": []
+  },
+  "structural_socket_union_mm2": 268.13640000000026,
+  "electrical_cell_envelopes_mm": {
+    "storage": {
+      "refs": [
+        "C_CAP1",
+        "C_CAP2",
+        "R_BAL1",
+        "R_BAL2"
+      ],
+      "bounds": [
+        33.257498,
+        32.257498,
+        55.544999,
+        43.965
+      ]
+    },
+    "harvester": {
+      "refs": [
+        "U_HUB_CVT",
+        "D_HUB1",
+        "D_HUB2",
+        "C_BULK",
+        "C_HF"
+      ],
+      "bounds": [
+        15.705,
+        6.355,
+        46.495,
+        60.995
+      ]
+    },
+    "release": {
+      "refs": [
+        "U_CUT1",
+        "U_CUT2",
+        "U_CUT3",
+        "U_CUT4"
+      ],
+      "bounds": [
+        5.455,
+        0.305,
+        64.195,
+        72.195
+      ]
+    },
+    "regulator": {
+      "refs": [
+        "U7",
+        "C4",
+        "C10"
+      ],
+      "bounds": [
+        9.045,
+        41.595,
+        50.845,
+        57.905
+      ]
+    }
+  }
+}
