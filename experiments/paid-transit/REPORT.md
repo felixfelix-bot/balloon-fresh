@@ -1,5 +1,49 @@
 # Paid-transit arithmetic experiment report
 
+## Credit-exposure model milestone (2026-12-15)
+
+Base/default verified live: `origin/master` at
+`839129f0dcb65d49e2554894580f00cb7ac037be`, fresh worktree ahead/behind `0 0`.
+No equivalent open credit/paid/transit PR found. Existing quote arithmetic and
+integer validation reused; existing SQLite debit does not represent credit debts.
+
+Observed RED before source existed: targeted unittest discovery exited 1 with
+one import error, `ModuleNotFoundError: credit_exposure`. Then all **83 scoped
+paid-transit tests passed**, including **six new methods**. The boundary test
+covers **48 scenarios** (24 permanent stops, 24 simulated crash/replay cases).
+Branch-inclusive coverage: **99%**, 351 statements / 142 branches, one missed
+statement and one partial branch (CLI entry). New module alone: **99%**, 97
+statements / 56 branches. Separate CLI smoke parsed 48 JSON rows; all stopped
+states conserved 80 credits. `git diff --check` passed. Commands are in README.
+
+Review: fresh-context delegate returned APPROVED with one low test-coverage
+finding, addressed by a supplemental multiple-outstanding-neighbor test. That
+test passes for all three directed neighbors and requires the credit-limit error,
+not an upstream-order error. Reviewer metadata is `tier/delegation`; cross-family
+identity is **not verified**. Author-side review only, not independent maintainer
+approval. Cross-family review remains outstanding; this is a draft handoff.
+
+For the fixture, prefunded provider exposure remains zero (payer escrow remains
+at risk); bounded-credit peak receivables are A=6, B=4, C=1, P=0. All recovered
+states deliver seven modeled final-hop bytes, balances `[14,22,23,21]`, outstanding
+`[0,0,0]`. Same-ID replays move no funds; new crossing IDs are billed again.
+Aggregate-limit tests admit two unsettled crossings then reject a third on each
+edge, and admit it after settlement releases headroom. This is finite test
+coverage plus an explicit guard, not a formal proof for adversarial mutations.
+
+Limits: snapshot/replay of indivisible model transitions only, no real process
+crash or persistence for this module; no failures inside operations, distributed
+atomicity, Cashu, network, hardware, real payments, refunds, unique-payload proof,
+concurrency, or consent/byte-grain integration. No repository-wide test run or
+remote CI success claimed. Policy is not selected. No firmware changes or merge.
+Publication evidence: implementation/test SHA
+`ab2f6b26033daf094973dae4beefcbd4c06eb0bd`, verified equal to remote branch.
+Draft PR: https://github.com/felixfelix-bot/balloon-fresh/pull/830 targeting `master`.
+Atomic push exited 0; push hooks additionally reported 59/59 simulation regression
+checks and 16/16 simulation criteria. This documentation follow-up does not alter
+that tested source. No merge performed.
+
+
 ## Durable offline ledger milestone (2026-12-04)
 
 Draft PR: https://github.com/felixfelix-bot/balloon-fresh/pull/678
