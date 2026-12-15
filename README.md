@@ -117,6 +117,30 @@ Decision and next steps: [ADR-159 receive-first amendment](docs/adr/159-base-sta
   order-ready. Older v9 renders remain archived in `docs/boards/` and are not
   presented as current.
 
+![Arrived prototype boards: reverse side above, populated front below](docs/boards/arrival-v10.jpg)
+
+*Builder-supplied arrival photograph of the received v10 batch — five partially
+populated boards, 24 Nov 2026. Assembly only: not electrical qualification, not
+flight readiness. The only genuine hardware photograph in this repository.*
+
+### Board renders — v9 generation, archived
+
+These are KiCad renders of the **v9** boards. They are kept because they show the
+routing work that was done on that generation; they are **not** the current
+candidate and must not be read as a statement about v11, which has no board file.
+Every count below is read from the board at generation time
+(`tracker/hardware/make_board_gallery.py`).
+
+| board | render |
+|---|---|
+| **hub v9** — flight hub, 4 wing sockets, SX1280 FLRC, GNSS, solar harvester<br>59 footprints · 59/59 nets routed · 991 tracks · 290 vias · 70.0×70.0 mm | ![hub v9 render](docs/boards/hub-v9.png) |
+| **wing v9** — solar array + cut driver + hub tab<br>15 footprints · 4/6 nets routed · 20 tracks · 8 vias · 184.0×25.0 mm | ![wing v9 render](docs/boards/wing-v9.png) |
+| **base station** — ground station, SIM7600E-H LTE Cat 4, FLRC link to the hub<br>44 footprints · **0/44 nets routed** · 70.0×50.0 mm | ![base station render](docs/boards/base-station.png) |
+
+*Archived v9 generation. The base station render is an unrouted placement
+(0/44 nets), and the wing carries 2 unrouted nets — neither is a finished board.
+Full gallery with hashes and per-board notes: [`docs/boards/GALLERY.md`](docs/boards/GALLERY.md).*
+
 ![Measured v11 stage-1 footprint geometry — placement only, not routing or fabrication sign-off](docs/analysis/figures/hub-v11-measured-layout.png)
 
 *49 footprints, 72.1 × 80.1 mm outline, 53 % courtyard union. Every part is drawn
