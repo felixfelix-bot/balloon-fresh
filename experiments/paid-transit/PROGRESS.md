@@ -11,6 +11,8 @@
 - Fresh-context review APPROVED; added its requested aggregate-neighbor-limit test.
   Cross-family identity unavailable (`tier/delegation`); true cross-family gate pending.
 - README and CI include the module; no existing production module modified.
+- Published implementation `ab2f6b26033daf094973dae4beefcbd4c06eb0bd` with atomic
+  push, verified remote SHA; draft PR #830 targets `master`. No merge.
 - Candidate model only; policy selection and distributed guarantees remain undecided.
 
 # Durable offline ledger progress

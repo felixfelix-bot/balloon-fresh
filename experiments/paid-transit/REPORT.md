@@ -36,7 +36,12 @@ crash or persistence for this module; no failures inside operations, distributed
 atomicity, Cashu, network, hardware, real payments, refunds, unique-payload proof,
 concurrency, or consent/byte-grain integration. No repository-wide test run or
 remote CI success claimed. Policy is not selected. No firmware changes or merge.
-Publication SHA/PR are recorded in the subsequent publication evidence below.
+Publication evidence: implementation/test SHA
+`ab2f6b26033daf094973dae4beefcbd4c06eb0bd`, verified equal to remote branch.
+Draft PR: https://github.com/felixfelix-bot/balloon-fresh/pull/830 targeting `master`.
+Atomic push exited 0; push hooks additionally reported 59/59 simulation regression
+checks and 16/16 simulation criteria. This documentation follow-up does not alter
+that tested source. No merge performed.
 
 
 ## Durable offline ledger milestone (2026-12-04)
