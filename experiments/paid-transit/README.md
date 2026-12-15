@@ -16,7 +16,7 @@ are rejected. Arbitrary-size Python integers avoid rounding and overflow here.
 From repository root:
 
 ```
-PYTHONPATH=experiments/paid-transit COVERAGE_FILE=experiments/paid-transit/.coverage python3 -m coverage run --branch --source=quotes,consent,ledger,durable_ledger,metering,paid_bytes -m unittest discover -s experiments/paid-transit
+PYTHONPATH=experiments/paid-transit COVERAGE_FILE=experiments/paid-transit/.coverage python3 -m coverage run --branch --source=quotes,consent,ledger,durable_ledger,metering,paid_bytes,credit_exposure -m unittest discover -s experiments/paid-transit
 COVERAGE_FILE=experiments/paid-transit/.coverage python3 -m coverage report --fail-under=80
 ```
 
@@ -169,6 +169,49 @@ mutation, multi-ledger atomic transfers, refunds, receipt authentication, persis
 acceptance, and distributed settlement are out of scope. Local DB access and clocks
 are trusted. Never delete or replace the DB to recover an ambiguous debit: retain
 its journal, reopen and retry the same ID. This is test credit, not Cashu or money.
+
+## Three-hop credit-exposure comparison (candidate policies only)
+
+Run `python3 experiments/paid-transit/credit_exposure.py` from repository root.
+It emits 48 JSON scenarios: two explicit policies × stop/crash × six operations
+(three grants and three settlements) × before/after. Each row reports all four
+parties' cash, locked escrow, receivable, payable, net value and **exposure**
+(unpaid provider receivable), plus per-hop crossed bytes and final-hop delivered
+bytes. Prefunder escrow is reported separately: zero provider credit exposure
+is NOT zero customer risk. There is no refund or escrow enforcement mechanism.
+
+DECISIONS: reuse `quote_chain` inclusive amounts and the ledger's integer validator;
+do not repurpose `SQLiteLedger`, whose prepaid debit API cannot represent debts,
+escrow or transfers. Existing modules are unchanged. This is a separate small
+state-machine comparison, not a second payment ledger. No policy is selected.
+The CLI fixture costs `[2,3,1]`, balances `[20,20,20,20]`, limits `[6,4,1]`
+and seven-byte crossing are illustrative **test-credit** inputs, not tariffs.
+Costs are explicit amounts per crossing; this does not integrate byte-grain
+pricing or consent. For other values call `compare` with explicit arguments.
+
+- Prefunded: grant locks payer cash; settle releases it to the provider.
+- Bounded-credit: grant increases provider receivable/payer debt only when the
+  aggregate unsettled amount fits that directed neighbor's configured limit;
+  settlement transfers available test credits and removes that debt. Insufficient
+  payer funds leave the debt/exposure outstanding and fail without mutation.
+- Conservation = sum(cash + payer escrow + receivables - payables), initially 80
+  in the fixture. Completed runs end at `[14,22,23,21]`, seven modeled delivered
+  bytes and zero outstanding. Stopping can leave incomplete delivery or debt.
+- Retry means replaying the **same hop + crossing ID + size**, not transmitting
+  again. Identical grants/settlements are no-ops; conflicting size rejects.
+  A physical retransmission must use a NEW crossing ID and is billed again,
+  consistent with ADR-157. Final-hop bytes include such repeated crossings;
+  they do not measure unique application payload.
+
+**Crash model limitation:** each operation is an indivisible trusted model step.
+A crash copies the last completed state and replays all operations; it does not
+kill a process, persist this model, fail inside an operation, or emulate power
+loss. Existing SQLite process tests do not confer durability on this model.
+The 48 rows enumerate this one deterministic schedule, not all interleavings.
+No Cashu, network, hardware, authentication, adversarial input mutation, concurrent
+callers, atomic delivery/payment, or distributed settlement guarantees are claimed.
+The public mutable state is only a simulation fixture. APIs assume trusted callers.
+Cross-family review and independent maintainer approval remain gates before merge.
 
 ## What this does not settle
 
