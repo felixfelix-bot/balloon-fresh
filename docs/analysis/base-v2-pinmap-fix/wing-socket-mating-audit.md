@@ -210,3 +210,76 @@ interface at the edge, the lands flank it, and a land at the edge would have no 
 beside. The check was rewritten to measure the real `Edge.Cuts` slot geometry. It also
 compared each pad with its own front/back mirror twin and reported 0.00 mm pitch, because
 the footprint carries 8 pads for 4 numbers; it now collapses to one centre per number.
+
+## The thickness lever and the socket are the SAME number (measured 2026-12-16)
+
+The weight plan's largest single lever is **1.6 mm → 0.8 mm** on the hub (8.507 g of
+laminate at 57.48 cm²). The question this file left open was whether a thinner hub can
+still close the joint. Measured from the board files, not inferred:
+
+| quantity | value | source |
+|---|---:|---|
+| hub board thickness | **1.600 mm** | `pcbnew` `GetBoardThickness()` on `hub_board_v10.kicad_pcb` |
+| wing board thickness | **0.800 mm** | same call on `wing_board/wing_board_v9.kicad_pcb` |
+| socket pads per `J_W<n>` | **8** for **4** numbers | pads 1–4 each exist twice |
+| socket pad layer split | one per number on `F.Cu`, one on `B.Cu` | `GetLayerSet().Contains(F_Cu/B_Cu)` |
+| socket pad XY | **identical** for each face pair | e.g. pad 1 at `y = 37.300` on both faces |
+| drilled slot in the hub footprint | **none** (`drill 0.000 × 0.000`, `attr` SMD) | all 32 socket pads |
+| pad size | 4.000 × 1.200 mm | all 32 |
+
+**So the hub's socket is not a slot at all — it is a pair of copper lands on opposite
+faces, separated by the board's own thickness.** The inserted wing tab slides between two
+surface lands, and the electrical gap between them is the laminate.
+
+That makes two levers the same lever:
+
+- **Hub 1.6 mm → 0.8 mm** would put the two land faces **0.000 mm** apart against a
+  **0.800 mm** wing tab. The tab cannot enter: it is exactly as thick as the gap, before
+  any tolerance. With JLCPCB's **±0.1 mm** under-1.0 mm thickness tolerance the gap can go
+  **negative by 0.2 mm**.
+- The 8.507 g laminate saving is therefore **conditional on changing the joint**, not on
+  merely editing a fabrication dropdown — exactly the constraint stated in
+  `board-mass-audit.md` §7, now derived from pad geometry rather than cited.
+
+**This supersedes the 1.2 mm notch discussion as the binding constraint.** ADR-092 chose a
+1.2 mm NPTH notch / 0.8 mm tab, which presumes a *slot* cut through the board. This v10
+footprint has no slot: it has surface lands. Both statements cannot describe the same
+joint, so one of them is about a joint the board does not have.
+
+### What this means for the weight plan, in order
+
+1. **The 0.8 mm hub is not a thickness change; it is a joint redesign.** Any plan that
+   quotes −8.507 g without reworking the socket is quoting a board that cannot accept its
+   wings.
+2. **A slot-based joint is the prerequisite**, because a slot's clearance is set by the
+   cut width (independent of laminate thickness), while a face-land joint's clearance *is*
+   the laminate. Only the slot form lets thickness and mating be chosen separately.
+3. **The 1.0 mm NPTH floor is then binding on that slot**, per `docs/analysis/wing-fab-cost.md`
+   — which is why ADR-092 chose 1.2 mm and why the earlier 0.9 mm and 0.5 mm variants were
+   rejected.
+
+### Reproduce
+
+```bash
+/usr/bin/python3 -c "
+import pcbnew
+for p in ('tracker/hardware/hub_board_v10.kicad_pcb',
+          'tracker/hardware/wing_board/wing_board_v9.kicad_pcb'):
+    b = pcbnew.LoadBoard(p)
+    print(p, b.GetDesignSettings().GetBoardThickness()/1e6, 'mm')
+fp = [f for f in pcbnew.LoadBoard('tracker/hardware/hub_board_v10.kicad_pcb').GetFootprints()
+      if f.GetReference() == 'J_W1'][0]
+for pad in fp.Pads():
+    ls = pad.GetLayerSet()
+    print(pad.GetNumber(), ls.Contains(pcbnew.F_Cu), ls.Contains(pcbnew.B_Cu),
+          pad.GetPosition().y/1e6)
+"
+```
+
+`pcbnew` lives in the distro python (`/usr/bin/python3`), not the project venv.
+
+### Not claimed
+
+No board, wing, footprint or ADR was changed by this measurement. The 0.8 mm candidate
+remains **unqualified**, and the joint form (slot vs face-land) is still an open decision
+that changes hardware. Nothing here authorises cutting, drilling or reordering.
