@@ -1,0 +1,510 @@
+{
+  "_comment": [
+    "V11 CUT-ON-TIME MONOSTABLE CANDIDATE RECORD -- machine-readable companion to",
+    "docs/analysis/V11-MONOSTABLE-NONRETRIGGERABLE.md.",
+    "",
+    "QUESTION ANSWERED HERE: can a single hardware part bound a v11 cut channel's",
+    "on-time at ~220 ms with NO firmware dependency and NO reliance on the MCU,",
+    "given that the installed SN74LVC1G123 is retriggerable to 100 % duty?",
+    "",
+    "ANSWER: YES for the on-time bound, on the LTC6993-1 alone. NON-retriggering is a",
+    "manufacturer device statement (Table 2, printed page 14), not a wiring trick.",
+    "NO for the design as a whole: several failure modes still run long, and they are",
+    "enumerated with citations in unbounded_or_widening_modes. Nothing here is measured,",
+    "nothing is qualified, and this record authorises no actuation.",
+    "",
+    "EVERY safety-relevant boolean in this file carries a citation with a printed page",
+    "and a verbatim quote. The quote is re-located on that page by",
+    "docs/analysis/test_v11_monostable_candidates.py when the source cache is present.",
+    "No part family was assumed from memory: each was fetched and read."
+  ],
+  "status": {
+    "analysis_only": true,
+    "board_edits": false,
+    "bom_edits": false,
+    "schematic_edits": false,
+    "purchases": false,
+    "fab_ready": false,
+    "actuation_authorised": false,
+    "safety_closure": "OPEN",
+    "safety_closure_is_claimed": false,
+    "qualified_by_test": false,
+    "one_candidate_qualifies_as_on_time_bound": true,
+    "what_is_missing": [
+      "No bench measurement of the selected part's pulse width at the actual rail, temperature or lot; the width interval below is arithmetic on PUBLISHED limits, not a measurement.",
+      "No thermal qualification: the ~220 ms target is 2.59 J into the wire from planning inputs (2.17 ohm, 5.4 V, 0.048 ohm FET), none of which is measured.",
+      "No analysis of the trigger SOURCE failing: a stuck-high /CUT_FIRE with the -1 variant fires ONCE and stops, which is the win, but inrush, brownout and re-arm behaviour of the trigger path are unexamined here.",
+      "The -1 variant does not remove the two hot parts' need for the decoder serialisation already in v11_cut_channels.json.",
+      "LTC6993-1 has NOT been checked for LCSC/JLCPCB assembly availability in this task."
+    ]
+  },
+  "target": {
+    "t_cut_ms": 219.94,
+    "t_cut_basis": "v11_cut_channels.json computed.t_cut_s = 0.21994; the ~220 ms requirement. Planning value, not a measurement.",
+    "loop_power_w": 12.579,
+    "loop_power_basis": "v11_cut_channels.json / docs/fab/V11-CUT-CHANNELS.md: peak current 2.3296 A x 5.4 V across a 2.318 ohm loop. Nominal, from planning inputs.",
+    "usable_bank_j": 16.3527,
+    "usable_bank_basis": "12.579 W x 1.3 s -- the briefing's constant-power drain figure, reproduced by test_bank_drain_figure_matches_the_briefed_1p3_seconds. NOT a measured bank capacity.",
+    "wedged_drain_s": 1.3,
+    "nominal_width_tolerance_ms": 10.0,
+    "requirement": "Bounded on-time from hardware alone: no firmware, no MCU state, no external reset. Retrigger AND re-fire both blocked, or a single fire bounded and non-repeating."
+  },
+  "input_compatibility": {
+    "monostable_operates_at_3v3_logic": true,
+    "monostable_supply_rail": "3.3 V (the /CUT_FIRE logic domain)",
+    "nine_volt_node_is_downstream_only": true,
+    "nine_volt_compatibility_required_of_monostable": false,
+    "why": "The >=9 V node in this design is the /VSCAP fault node seen by the cut-sense divider (docs/fab/V11-CUT-CHANNELS.md 'Measured electrical result'), and 5.4 V is the heater drive. The timing device only ever sees 3.3 V logic on TRIG and drives a gate through R_G. A candidate must therefore not be rejected for failing a 9 V input requirement, and must not be selected for meeting one. LTC6993 V+ is 2.25-5.5 V (Rev F p4) and its TRIG thresholds are proportional to V+ (p5 Note 6), so 3.3 V is in range."
+  },
+  "candidates": [
+    {
+      "id": "ltc6993_1",
+      "part": "LTC6993-1",
+      "family": "Analog Devices / Linear Technology TimerBlox monostable pulse generator",
+      "why_this_variant": "The -1 is the RISING-EDGE, NON-RETRIGGERABLE member of a four-variant family; retrigger is a part-number choice, not a strap or a layout trick.",
+      "retrigger_verdict": "NON_RETRIGGERABLE",
+      "retrigger_citation": {
+        "doc": "ltc6993_revF_extract.txt",
+        "doc_title": "LTC6993-1/LTC6993-2, LTC6993-3/LTC6993-4 TimerBlox Monostable Pulse Generator (One Shot), Rev. F",
+        "page": 14,
+        "section": "Operation > Monostable Multivibrator (One Shot); Table 2. Retrigger and Input Polarity Options",
+        "quote": "Subsequent rising edges on TRIG have no affect until the completion of the one shot and for a short rearming time (tARM) thereafter.",
+        "quote_2": "DEVICE INPUT POLARITY RETRIGGER ... LTC6993-1 Rising-Edge No ... LTC6993-2 Rising-Edge Yes ... LTC6993-3 Falling-Edge No ... LTC6993-4 Falling-Edge Yes",
+        "quote_3": "The LTC6993-1/LTC6993-3 will ignore additional trigger inputs until the output pulse has terminated.",
+        "quote_3_page": 10,
+        "evidence_kind": "datasheet_table",
+        "verify_substring": "Subsequent rising edges on TRIG have no affect until the completion",
+        "verified": true,
+        "note": "Two independent statements: the Table 2 device table (p14) and the TRIG pin description (p10). The retriggerable variants are -2 and -4, so non-retriggering here is a silicon selection, not an application circuit."
+      },
+      "supply": {
+        "min_v": 2.25,
+        "max_v": 5.5,
+        "citation": "Rev F p4 Electrical Characteristics, Power Supply: 'V+ Operating Supply Voltage Range  min 2.25  max 5.5  V'. Verified on page."
+      },
+      "temperature": {
+        "grades": {
+          "C": "0 to 70 degC specified",
+          "I": "-40 to 85 degC specified",
+          "H": "-40 to 125 degC specified",
+          "MP": "-55 to 125 degC specified"
+        },
+        "citation": "Rev F p2 Note 3 and p5 Note 3: 'The LTC6993H is guaranteed to meet specified performance from -40 degC to 125 degC. The LTC6993MP is guaranteed to meet specified performance from -55 degC to 125 degC.' Order codes LTC6993xS6-1 / LTC6993xDCB-1.",
+        "flight_grade_choice": "LTC6993HS6-1#TRMPBF or LTC6993MPS6-1#TRMPBF (-40/125 or -55/125). Grade choice is a procurement decision, not made here."
+      },
+      "width_method": {
+        "kind": "rset_divider",
+        "expression": "tOUT = NDIV * RSET / 50k * 1us, with NDIV from the DIV pin's 4-bit code",
+        "citation": "Rev F p1 and p12: 'tOUT = NDIV * RSET / 50kOhm * 1us'. p12: 'RSET may range from 50k to 800k'.",
+        "no_timing_capacitor": true,
+        "rset_range_kohm": {
+          "min": 50.0,
+          "max": 800.0,
+          "citation": "Rev F p4: 'RSET Frequency-Setting Resistor  l 50  800  kOhm'."
+        },
+        "divcode_table": [
+          {
+            "divcode": 0,
+            "ndiv": 1,
+            "range": "1us to 16us"
+          },
+          {
+            "divcode": 1,
+            "ndiv": 8,
+            "range": "8us to 128us"
+          },
+          {
+            "divcode": 2,
+            "ndiv": 64,
+            "range": "64us to 1.024ms"
+          },
+          {
+            "divcode": 3,
+            "ndiv": 512,
+            "range": "512us to 8.192ms"
+          },
+          {
+            "divcode": 4,
+            "ndiv": 4096,
+            "range": "4.096ms to 65.54ms"
+          },
+          {
+            "divcode": 5,
+            "ndiv": 32768,
+            "range": "32.77ms to 524.3ms"
+          },
+          {
+            "divcode": 6,
+            "ndiv": 262144,
+            "range": "262.1ms to 4.194sec"
+          },
+          {
+            "divcode": 7,
+            "ndiv": 2097152,
+            "range": "2.097sec to 33.55sec"
+          }
+        ],
+        "divcode_table_page": 13,
+        "divcode_6_note": "DIVCODE 6 gives 262.1 ms MINIMUM at RSET=800k -- above the 220 ms target. The 220 ms design point MUST therefore use DIVCODE 5 (NDIV=32768). This is the trap in the whole part: the divider that looks most accurate for a 220 ms pulse is not reachable."
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": 3.0,
+        "citation": "Rev F p4: 'Pulse Width Accuracy (Note 4) NDIV >= 512: -1.7 typ +-2.3 max +-3.0 %'. The 3.0 % column is the over-full-temperature-range figure (marked by the 'l' symbol defined on p4).",
+        "drift_pct_per_degC": 0.006,
+        "drift_citation": "Rev F p4: 'Pulse Width Drift Over Temperature  NDIV >= 512  +-0.006 %/degC'.",
+        "supply_sensitivity_pct": 0.6,
+        "supply_citation": "Rev F p4: 'Pulse Width Change With Supply  NDIV >= 512  V+ = 4.5V to 5.5V: -0.6/-0.2 %'. Bounded well inside the accuracy figure; not double-counted in the interval below."
+      },
+      "design_point_220ms": {
+        "ndiv": 32768,
+        "divcode": 5,
+        "div_pin_divider": "R1 = 1000k, R2 = 523k (Rev F Table 1, p13) -> VDIV/V+ = 0.34375",
+        "rset_kohm": 336.0,
+        "rset_tolerance_pct": 0.5,
+        "computed_tOUT_ms": 220.201,
+        "worst_case_lo_ms": 212.527,
+        "worst_case_hi_ms": 227.941,
+        "worst_case_method": "(computed_tOUT) * (1 -+ 3.0 % published accuracy) * (1 -+ 0.5 % RSET). Extremes multiplied, not RSS. No temperature or supply term added on top of the 3.0 % figure, which is already over the full temperature range.",
+        "energy_nominal_j": 2.7699,
+        "energy_worst_case_j": 2.8673,
+        "energy_method": "loop_power_w * width. Constant-power over 220 ms; the bank droop over that interval is small against 16.35 J usable.",
+        "startup_ms_typical": 3.36,
+        "startup_note": "tSTART(TYP) = 500 * tMASTER (p15) = 500 * 336k/50k * 1us = 3.36 ms. OUT is HELD LOW during start-up and TRIG is IGNORED (p15, Figure 6), which is the fail-safe direction for this design: no fire on power-up.",
+        "divcode_settle_ms": 1.29,
+        "divcode_settle_note": "tDIVCODE = 16 * (dDIVCODE + 6) * tMASTER (p15); worst case d = 6 gives 1.29 ms, i.e. under 2 ms after power-up before the code is stable. Irrelevant to the pulse width once settled."
+      },
+      "re_fire": {
+        "verdict": "BOUNDED_PER_TRIGGER_EVENT_BUT_REPEATABLE_BY_THE_TRIGGER_SOURCE",
+        "reason": "Each accepted trigger produces ONE pulse of tOUT; extra edges during the pulse are ignored (p14). But a source that keeps toggling TRIG produces one pulse per accepted edge, so aggregate heating is bounded only if the source is. This part bounds PULSE WIDTH. It does NOT bound the NUMBER of pulses. Claiming otherwise would be the same error as the LTC6993-2 retrigger claim, one level up.",
+        "citation": "Rev F p14: 'A rising edge on the TRIG pin initiates the output pulse ... Subsequent rising edges on TRIG have no affect until the completion of the one shot'."
+      },
+      "unbounded_or_widening_modes": [
+        {
+          "mode": "iset_below_500na",
+          "page": 10,
+          "quote": "The output pulse will continue indefinitely if ISET drops below approximately 500nA, and will terminate when ISET increases again.",
+          "also_page": 18,
+          "disposition": "REAL AND UNBOUNDED. RSET open, or a cold/cracked joint on SET, turns the one-shot into a permanent ON. This is why the design point below specifies TWO parallel RSET legs: one leg opening leaves ISET at ~5 uA (well above 500 nA) and doubles the width to 440 ms, which is finite. Both legs opening is still unbounded and is not mitigated by component choice -- it needs the series arming gate that ADR-051 s2.5.1 already requires and v11 does not have."
+        },
+        {
+          "mode": "divcode_change_mid_pulse",
+          "page": 15,
+          "quote": "if the output pulse is active during the transition, the pulse width can take on a value between the two settings",
+          "disposition": "REAL AND UNMITIGATED-BY-CHOICE. DIVCODE is set by a resistor divider from V+ and the internal ADC keeps monitoring it. With 1 % resistors and a stable rail this does not move. A rail glitch that crosses a code boundary during a 220 ms pulse can push the width to the adjacent code's range, i.e. up to 262 ms nominal (DIVCODE 6 at RSET=336k is 1761 ms -- see the warning below). Fixing DIVCODE with a hard divider and shielding the DIV pin is mandatory, and the DIVCODE-6 failure is the single largest width hazard in this design."
+        },
+        {
+          "mode": "divcode_6_misprogramming",
+          "page": 13,
+          "quote": "6 0 262,144 262.1ms to 4.194sec 1000 681 0.40625",
+          "disposition": "DESIGN ERROR, NOT A PART DEFECT, but the worst consequence available. If the DIV divider were built with the R1/R2 pair for DIVCODE 6 (1000k/681k) instead of DIVCODE 5 (1000k/523k), tOUT at RSET=336k becomes 1761.6 ms and the pulse energy becomes 22.2 J -- greater than the entire 16.35 J usable bank. The two divider pairs are 158 kOhm apart and both are valid 1 % E96 values. The DIV divider value is a SAFETY-critical component in this design and must be gated, not merely populated."
+        }
+      ],
+      "open_rset_mitigation": {
+        "construction": "two_equal_resistors_in_parallel",
+        "each_kohm": 672.0,
+        "single_open_width_ms": 440.402,
+        "rationale": "672k || 672k = 336k for the healthy case. One leg open leaves 672k, still inside the published 50k..800k window and still far above the ~500 nA oscillator-stop threshold, so the pulse stays finite at exactly 2x nominal.",
+        "residual": "BOTH legs open, or a short from SET to GND, still gives an unbounded or zero-width result. This mitigation narrows the fault set; it does not close it."
+      },
+      "qualifies_as_on_time_bound": true,
+      "qualification_scope": "Qualifies as a HARDWARE-BOUNDED PULSE WIDTH with a published numeric upper limit and a device-level non-retrigger guarantee. Does NOT qualify the cut as safe, qualified, or actuation-ready.",
+      "rejection_reason": null,
+      "residual_gaps": [
+        "Not measured: width interval is arithmetic on published limits.",
+        "Re-fire is bounded per edge, not in aggregate -- trigger-source integrity is out of scope here.",
+        "DIV divider misprogramming to DIVCODE 6 exceeds the whole bank; needs its own gate.",
+        "Availability on LCSC / JLCPCB assembly not checked.",
+        "No series arming gate exists in v11; this part does not supply one."
+      ]
+    },
+    {
+      "id": "sn74lvc1g123",
+      "part": "SN74LVC1G123",
+      "family": "TI single retriggerable monostable multivibrator (the INSTALLED provision)",
+      "retrigger_verdict": "RETRIGGERABLE",
+      "retrigger_citation": {
+        "doc": "sn74lvc1g123.pdf",
+        "doc_title": "SN74LVC1G123 Single Retriggerable Monostable Multivibrator With Schmitt-Trigger Inputs, SCES586E, rev. March 2024",
+        "page": 12,
+        "section": "8.4 Device Functional Modes / Description",
+        "quote": "It can support up to 100% duty cycle from retriggering.",
+        "evidence_kind": "datasheet_prose",
+        "verify_substring": "It can support up to 100% duty cycle from retriggering",
+        "verified": true
+      },
+      "supply": {
+        "min_v": 1.65,
+        "max_v": 5.5,
+        "citation": "SCES586E p12 Description: 'designed for 1.65-V to 5.5-V VCC'."
+      },
+      "width_method": {
+        "kind": "rc",
+        "expression": "tW = K * R * C, with C between Cext and Rext/Cext pins 6 and 7",
+        "citation": "SCES586E pp9, 14-15: width set by R/C selection plots; only three R/C points carry min/max timing entries (p7), none at the 100k/2.2uF candidate."
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": null,
+        "note": "No published min/max width at the candidate R/C. TI's plot ends at 1 uF and the three tabulated points are 2k/28pF, 10k/0.01uF, 10k/0.1uF."
+      },
+      "qualifies_as_on_time_bound": false,
+      "rejection_reason": "Retriggerable to 100 % duty by datasheet (p12). No finite aggregate on-time follows from any R/C choice, so no R/C value can bound the fault. This is exactly the open item recorded in V11-CUT-CHANNELS.md 'Not proven' item 5 and in the 9ce35870 analysis D4. Displacing it is the only way to close the bound.",
+      "residual_gaps": [
+        "n/a -- rejected for this requirement; it may remain acceptable for other functions."
+      ]
+    },
+    {
+      "id": "sn74lv221a",
+      "part": "SN74LV221A",
+      "family": "TI dual monostable multivibrator with Schmitt-trigger inputs",
+      "retrigger_verdict": "NON_RETRIGGERABLE",
+      "retrigger_citation": {
+        "doc": "sn74lv221a.pdf",
+        "doc_title": "SNx4LV221A Dual Monostable Multivibrators with Schmitt-trigger Inputs, SCLS450H, rev. January 2025",
+        "page": 10,
+        "section": "6.1 Overview",
+        "quote": "Once triggered, the outputs are independent of further transitions of the A and B inputs and are a function of the timing components, or the output pulses can be terminated by the overriding clear.",
+        "quote_2": "Pin assignments are identical to those of the 'AHC123A and 'AHCT123A devices, so the 'LV221A can be substituted for those devices not using the retrigger feature.",
+        "evidence_kind": "datasheet_prose",
+        "verify_substring": "Once triggered, the outputs are independent of further transitions",
+        "verified": true,
+        "note": "This is a genuine device-level non-retrigger statement, and it is a much CHEAPER and more available part than the LTC6993-1. It fails on a different criterion (no over-temperature width limit at the operating point), not on retriggering."
+      },
+      "supply": {
+        "min_v": 2.0,
+        "max_v": 5.5,
+        "citation": "SCLS450H p1 Features: '2V to 5.5V VCC operation'; p4 Recommended Operating Conditions VCC 2..5.5 V. Verified on page.",
+        "temperature": "-40 to +85 degC (p5 Recommended Operating Conditions TA)",
+        "temperature_note": "85 degC ceiling, not 125. For a flight board this is a real restriction and is NOT resolved here."
+      },
+      "width_method": {
+        "kind": "rc",
+        "expression": "tW set by external Rext and Cext; tabulated min/typ/max at three R/C points only",
+        "citation": "SCLS450H p5: 'Rext External timing resistance  VCC = 2 V 5k / VCC >= 3 V 1k' and 'Cext External timing capacitance  No restriction'. No MAXIMUM Rext is published.",
+        "rset_range_kohm": {
+          "min": 1.0,
+          "max": null,
+          "note": "no published maximum"
+        }
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": null,
+        "tabulated_points": [
+          {
+            "rext_kohm": 2.0,
+            "cext": "28 pF",
+            "vcc": 3.3,
+            "min_ns": 186,
+            "typ_ns": 240,
+            "max_ns": 300
+          },
+          {
+            "rext_kohm": 10.0,
+            "cext": "0.01 uF",
+            "vcc": 3.3,
+            "min_us": 90,
+            "typ_us": 100,
+            "max_us": 110
+          },
+          {
+            "rext_kohm": 10.0,
+            "cext": "0.1 uF",
+            "vcc": 3.3,
+            "min_ms": 0.9,
+            "typ_ms": 1.0,
+            "max_ms": 1.1
+          }
+        ],
+        "tabulated_page": 7,
+        "note": "The 0.1 uF / 10 k point is 1.0 ms with -10/+10 %. A 220 ms design needs C ~22 uF at 10 k, or R ~2.2 M at 0.1 uF. BOTH are outside the characterised set: the C is 220x the largest tabulated point and the R exceeds the largest tabulated R by 220x with no published maximum. Multiplying the +10 % of the 1 ms point to 22 uF is an extrapolation, not a limit -- the same defect that made 9ce35870's 100k/2.2uF RC pair a bench candidate rather than a qualifiable design."
+      },
+      "qualifies_as_on_time_bound": false,
+      "rejection_reason": "Genuinely non-retriggerable, but it is an RC monostable whose width limits are published only at three small R/C points. At 220 ms the operating point is 220x outside the characterised capacitance and beyond any published maximum Rext, so no vendor-guaranteed upper limit exists at the required width. Secondarily: TA ceiling 85 degC."
+    },
+    {
+      "id": "mc14528b",
+      "part": "MC14528B",
+      "family": "onsemi dual retriggerable resettable monostable multivibrator (4000-series CMOS)",
+      "retrigger_verdict": "CIRCUIT_ONLY_OR_UNBOUNDED",
+      "retrigger_citation": {
+        "doc": "mc14528b.pdf",
+        "doc_title": "MC14528B Dual Monostable Multivibrator, onsemi MC14528B/D Rev. 10",
+        "page": 1,
+        "section": "Description",
+        "quote": "The MC14528B is a dual, retriggerable, resettable monostable multivibrator.",
+        "quote_2": "Figure 8. Non-Retriggerable Monostables Circuitry",
+        "quote_2_page": 7,
+        "evidence_kind": "datasheet_prose",
+        "verify_substring": "dual, retriggerable, resettable monostable",
+        "verified": true,
+        "note": "The DEVICE is retriggerable by its own description. Figure 8 (p7) shows a NON-retriggerable APPLICATION CIRCUIT built around the retriggerable device -- a steering arrangement, not a silicon guarantee. Recording this honestly matters: it is precisely the kind of workaround that must not be relabelled as a datasheet bound."
+      },
+      "supply": {
+        "min_v": 3.0,
+        "max_v": 18.0,
+        "citation": "MC14528B/D p1 Features: 'Supply Voltage Range = 3.0 Vdc to 18 Vdc'. Verified on page."
+      },
+      "width_method": {
+        "kind": "rc",
+        "expression": "tW = 0.2 * RX * CX * ln(VDD - VSS) for CX > 0.01 uF",
+        "citation": "MC14528B/D p4 Switching Characteristics: 'For CX > 0.01 uF use formula: tW = 0.2 RX CX Ln [VDD - VSS]'. RX 5.0..1000 kOhm, CX 'No Limits'.",
+        "rset_range_kohm": {
+          "min": 5.0,
+          "max": 1000.0
+        }
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": null,
+        "note": "Pulse width match BETWEEN CIRCUITS in one package is 6 % typ / 25 % max (p4), which is a matching spec, not an absolute over-temperature width limit.",
+        "pulse_width_match_max_pct": 25.0
+      },
+      "qualifies_as_on_time_bound": false,
+      "rejection_reason": "Retriggerable device; non-retriggering is only an application circuit (p7 Figure 8) with no device-level guarantee. Its width spec is a between-circuit match (25 % max), not an absolute bound. 3.0 V minimum supply also leaves no margin on a 3.3 V rail with a sagging supercap node."
+    },
+    {
+      "id": "tlc555",
+      "part": "TLC555",
+      "family": "TI CMOS 555 timer used as a monostable",
+      "retrigger_verdict": "CIRCUIT_ONLY_OR_UNBOUNDED",
+      "retrigger_citation": {
+        "doc": "tlc555.pdf",
+        "doc_title": "TLC555 CMOS Timer, SLFS043K, rev. January 2026",
+        "page": 14,
+        "section": "6.3.1 Monostable Operation",
+        "quote": "If initiated, the sequence ends only if TRIG is high for at least 1µs before the end of the timing interval.",
+        "quote_2": "Applying a negative-going trigger pulse simultaneously to RESET and TRIG during the timing interval discharges capacitor C and reinitiates the cycle, commencing on the positive edge of the reset pulse.",
+        "quote_2_page": 14,
+        "quote_3": "Figure 6-9 shows a divide-by-three circuit that makes use of the fact that retriggering cannot occur during the timing cycle.",
+        "quote_3_page": 17,
+        "evidence_kind": "datasheet_prose",
+        "verify_substring": "ends only if TRIG is high for at least 1µs before the end of the timing interval",
+        "verified": true,
+        "note": "Two distinct hazards, both device-level. (1) A trigger held LOW past the end of the interval RESTARTS the cycle -- the 555's classic continuous-retrigger behaviour. (2) A negative pulse on RESET+TRIG reinitiates the cycle outright. p17 confirms retriggering is a real mode. This part cannot bound on-time from hardware without external steering, and the steering is not a datasheet guarantee."
+      },
+      "supply": {
+        "min_v": 2.0,
+        "max_v": 15.0,
+        "citation": "SLFS043K p4 Section 5.3 Recommended Operating Conditions: 'VDD Supply voltage  TLC555C 2 15 / TLC555I 3 15 / TLC555M 5 15 / TLC555Q 5 15  V'. Verified on page.",
+        "citation_strength": "PRIMARY — recommended-operating-conditions table.",
+        "grade_note": "At a 3.3 V rail only the TLC555C (0 to 70 degC, p4) is inside its own recommended minimum. The I grade needs 3 V minimum and the M/Q grades need 5 V, so no extended-temperature 555 can run on 3.3 V at all. This alone would disqualify the part for a flight board even if retriggering were solved."
+      },
+      "width_method": {
+        "kind": "rc",
+        "expression": "tw = 1.1 * RA * C",
+        "citation": "SLFS043K p14 and p22: 'The output pulse duration is approximately tw = 1.1 x RAC'."
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": null,
+        "note": "No absolute over-temperature width limit published for the monostable time constant."
+      },
+      "qualifies_as_on_time_bound": false,
+      "rejection_reason": "Held-low trigger EXTENDS the pulse and a RESET+TRIG pulse REINITIATES it (both p14); retriggering cannot occur only WITHIN a timing cycle (p17), which is not a bound on the fault. Separately, on a 3.3 V rail only the 0..70 degC TLC555C meets its own recommended minimum supply (p4), so no extended-temperature grade is usable here at all. The 'approximately 1.1 RC' expression also carries no published tolerance."
+    },
+    {
+      "id": "sn74lvc1g74_interlock",
+      "part": "SN74LVC1G74 (as an interlock latch, not a timer)",
+      "family": "TI single D-type flip-flop with asynchronous clear and preset",
+      "retrigger_verdict": "CIRCUIT_ONLY_OR_UNBOUNDED",
+      "retrigger_citation": {
+        "doc": "sn74lvc1g74.pdf",
+        "doc_title": "SN74LVC1G74 Single Positive-Edge-Triggered D-Type Flip-Flop with Clear and Preset, SCES794G, rev. September 2021",
+        "page": 11,
+        "section": "9.1 Application Information",
+        "quote": "A low level at the preset (PRE) or clear (CLR) input sets or resets the outputs, regardless of the levels of the other inputs.",
+        "evidence_kind": "datasheet_prose",
+        "verify_substring": "A low level at the preset (PRE) or clear (CLR) input sets or resets the outputs",
+        "verified": true,
+        "note": "Included because the OBVIOUS architecture -- put a latch in series so a stuck-high /CUT_FIRE cannot hold a channel on -- was evaluated and rejected. It is a LATCH, not a timer: it bounds nothing about DURATION and is asynchronous-set/reset with no defined power-up state. It only helps if paired with a timer, and the timer is the hard part."
+      },
+      "supply": {
+        "min_v": 1.65,
+        "max_v": 5.5,
+        "citation": "SCES794G p1 Description: 'designed for 1.65-V to 5.5-V VCC operation'."
+      },
+      "width_method": {
+        "kind": "none",
+        "expression": "not a timer — no pulse width of its own",
+        "citation": "SCES794G p1 Description: a D-type flip-flop with clear and preset; no monostable function."
+      },
+      "pulse_width_accuracy": {
+        "max_pct_over_temp": null,
+        "note": "Not applicable — no time base."
+      },
+      "qualifies_as_on_time_bound": false,
+      "rejection_reason": "A latch has no time base. Series-interlocking a stuck-high drive removes the 'indefinitely' case only if something else ends the pulse; it does not bound duration by itself, and it adds a device with no guaranteed power-up state (the same unqualified property already recorded against U_CUT1..4 in v11_cut_channels.json)."
+    }
+  ],
+  "sources": [
+    {
+      "file": "ltc6993_revF_extract.txt",
+      "title": "LTC6993-1/LTC6993-2, LTC6993-3/LTC6993-4 TimerBlox Monostable Pulse Generator (One Shot), Rev. F",
+      "publisher": "Analog Devices (Linear Technology)",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ltc6993-6993-1-6993-2-6993-3-6993-4.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 28,
+      "format": "paged text extract (r.jina.ai proxy; the PDF endpoint would not complete a direct fetch from this host — HTTP/2 INTERNAL_ERROR, then timeouts). Page numbers in this record are the extract's PRINTED page footers, which match the datasheet's own pagination 1..28.",
+      "sha256": "c49df84772bd489c26441a7f710ad447255212658929e3abba0ac129c59b416e"
+    },
+    {
+      "file": "sn74lvc1g123.pdf",
+      "title": "SN74LVC1G123 Single Retriggerable Monostable Multivibrator, SCES586E",
+      "publisher": "Texas Instruments",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 10,
+      "format": "PDF",
+      "sha256": "7248ef0ff62af4d2da172bb2900f0f1f136a6ae90109a6485228e01269fa1c1d"
+    },
+    {
+      "file": "sn74lv221a.pdf",
+      "title": "SNx4LV221A Dual Monostable Multivibrators with Schmitt-trigger Inputs, SCLS450H",
+      "publisher": "Texas Instruments",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74lv221a.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 18,
+      "format": "PDF",
+      "sha256": "ca0820c9a65f05eb1c2b554fa28ba3235287dfa0453616e8ba8f8199886de1c0"
+    },
+    {
+      "file": "mc14528b.pdf",
+      "title": "MC14528B Dual Monostable Multivibrator, MC14528B/D Rev. 10",
+      "publisher": "onsemi",
+      "url": "https://www.onsemi.com/download/data-sheet/pdf/mc14528b-d.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 11,
+      "format": "PDF",
+      "sha256": "70c375c79cb7b94cc7b16479bea5aaef2ea557d833609f53c9393c7a44a12bf0"
+    },
+    {
+      "file": "tlc555.pdf",
+      "title": "TLC555 CMOS Timer, SLFS043K",
+      "publisher": "Texas Instruments",
+      "url": "https://www.ti.com/lit/ds/symlink/tlc555.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 25,
+      "format": "PDF",
+      "sha256": "18595d6adcc30d45c14fcf6eee24f23c971025e469560ed2cd21617c180a4eef"
+    },
+    {
+      "file": "sn74lvc1g74.pdf",
+      "title": "SN74LVC1G74 Single Positive-Edge-Triggered D-Type Flip-Flop with Clear and Preset, SCES794G",
+      "publisher": "Texas Instruments",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf",
+      "retrieved": "2026-12-16",
+      "pages": 12,
+      "format": "PDF",
+      "sha256": "e46a5a867fec742290000dca5ed3b291535f3c4418ef2ae267acc4ab51b26d8a"
+    }
+  ],
+  "not_obtained": [
+    {
+      "part": "74HC221 / SN74HC221A",
+      "why": "A well-known dual NON-retriggerable monostable and the strongest remaining competitor to the LTC6993-1 on availability and cost. Both nexperia and TI PDF endpoints returned HTML (404 / bot wall) on every attempt from this host, including via a text-extraction proxy. NOT characterised from memory.",
+      "status": "UNVERIFIED — no claim made either way"
+    },
+    {
+      "part": "CD74HC221A",
+      "why": "TI PDF endpoint 404.",
+      "status": "UNVERIFIED — no claim made either way"
+    }
+  ]
+}
