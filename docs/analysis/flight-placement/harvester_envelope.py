@@ -41,6 +41,11 @@ LOADED_FLOOR_V = 2.60         # same assumption until measured on a wing
 AVERAGE_INPUT_W = 0.388       # repo average array power (pico-balloon-solar-survey)
 PEAK_RADIO_W = 6.15           # radio peak; carried by the bank, NOT by the array
 
+# Charge target: 2 x 2.7 V supercapacitors in series = 5.4 V (ADR-006 / ADR-047),
+# no battery (ADR-051 s2.5). A part whose charging output cannot be set AT or ABOVE
+# 5.4 V cannot fill this bank, however well it handles the input side.
+BANK_TARGET_V = 5.4
+
 
 def envelope():
     nominal_voc = CELLS_IN_SERIES * VOC_PER_CELL_V
@@ -55,15 +60,17 @@ def envelope():
         'loaded_floor_v': LOADED_FLOOR_V,
         'average_input_w': AVERAGE_INPUT_W,
         'peak_handled_by_bank_w': PEAK_RADIO_W,
+        'bank_target_v': BANK_TARGET_V,
     }
 
 
 # --- the filter every candidate must pass ---------------------------------------
 REQUIREMENTS = {
-    'vin_absolute_max_v': '>= worst_case_voc_v',   # 7.5 V
+    'vin_absolute_max_v': '>= worst_case_voc_v',   # 9.0 V
     'vin_startup_v': '<= startup_floor_v',         # <= 2.6 V
     'vin_operating_min_v': '<= loaded_floor_v',    # <= 2.6 V
     'input_power_w': '>= average_input_w',          # 0.388 W
+    'vout_charge_max_v': '>= bank_target_v',        # >= 5.4 V, battery-free bank
 }
 
 
@@ -92,7 +99,34 @@ def passes(part: dict, env: dict) -> tuple[bool, list[str]]:
         reasons.append(
             f"vin_min_v {part['vin_min_v']} V > loaded floor "
             f"{env['loaded_floor_v']} V")
+    if part.get('input_power_w') is None:
+        reasons.append('input_power_w unverified')
+    elif part['input_power_w'] < env['average_input_w']:
+        reasons.append(
+            f"input_power_w {part['input_power_w']} W < average input "
+            f"{env['average_input_w']} W")
+    if part.get('vout_charge_max_v') is None:
+        reasons.append('vout_charge_max_v unverified')
+    elif part['vout_charge_max_v'] < env['bank_target_v']:
+        reasons.append(
+            f"vout_charge_max_v {part['vout_charge_max_v']} V < bank target "
+            f"{env['bank_target_v']} V")
     return (not reasons, reasons)
+
+
+def load_candidates(path) -> list[dict]:
+    """Read the candidate list. Kept dumb on purpose: no defaults, no filling in.
+
+    A missing key must surface as `unverified` in passes(), so this loader does not
+    add or coerce any rating.
+    """
+    import json
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)['candidates']
+
+
+def screen(candidates: list[dict], env: dict) -> list[tuple[str, bool, list[str]]]:
+    return [(c.get('mpn', '<unnamed>'),) + passes(c, env) for c in candidates]
 
 
 def main() -> int:
@@ -105,9 +139,22 @@ def main() -> int:
     print('\nrequirements:')
     for k, v in REQUIREMENTS.items():
         print(f'  {k:28s} {v}')
+    print('\ncandidates (docs/analysis/flight-placement/harvester-candidates.json):')
+    import pathlib
+    cand_path = pathlib.Path(__file__).resolve().parent / 'harvester-candidates.json'
+    if cand_path.exists():
+        for mpn, ok, reasons in screen(load_candidates(cand_path), env):
+            verdict = 'PASS' if ok else 'REFUSED'
+            print(f'  {mpn:20s} {verdict}')
+            for r in reasons:
+                print(f'      - {r}')
+    else:
+        print('  (no candidate file present)')
     print('\nNOTE: startup_floor_v and loaded_floor_v are ASSUMPTIONS pending a '
           'wing measurement under load. worst_case_voc_v carries a stated guard '
-          'band on a vendor figure for a different cell.')
+          'band on a vendor figure for a different cell. A PASS here is an input/'
+          'output-ENVELOPE pass only: it is not a fit, BOM or order-readiness '
+          'claim, and it does not prove the part manages a supercapacitor bank.')
     return 0
 
 

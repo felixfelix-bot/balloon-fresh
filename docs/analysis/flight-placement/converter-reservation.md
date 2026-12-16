@@ -164,3 +164,68 @@ defects stay separate and neither gets "fixed" by the other.
 memory — they need a wing measured under load, at low illumination, which is a
 bench measurement. Until then the filter is honest about carrying them.
 
+## Candidate screen, 2026-12-16 — one envelope pass, no qualified part
+
+`harvester_envelope.py` now consumes `harvester-candidates.json` and prints a
+verdict per part; `test_harvester_envelope.py` asserts the verdicts. The added field
+`vout_charge_max_v >= 5.4 V` encodes the battery-free bank (ADR-006/ADR-047, no
+lithium per ADR-051 §2.5), so a part that handles the array but cannot reach bank
+top is refused rather than waved through on input merit.
+
+| MPN | VIN abs max | startup | oper. min | in-power | charge ceiling | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| **LTC3129IUD#PBF** | 18 V | 2.42 V max | 1.92 V | 1.08 W† | 15.75 V | **PASS** |
+| SPV1050TTR | 20 V | 2.8 V max | 0.15 V | unverified | 5.3 V | REFUSED |
+| LTC3331EUH#PBF | 19 V | 3.0 V | 3.0 V | 0.25 W‡ | 5.0 V | REFUSED |
+| BQ25504 | 3.0 V | 0.33 V | 0.13 V | 0.3 W | 5.25 V | REFUSED |
+
+Every rating above is from a page fetched during this session, not a search
+snippet: [LTC3129 DS](https://analog.com/media/en/technical-documentation/data-sheets/3129fc.pdf)
+(electrical characteristics: start-up 2.25 V typ / 2.42 V max, input range 1.92–15 V
+back-driven, VOUT adjust 1.4–15.75 V; absolute max VIN/VOUT −0.3 to 18 V),
+[SPV1050 DS](https://www.st.com/resource/en/datasheet/spv1050.pdf) (Table 2 IN_HV 20 V;
+cold start 2.6 V typ / 2.8 V max buck-boost; VEOC trimmable to 5.3 V; "up to 70 mA" out
+with no input-power figure → that field stays `null` and the screen refuses it),
+[LTC3331 DS](https://www.analog.com/media/en/technical-documentation/data-sheets/3331fc.pdf)
+(harvester input is a **buck, 3.0–19 V**; abs max 19 V with a 20 V clamp; 50 mA /
+1.8–5 V out; supercap balancer 2.5–5.5 V but its float voltages are battery floats).
+
+† LTC3129 input power is bounded from the **output** rating (200 mA × 5.4 V); since
+Pin ≥ Pout this is a conservative lower bound, not a measured input rating.
+‡ LTC3331 likewise: 50 mA × 5 V.
+
+Also rejected on facts, not preference: **MAX20361** (SRC 0–2.5 V, abs max 6 V),
+**ADP5091/5092** (VIN abs max 3.6 V, BAT_TERM 2.2–5.2 V), **SPV1040** (operating
+0.3–5.5 V, so no 9.0 V margin), **LTC3105** (VIN abs max 6 V), **LTC3588-1** (VIN
+2.7–20 V but a **buck** with output options only to 3.6 V, so it cannot reach a 5.4 V
+bank) and **LTC3106** (1.5–5 V input). BQ25570 stays rejected as recorded.
+
+### The honest verdict: PASS here is an envelope pass, not a charger
+
+The LTC3129 clears all five numbers, and that is all it clears. Two limits must be
+stated with it:
+
+1. **The word "supercapacitor" does not appear in the LTC3129 datasheet.** It has no
+   charge-termination comparator, no storage over-voltage guard, no output disconnect
+   or reverse-blocking guarantee, and no charging profile. Holding a 5.4 V bank at
+   5.4 V via the FB divider is a *regulator* function. Bank inrush, back-feed into the
+   array at low light, and balancer behaviour for 2 × 2.7 V are **undesigned and
+   unmeasured**. It is a candidate for the input/regulation envelope, not "a
+   supercapacitor charger that has been shown to work".
+2. **−40 °C to 125 °C junction, and the cold case is −55 °C.** The 9.0 V check is a
+   stress margin against the abs-max, not a guaranteed-operation claim. The cold end
+   of the flight profile lies outside the guaranteed range for every part screened.
+
+Land area: ADI drawing 05-08-1700 puts the UD16 land pattern at 0.50 mm pitch with
+3.50 mm pad extent — roughly **12.3 mm² for the IC alone**, against the placeholder's
+15.3301 mm² library polygon. That does **not** include the 10 µH inductor, input/VCC/
+output capacitors or the MPPC/FB dividers, and the drawing states no courtyard. The
+"complete cell is unknown" row above therefore stands: nothing here is a fit claim.
+
+Availability: LTC3129IUD listed Production at ADI (1 ku $4.47) and Newark
+(qty 1 $10.43, 12-week lead time) — both pages fetched.
+
+**Next step is a bench measurement, not a purchase:** wing under load at low light to
+fix the 2.60 V floor, then a supercap charge test with the LTC3129 to see whether the
+missing charge management is tolerable or disqualifying.
+

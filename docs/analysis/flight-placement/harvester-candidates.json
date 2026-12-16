@@ -1,0 +1,105 @@
+{
+  "_about": "Candidates screened by harvester_envelope.py. Every rating is a FETCHED datasheet fact; the field 'source' names the exact table. null means NOT VERIFIED, which the screen refuses. This is a screening record, not a BOM, not an order, not a fit claim.",
+  "_envelope_authority": "docs/analysis/flight-placement/harvester_envelope.py (derived, tested). Bank target 5.4 V from ADR-006/ADR-047; no battery per ADR-051 s2.5.",
+  "candidates": [
+    {
+      "mpn": "LTC3129IUD#PBF",
+      "vendor": "Analog Devices (Linear Technology)",
+      "package": "16-lead QFN 3 mm x 3 mm with exposed pad (UD)",
+      "datasheet_url": "https://analog.com/media/en/technical-documentation/data-sheets/3129fc.pdf",
+      "land_pattern_url": "https://mds.analog.com/api/public/content/QFN_16_05-08-1700.pdf",
+      "fetched": true,
+      "vin_abs_max_v": 18.0,
+      "vin_startup_v": 2.42,
+      "vin_min_v": 1.92,
+      "vout_charge_max_v": 15.75,
+      "input_power_w": 1.08,
+      "source_notes": {
+        "vin_abs_max_v": "Absolute Maximum Ratings: 'VIN, VOUT Voltages -0.3V to 18V' (fetched).",
+        "vin_startup_v": "Electrical Characteristics: 'VIN Start-Up Voltage' 2.25 V typ, 2.42 V max (fetched; max used).",
+        "vin_min_v": "Electrical Characteristics: 'Input Voltage Range, VCC > 2.42V (Back-Driven)' 1.92 V min to 15 V; VIN UVLO rising 1.8 V typ / 1.9 V max (fetched).",
+        "vout_charge_max_v": "Electrical Characteristics: 'Output Voltage Adjust Range' 1.4 V to 15.75 V via FB divider (fetched).",
+        "input_power_w": "Upper bound taken as the datasheet OUTPUT rating 200 mA (buck mode) x 5.4 V = 1.08 W; since Pin >= Pout this is a CONSERVATIVE lower bound on input-power capability, not a measured input rating."
+      },
+      "supercap_charging": {
+        "datasheet_statement": "NONE. The word 'supercapacitor' does not appear in the datasheet. The device is a regulated buck-boost with MPPC, listed for 'Solar Panel Post-Regulator/Charger'.",
+        "explicit_limitation": "No charge-termination, no over-voltage comparator aimed at storage, and no output-disconnect/reverse-blocking guarantee is specified (no storage-charging profile at all). Holding a 5.4 V bank at 5.4 V via the FB divider is a REGULATOR function, not a documented charge manager; bank-to-array back-feed and inrush into a large bank must be designed and measured externally."
+      },
+      "temperature_note": "Operating junction temperature range -40 C to 125 C. The envelope's -55 C cold case is OUTSIDE the guaranteed range: the 9.0 V check is a stress margin, not a guaranteed-operation claim.",
+      "distributor": {
+        "listing_url": "https://www.newark.com/analog-devices/ltc3129iud-pbf/dc-dc-conv-sync-buck-boost-1-2mhz/dp/50AK2829",
+        "fetched": true,
+        "qty1_usd": 10.43,
+        "lead_time": "12 weeks",
+        "adi_price_note": "Analog Devices sample-buy page lists LTC3129IUD as Production, 1ku $4.47 (fetched)."
+      },
+      "land_area_note": "ADI land-pattern drawing 05-08-1700 (UD16) gives 0.50 mm pitch, pad extent 3.50 mm; that is ~12.3 mm2 of land for the IC ALONE. Courtyard is not stated on the drawing. Inductor (10 uH class), input/VCC/output capacitors and the MPPC/FB dividers are NOT included in that area."
+    },
+    {
+      "mpn": "SPV1050TTR",
+      "vendor": "STMicroelectronics",
+      "package": "VFQFPN 3 x 3 x 1 mm, 20 lead",
+      "datasheet_url": "https://www.st.com/resource/en/datasheet/spv1050.pdf",
+      "fetched": true,
+      "vin_abs_max_v": 20.0,
+      "vin_startup_v": 2.8,
+      "vin_min_v": 0.15,
+      "vout_charge_max_v": 5.3,
+      "input_power_w": null,
+      "source_notes": {
+        "vin_abs_max_v": "Table 2 Absolute maximum ratings: 'IN_HV Analog input 20 V' (buck-boost input) (fetched).",
+        "vin_startup_v": "Electrical characteristics: 'VIN-SU Cold start minimum input voltage, buck-boost configuration' 2.6 V typ, 2.8 V max (fetched; max used).",
+        "vin_min_v": "Description: after first start-up, buck-boost input range 150 mV to 18 V (fetched).",
+        "vout_charge_max_v": "Features: '2.6 V to 5.3 V trimmable output overvoltage level' -> VEOC cannot reach the 5.4 V bank target (fetched).",
+        "input_power_w": "'Up to 70 mA output current' is stated but no input-power rating is given, so the field is left unverified."
+      },
+      "supercap_charging": {
+        "datasheet_statement": "NONE for supercapacitors; the STORE pin is described as an unregulated output with trimmable end-of-charge (VEOC) and undervoltage (VUVP) thresholds.",
+        "explicit_limitation": "VEOC tops out at 5.3 V, below the 5.4 V bank; cold start max 2.8 V exceeds the 2.6 V floor."
+      }
+    },
+    {
+      "mpn": "LTC3331EUH#PBF",
+      "vendor": "Analog Devices (Linear Technology)",
+      "package": "32-lead 5 mm x 5 mm QFN",
+      "datasheet_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/3331fc.pdf",
+      "fetched": true,
+      "vin_abs_max_v": 19.0,
+      "vin_startup_v": 3.0,
+      "vin_min_v": 3.0,
+      "vout_charge_max_v": 5.0,
+      "input_power_w": 0.25,
+      "source_notes": {
+        "vin_abs_max_v": "Absolute Maximum Ratings: 'VIN Low Impedance Source -0.3 to 19V (internal 20V clamp)' (fetched).",
+        "vin_startup_v": "Features + Electrical Characteristics: 'Energy Harvesting Input: 3.0V to 19V Buck DC/DC'; 'VIN Buck Input Voltage Range ... 19 V' with 3.0 V minimum (fetched).",
+        "vin_min_v": "same 3.0 V buck-input minimum (fetched).",
+        "vout_charge_max_v": "'Up to 50 mA of Output Current' with VOUT 1.8 V to 5 V (fetched).",
+        "input_power_w": "Upper bound taken as stated OUTPUT rating 50 mA x 5 V = 0.25 W, i.e. below the 0.388 W average."
+      },
+      "supercap_charging": {
+        "datasheet_statement": "Datasheet states an integrated supercapacitor balancer (SCAP/BAL, 2.5-5.5 V) and a shunt charger with float 3.45/4.0/4.1/4.2 V.",
+        "explicit_limitation": "Its harvester path is a BUCK with a 3.0 V input minimum, so it cannot start or run from a partly-empty array; the float voltages are battery floats, not a 5.4 V bank target."
+      }
+    },
+    {
+      "mpn": "BQ25504",
+      "vendor": "Texas Instruments",
+      "package": "VQFN-16 (already the placeholder's wrong annotation)",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/bq25504.pdf",
+      "fetched": true,
+      "vin_abs_max_v": 3.0,
+      "vin_startup_v": 0.33,
+      "vin_min_v": 0.13,
+      "vout_charge_max_v": 5.25,
+      "input_power_w": 0.3,
+      "source_notes": {
+        "vin_abs_max_v": "already recorded in converter-reservation.md from SLUSAH0G Table 6-1: recommended VIN 0.13-3 V.",
+        "input_power_w": "SLUSAH0G: maximum input power 300 mW (400 mW absolute peak is not an operating target)."
+      },
+      "supercap_charging": {
+        "datasheet_statement": "Datasheet does support storage at VBAT.",
+        "explicit_limitation": "REJECTED twice over: 3.0 V input ceiling cannot see a 9.0 V worst case, and VBAT tops at 5.25 V < 5.4 V bank."
+      }
+    }
+  ]
+}
