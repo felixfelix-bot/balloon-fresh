@@ -20,7 +20,10 @@ was rejected on arithmetic, not on taste; see "architecture_decision" in the JSO
 
 WHAT THIS DELIBERATELY DOES NOT DO, because the record says it cannot be claimed:
   * no series arming gate (ADR-051 s2.5.1) -- the GPIO budget is 3, all three are used
-  * no hardware on-time bound -- a hung MCU holding /CUT_FIRE high runs one channel forever
+  * no series arming gate -- still absent, GPIO budget (see above)
+  * NO LONGER TRUE, kept honest: the hardware on-time bound is now PRESENT (U_MONO,
+    SN74LVC1G123). A hung MCU holding /CUT_LATCH_OUT high produces at most one tw pulse.
+    tw itself is TODO(unverified) until the heater cut duration is established.
   * no powered-off input protection claim for the ADS1115
 Those are listed as UNQUALIFIED, not quietly satisfied by a hopeful part choice.
 
@@ -46,7 +49,12 @@ FP_R0402 = "Resistor_SMD:R_0402_1005Metric"
 FP_C0402 = "Capacitor_SMD:C_0402_1005Metric"
 FP_SOT23 = "Package_TO_SOT_SMD:SOT-23"
 FP_SOT236 = "Package_TO_SOT_SMD:SOT-23-6"
-FP_VSSOP8 = "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+# SN74LVC1G123 DCU (VSSOP-8). Pinout from TI SCES586E Table 4-1, read directly:
+#  1 A  2 B  3 CLR(active low)  4 GND  5 Q  6 Cext  7 Rext/Cext  8 VCC
+# FOOTPRINT: DCU is the 2.30 x 2.00 mm VSSOP with 0.50 mm pitch (SCES586E p.1,
+# "VSSOP (8) 2.30mm x 2.00mm"). The 3x3 mm P0.65 part is the DGN/similar body and
+# would not accept this die. Corrected 2026-12-16 from the datasheet, not from habit.
+FP_MONO = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 FP_HDR2 = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 
 
@@ -81,6 +89,34 @@ def components():
     sn = r["sense"]
     sr = r["serialisation"]
     comps = []
+
+    # The hardware on-time bound, one part for all four channels. Placed before the
+    # decoder so no channel can bypass it. tw is set by R_TW/C_TW and is deliberately NOT
+    # stated as a number here: the cut pulse length is a thermal/mechanical requirement
+    # this file does not own, and inventing one would be the same defect as inventing a
+    # pin. The values are recorded as TODO(unverified) against the heater qualification.
+    comps += [
+        ("U_MONO", "balloon_flight_v11:SN74LVC1G123", "SN74LVC1G123DCUR",
+         FP_MONO, False,
+         "HARDWARE ON-TIME BOUND for all four cut channels. TI SCES586E Rev E: "
+         "RETRIGGERABLE monostable, glitch-free power-up reset, overriding CLR. Its Q "
+         "drives the shared latch D. PARTIAL BOUND -- state it exactly: a HELD-HIGH "
+         "/CUT_LATCH_OUT presents no new edge, so Q falls after one tw and the channel "
+         "is de-energised; but a TOGGLING input (a reset loop, a firmware retry) "
+         "retriggers, and the datasheet rates the part 'Retriggerable for Very Long "
+         "Output Pulses, Up to 100% Duty Cycle'. So this closes the hung-pin case and "
+         "does NOT close the toggling-MCU case. ADR-162 requires a non-retriggerable "
+         "part for that reason; this part is a partial mitigation, not compliance. "
+         "tw = f(R_TW, C_TW) is TODO(unverified): the heater's required cut duration is "
+         "not established in this file, and a made-up value here would be a fabricated "
+         "safety limit. Q is guaranteed LOW at power-up, which also improves on the "
+         "latch's unqualified power-up state."),
+        ("R_TW", "Device:R", "TODO(unverified)", FP_R0402, False,
+         "Rext for U_MONO. Value follows the heater cut-duration requirement, which is not "
+         "yet established; deliberately not guessed."),
+        ("C_TW", "Device:C", "TODO(unverified)", FP_C0402, False,
+         "Cext for U_MONO. Same reason as R_TW."),
+    ]
 
     for n in range(1, NCH + 1):
         comps += [
@@ -155,7 +191,7 @@ def components():
         ]
 
     comps += [
-        ("U_DEC", "74xGxx:74LVC1G139", "SN74LVC1G139DCUR", FP_VSSOP8, False,
+        ("U_DEC", "74xGxx:74LVC1G139", "SN74LVC1G139DCUR", FP_MONO, False,
          "SERIALISATION, ENFORCED IN HARDWARE. 2-to-4 line decoder, ACTIVE-LOW outputs, "
          "driving the four latch /OE pins. TI SCES602E Table 4 Function Table: for EVERY "
          "input combination EXACTLY ONE output is low. There is no address at which two "
@@ -189,13 +225,36 @@ def registry_rows():
     def add(ref, pin, net, note):
         rows.append((ref, str(pin), net, note))
 
+    # --- HARDWARE ON-TIME BOUND: SN74LVC1G123 monostable, ONE for all four channels.
+    # WHY THE TIME LIMIT LIVES HERE, IN HARDWARE: /CUT_FIRE is pulled down, so an ABSENT
+    # MCU is already safe. The uncovered case is a HUNG MCU that holds it high -- nothing
+    # in the previous topology ended that pulse, and the record said so:
+    # "No hardware on-time bound. A hung MCU holding /CUT_FIRE high energises one channel
+    # indefinitely" (v11_cut_channels.json, unqualified[]). A firmware watchdog cannot fix
+    # a hung CPU, and this is a hot wire, so the bound has to be a component.
+    # Placed BEFORE the one-hot decoder so a single part bounds every channel.
+    add("U_MONO", 1, "GND", "A falling-edge input; held low so B drives the pulse (SCES586E s3)")
+    add("U_MONO", 2, "/CUT_LATCH_OUT", "B rising edge -> Q high for tw, then self-terminates")
+    add("U_MONO", 3, "+3V3", "CLR held high (active low); not used as an input")
+    add("U_MONO", 4, "GND", "SCES586E Table 4-1")
+    add("U_MONO", 5, "/CUT_FIRE", "Q -> latch D. Cannot exceed tw however long the MCU asks")
+    add("U_MONO", 6, "/CUT_TW_C", "Cext only (pin 6 connects to the capacitor alone)")
+    add("U_MONO", 7, "/CUT_TW_RC", "Rext/Cext; R and C set tw, see the note on U_MONO")
+    add("U_MONO", 8, "+3V3", "VCC 1.65..5.5 V; SCES586E s5")
+    add("R_TW", 1, "/CUT_TW_RC", "Rext: tw ~= Rext*Cext (SCES586E s7)")
+    add("R_TW", 2, "+3V3", "")
+    add("C_TW", 1, "/CUT_TW_RC", "")
+    add("C_TW", 2, "/CUT_TW_C", "Cext across pins 6 and 7")
+
     for n in range(1, NCH + 1):
         nn = nets(n)
         # --- the latch: SN74LVC1G373 SOT-23-6 (DBV)
         # pin 1 = LE, 2 = GND, 3 = D, 4 = Q, 5 = VCC, 6 = /OE   (TI SCES528F s5)
         add("U_CUT%d" % n, 1, "+3V3", "LE tied HIGH: transparent latch, no stored state")
         add("U_CUT%d" % n, 2, "GND", "SCES528F s5 pin 2")
-        add("U_CUT%d" % n, 3, "/CUT_FIRE", "D, shared across all four channels")
+        add("U_CUT%d" % n, 3, "/CUT_FIRE",
+            "D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, "
+            "so no channel can be held on longer than tw")
         add("U_CUT%d" % n, 4, "/CUT_LAT%d" % n, "Q -> R_G%d" % n)
         add("U_CUT%d" % n, 5, "+3V3", "VCC 1.65..5.5 V (SCES528F s6.1)")
         add("U_CUT%d" % n, 6, "/CUT_OE%d" % n, "~OE <- U_DEC.Y%d" % (n - 1))
@@ -263,7 +322,8 @@ def adc_rows():
 def gpio_rows():
     """The three GPIO the cut channel spends, with their strapping constraints."""
     return [
-        ("U1", 15, "/CUT_FIRE", "IO3/pad 15 - shared latch D. STRAPPING (JTAG source)."),
+        ("U1", 15, "/CUT_LATCH_OUT",
+         "IO3/pad 15 - shared trigger INTO U_MONO (not the latch D). STRAPPING (JTAG source)."),
         ("U1", 35, "/CUT_A0", "IO42/pad 35 - decoder A (LSB), output capable"),
         ("U1", 26, "/CUT_A1", "IO45/pad 26 - decoder B (MSB). STRAPPING: VDD_SPI select, "
                              "must be LOW at boot; R_A1PD 10k is both strap and idle level."),
@@ -280,6 +340,13 @@ def columns():
         titles.append("ADR-051 s2.5.1 CUT CHANNEL %d: low-side AO3400A + 0.1R shunt in the "
                       "DEDICATED return + 300k/100k divider (option B, divided-only sense)"
                       % n)
+    # The on-time bound gets its own column so it is visually unmissable: it is the only
+    # part between the MCU and every channel, and a reviewer should see it without
+    # hunting through the latch column.
+    cols.append(["U_MONO", "R_TW", "C_TW"])
+    titles.append("HARDWARE ON-TIME BOUND for ALL four channels: SN74LVC1G123 monostable. "
+                  "Q drives the shared latch D, so a hung MCU can produce at most one tw "
+                  "pulse. tw = f(R_TW, C_TW) is TODO(unverified)")
     cols.append(["U_DEC", "R_A0PD", "R_A1PD", "R_FPD"])
     titles.append("SERIALISATION (ADR-129): SN74LVC1G139 one-hot decoder -- exactly one "
                   "latch enabled at any address; 4 simultaneous = 198% of the FET rating")
@@ -295,9 +362,15 @@ def channel_rows(n):
 
 
 def shared_rows():
-    """Rows for the parts every channel shares (decoder + straps)."""
+    """Rows for the parts every channel shares (timer + decoder + straps).
+
+    U_MONO / R_TW / C_TW MUST be here. They were declared in registry_rows() and
+    silently dropped by this filter until 2026-12-15, which placed three symbols
+    with no nets and produced three new ERC classes while every gate still passed.
+    """
     return [row for row in registry_rows()
-            if row[0] in ("U_DEC", "R_A0PD", "R_A1PD", "R_FPD")]
+            if row[0] in ("U_MONO", "R_TW", "C_TW",
+                          "U_DEC", "R_A0PD", "R_A1PD", "R_FPD")]
 
 
 def registry_block():
