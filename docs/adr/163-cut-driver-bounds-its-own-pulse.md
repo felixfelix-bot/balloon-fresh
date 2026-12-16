@@ -1,4 +1,4 @@
-# ADR-162 — the cut driver must bound its own pulse width in hardware
+# ADR-163 — the cut driver must bound its own pulse width in hardware
 
 **Status:** PROPOSED for v11. Supersedes the *drive shape* of ADR-051 §2.5 item 1 (its
 intent is upheld, its implementation is not) and resolves the recorded gap in

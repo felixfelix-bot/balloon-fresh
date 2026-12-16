@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/c08r4d0r/worktrees/balloon-cut-timer-independent/tracker/hardware/schematics/flight_board/v11_flight.kicad_sch")
-    (date "2026-12-16T14:58:05+0100")
+    (date "2026-12-16T15:04:19+0100")
     (tool "Eeschema 9.0.9-9.0.9~ubuntu24.04.1")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block

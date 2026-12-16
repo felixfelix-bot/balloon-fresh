@@ -30,7 +30,9 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-ADR = os.path.join(REPO, "docs", "adr", "162-cut-driver-bounds-its-own-pulse.md")
+# Renumbered 162 -> 163 on 2026-12-16: 162 is held by 162-site-c-control-interface.md
+# (ADR-162, Site C). tests/test_adr_number_allocation_across_refs.py guards that.
+ADR = os.path.join(REPO, "docs", "adr", "163-cut-driver-bounds-its-own-pulse.md")
 
 # Parts that IGNORE further trigger edges until the pulse ends. Adding a verified
 # non-retriggerable part here is the intended way to clear this test.
@@ -53,7 +55,7 @@ RETRIGGERABLE = {
 
 def adr_text():
     if not os.path.exists(ADR):
-        pytest.skip("ADR-162 is not on this branch (it lives on pr/flight-two-radio-source)")
+        pytest.skip("the cut-driver ADR is not on this branch")
     return open(ADR, encoding="utf-8").read()
 
 
