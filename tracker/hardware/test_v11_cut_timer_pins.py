@@ -59,3 +59,16 @@ def test_description_still_claims_the_held_high_bound():
     text = monostable_description().lower()
     assert "held" in text or "stuck" in text, (
         "a held-high input IS bounded by this part and that must stay claimed")
+
+
+def test_registry_notes_do_not_promise_an_unbounded_bound():
+    """The same false claim lived on all four latch D-pin notes, not just the part blurb.
+
+    A reviewer who reads the PIN comment rather than the component description gets the
+    same wrong safety property. Fixing one copy and leaving four is how a correction rots.
+    """
+    src = open(BUILDER, encoding="utf-8").read()
+    assert "no channel can be held on longer than tw" not in src, (
+        "the latch D-pin note still promises a bound the retriggerable part cannot give")
+    assert "PARTIAL bound only" in src, (
+        "the pin note must state that only the held-high case is bounded")

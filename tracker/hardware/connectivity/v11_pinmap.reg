@@ -497,7 +497,7 @@ U_ADC1.7  /CUT_ADC4  # AIN3 = cut-sense wing 4 (scope item 3)
 # --- CUT CHANNEL 1: latch + FET + shunt + divider + 2-conductor loop
 U_CUT1.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT1.2  GND  # SCES528F s5 pin 2
-U_CUT1.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT1.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3. PARTIAL bound only: a HELD-HIGH U_MONO input ends after one tw, but a TOGGLING one retriggers (SCES586E: up to 100% duty), so 'never longer than tw' is NOT true for a reset-loop or retry driver
 U_CUT1.4  /CUT_LAT1  # Q -> R_G1
 U_CUT1.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT1.6  /CUT_OE1  # ~OE <- U_DEC.Y0
@@ -526,7 +526,7 @@ J_HT1.2  /CUT_HEAT_RET1  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 2: latch + FET + shunt + divider + 2-conductor loop
 U_CUT2.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT2.2  GND  # SCES528F s5 pin 2
-U_CUT2.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT2.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3. PARTIAL bound only: a HELD-HIGH U_MONO input ends after one tw, but a TOGGLING one retriggers (SCES586E: up to 100% duty), so 'never longer than tw' is NOT true for a reset-loop or retry driver
 U_CUT2.4  /CUT_LAT2  # Q -> R_G2
 U_CUT2.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT2.6  /CUT_OE2  # ~OE <- U_DEC.Y1
@@ -555,7 +555,7 @@ J_HT2.2  /CUT_HEAT_RET2  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 3: latch + FET + shunt + divider + 2-conductor loop
 U_CUT3.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT3.2  GND  # SCES528F s5 pin 2
-U_CUT3.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT3.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3. PARTIAL bound only: a HELD-HIGH U_MONO input ends after one tw, but a TOGGLING one retriggers (SCES586E: up to 100% duty), so 'never longer than tw' is NOT true for a reset-loop or retry driver
 U_CUT3.4  /CUT_LAT3  # Q -> R_G3
 U_CUT3.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT3.6  /CUT_OE3  # ~OE <- U_DEC.Y2
@@ -584,7 +584,7 @@ J_HT3.2  /CUT_HEAT_RET3  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 4: latch + FET + shunt + divider + 2-conductor loop
 U_CUT4.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT4.2  GND  # SCES528F s5 pin 2
-U_CUT4.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT4.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3. PARTIAL bound only: a HELD-HIGH U_MONO input ends after one tw, but a TOGGLING one retriggers (SCES586E: up to 100% duty), so 'never longer than tw' is NOT true for a reset-loop or retry driver
 U_CUT4.4  /CUT_LAT4  # Q -> R_G4
 U_CUT4.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT4.6  /CUT_OE4  # ~OE <- U_DEC.Y3

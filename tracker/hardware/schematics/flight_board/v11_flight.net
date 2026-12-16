@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/schematics/flight_board/v11_flight.kicad_sch")
-    (date "2026-12-16T11:42:41+0100")
+    (date "2026-12-16T11:44:21+0100")
     (tool "Eeschema 9.0.9-9.0.9~ubuntu24.04.1")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -10,7 +10,7 @@
         (rev "v11-design-intent-NOT-FAB-READY")
         (date "2026-11-10")
         (source "v11_flight.kicad_sch")
-        (comment (number "1") (value "DESIGN-INTENT schematic. NOT FAB READY: unrouted, and D_BP1..4 top-face placement (ADR-146) unresolved. Pin-level connectivity from connectivity/v11_pinmap.reg sha256 7823e95ebdaecce4d8f88369555beb71; NOT derived from a PCB - no v11 PCB exists. Unassigned pins are drawn floating and listed as TODO(unverified)."))
+        (comment (number "1") (value "DESIGN-INTENT schematic. NOT FAB READY: unrouted, and D_BP1..4 top-face placement (ADR-146) unresolved. Pin-level connectivity from connectivity/v11_pinmap.reg sha256 c007507b2a8623a0567680b0c7827504; NOT derived from a PCB - no v11 PCB exists. Unassigned pins are drawn floating and listed as TODO(unverified)."))
         (comment (number "2") (value ""))
         (comment (number "3") (value ""))
         (comment (number "4") (value ""))

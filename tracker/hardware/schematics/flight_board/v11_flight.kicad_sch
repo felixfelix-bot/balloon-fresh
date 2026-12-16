@@ -9,7 +9,7 @@
 		(date "2026-11-10")
 		(rev "v11-design-intent-NOT-FAB-READY")
 		(company "Balloon Relay")
-		(comment 1 "DESIGN-INTENT schematic. NOT FAB READY: unrouted, and D_BP1..4 top-face placement (ADR-146) unresolved. Pin-level connectivity from connectivity/v11_pinmap.reg sha256 7823e95ebdaecce4d8f88369555beb71; NOT derived from a PCB - no v11 PCB exists. Unassigned pins are drawn floating and listed as TODO(unverified).")
+		(comment 1 "DESIGN-INTENT schematic. NOT FAB READY: unrouted, and D_BP1..4 top-face placement (ADR-146) unresolved. Pin-level connectivity from connectivity/v11_pinmap.reg sha256 c007507b2a8623a0567680b0c7827504; NOT derived from a PCB - no v11 PCB exists. Unassigned pins are drawn floating and listed as TODO(unverified).")
 	)
 	(lib_symbols
 (symbol "balloon_flight_v11:F33_2G4"
@@ -6432,7 +6432,7 @@
 			(justify left bottom)
 		)
 		(uuid "7476595f-179b-551e-8dff-e1511466eba3")
-	)	(text "SOURCE OF TRUTH (pins): tracker/hardware/connectivity/v11_pinmap.reg   sha256 7823e95ebdaecce4   (94 net(s), 51 UNASSIGNED pin(s)).   CHANNEL MAP: tracker/hardware/v11_analog_channels.json"
+	)	(text "SOURCE OF TRUTH (pins): tracker/hardware/connectivity/v11_pinmap.reg   sha256 c007507b2a8623a0   (94 net(s), 51 UNASSIGNED pin(s)).   CHANNEL MAP: tracker/hardware/v11_analog_channels.json"
 		(exclude_from_sim no)
 		(at 30.48 24.13 0)
 		(effects

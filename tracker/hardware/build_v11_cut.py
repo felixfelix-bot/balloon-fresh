@@ -253,8 +253,10 @@ def registry_rows():
         add("U_CUT%d" % n, 1, "+3V3", "LE tied HIGH: transparent latch, no stored state")
         add("U_CUT%d" % n, 2, "GND", "SCES528F s5 pin 2")
         add("U_CUT%d" % n, 3, "/CUT_FIRE",
-            "D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, "
-            "so no channel can be held on longer than tw")
+            "D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3. "
+            "PARTIAL bound only: a HELD-HIGH U_MONO input ends after one tw, but a "
+            "TOGGLING one retriggers (SCES586E: up to 100% duty), so 'never longer "
+            "than tw' is NOT true for a reset-loop or retry driver")
         add("U_CUT%d" % n, 4, "/CUT_LAT%d" % n, "Q -> R_G%d" % n)
         add("U_CUT%d" % n, 5, "+3V3", "VCC 1.65..5.5 V (SCES528F s6.1)")
         add("U_CUT%d" % n, 6, "/CUT_OE%d" % n, "~OE <- U_DEC.Y%d" % (n - 1))
