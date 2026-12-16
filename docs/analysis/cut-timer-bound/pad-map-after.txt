@@ -1,0 +1,131 @@
+NOTE: C4: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C10: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_ADC1: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_ADC2: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_BULK: C_1206_3216Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_CAP1: CP_Radial_D10.0mm_P5.00mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_CAP2: CP_Radial_D10.0mm_P5.00mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_DIV1: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_HF: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_MON: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_MONO: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SNS1: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SNS2: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SNS3: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SNS4: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SOL1: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SOL2: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: C_SOL3: C_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D1: D_SOD-123 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_BP1: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_BP2: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_BP3: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_BP4: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_HUB1: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: D_HUB2: D_SMA has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_HT1: PinHeader_1x02_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_HT2: PinHeader_1x02_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_HT3: PinHeader_1x02_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_HT4: PinHeader_1x02_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_HUB_PV: PinHeader_1x05_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_PROG: PinHeader_1x06_P2.54mm_Vertical has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_VCC: SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_W1: Wing_Tab_4P has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_W2: Wing_Tab_4P has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_W3: Wing_Tab_4P has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: J_W4: Wing_Tab_4P has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: Q_CUT1: SOT-23 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: Q_CUT2: SOT-23 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: Q_CUT3: SOT-23 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: Q_CUT4: SOT-23 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_A0PD: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_A1PD: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_BAL1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_BAL2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_DIV1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_DIV2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_F1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_FPD: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_G1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_G2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_G3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_G4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_GPD1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_GPD2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_GPD3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_GPD4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_MDIV1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_MDIV2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_MON1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_MON2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PROT1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PROT2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PROT3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PROT4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PU1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_PU2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SET: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SH1: R_2512_6332Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SH2: R_2512_6332Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SH3: R_2512_6332Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SH4: R_2512_6332Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNS1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNS2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNS3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNS4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSA1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSA2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSA3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSA4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSB1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSB2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSB3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SNSB4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL1: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL2: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL3: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL4: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL5: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_SOL6: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: R_TRIGPD: R_0402_1005Metric has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U1: ESP32-S3-WROOM-1U has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U2: LoRa2021F33_2G4 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U3 pad 13 (VTCXO output) carries '/VTCXO_VNTC': an external TCXO load, which needs its own recorded decision
+NOTE: U3 pad 10 (RF) deliberately open: ADR-137: the antenna attaches at the module; no RF copper on this laminate
+NOTE: U3 pad 16 (SIGNAL) deliberately open: DIO8 unused by the chosen interface; firmware configures it NONE/Hi-Z
+NOTE: U3 pad 17 (SIGNAL) deliberately open: DIO7 unused by the chosen interface; firmware configures it NONE/Hi-Z
+NOTE: U3 pad 9 (RF) deliberately open: ADR-137: the antenna attaches at the module; no RF copper on this laminate
+NOTE: U5: ublox_MAX has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U6: LGA-8_3x5mm_P1.25mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U7: SOT-23-5 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_ADC1: VSSOP-10_3x3mm_P0.5mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_ADC2: VSSOP-10_3x3mm_P0.5mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_C pad 13 (VTCXO output) carries '/VTCXO_VNTC': an external TCXO load, which needs its own recorded decision
+NOTE: U_C pad 10 (RF) deliberately open: ADR-137: the antenna attaches at the module; no RF copper on this laminate
+NOTE: U_C pad 16 (SIGNAL) deliberately open: DIO8 unused by the chosen interface; firmware configures it NONE/Hi-Z
+NOTE: U_C pad 17 (SIGNAL) deliberately open: DIO7 unused by the chosen interface; firmware configures it NONE/Hi-Z
+NOTE: U_C pad 9 (RF) deliberately open: ADR-137: the antenna attaches at the module; no RF copper on this laminate
+NOTE: U_CUT1: SOT-23-6 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_CUT2: SOT-23-6 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_CUT3: SOT-23-6 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_CUT4: SOT-23-6 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_DEC: VSSOP-8_2.3x2mm_P0.5mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_HUB_CVT: VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_LORA1280: LoRa1280 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+NOTE: U_MONO: LTC_S6_05-08-1636 has NO transcribed pad-function table -- resolution and pad existence only, function NOT checked
+FAIL: R_SH1: net 'GND' names pad '3', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH1: net 'GND' names pad '4', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH2: net 'GND' names pad '3', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH2: net 'GND' names pad '4', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH3: net 'GND' names pad '3', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH3: net 'GND' names pad '4', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH4: net 'GND' names pad '3', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: R_SH4: net 'GND' names pad '4', which DOES NOT EXIST in /usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod (numbered pads 1-2, 2 distinct)
+FAIL: U3: 14 pads assigned, the datasheet-derived design requires exactly 13
+FAIL: U_C: 14 pads assigned, the datasheet-derived design requires exactly 13
+FAIL: net '/VTCXO_VNTC' carries TWO OR MORE regulator OUTPUTS (U3.13, U_C.13); outputs must not be tied together -- this is not a load, and the lower output sinks the other's current
+FAIL: net '/U_C_BUSY' is a control net but carries one node (U_C.7) and no MCU endpoint: it leaves the module and stops, so that pad cannot be driven or read. Control nets in this design are driven by U1; a documented stub is still an unwired radio
+FAIL: net '/U_C_CS_N' is a control net but carries one node (U_C.6) and no MCU endpoint: it leaves the module and stops, so that pad cannot be driven or read. Control nets in this design are driven by U1; a documented stub is still an unwired radio
+FAIL: net '/U_C_IRQ' is a control net but carries one node (U_C.15) and no MCU endpoint: it leaves the module and stops, so that pad cannot be driven or read. Control nets in this design are driven by U1; a documented stub is still an unwired radio
+FAIL: net '/U_C_RESET_N' is a control net but carries one node (U_C.14) and no MCU endpoint: it leaves the module and stops, so that pad cannot be driven or read. Control nets in this design are driven by U1; a documented stub is still an unwired radio
+netlist-pad-map: FAIL: 107 components, 379 connected nodes, 15 defects; resolution/existence/module function only, NOT ERC/DRC/parity
