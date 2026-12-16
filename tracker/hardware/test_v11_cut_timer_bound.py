@@ -26,7 +26,7 @@ NET = os.path.join(HERE, "schematics", "flight_board", "v11_flight.net")
 sys.path.insert(0, HERE)
 import build_v11_cut as C  # noqa: E402
 
-TIMER_REFS = ("U_MONO", "R_TW", "C_TW")
+TIMER_REFS = ("U_MONO", "R_SET", "R_MDIV1", "R_MDIV2", "C_MONO")
 
 
 def declared_timer_pins():
@@ -36,9 +36,9 @@ def declared_timer_pins():
 
 def test_g16_1_declares_the_expected_timer_pins():
     pins = declared_timer_pins()
-    assert len(pins) == 12, "expected 12 declared timer pins, got %d: %s" % (
+    assert len(pins) == 14, "expected 14 declared timer pins, got %d: %s" % (
         len(pins), sorted(pins))
-    for ref, count in (("U_MONO", 8), ("R_TW", 2), ("C_TW", 2)):
+    for ref, count in (("U_MONO", 6), ("R_SET", 2), ("R_MDIV1", 2), ("R_MDIV2", 2), ("C_MONO", 2)):
         got = {p for (r, p) in pins if r == ref}
         assert len(got) == count, "%s declared %d pins, expected %d" % (
             ref, len(got), count)
@@ -99,10 +99,10 @@ def test_g16_4_the_netlist_shows_the_timer_in_the_chain():
     trigger = nodes_of("/CUT_LATCH_OUT")
     fire = nodes_of("/CUT_FIRE")
     assert ("U1", "15") in trigger, "MCU pad 15 not on /CUT_LATCH_OUT: %s" % trigger
-    assert ("U_MONO", "2") in trigger, (
+    assert ("U_MONO", "1") in trigger, (
         "U_MONO.2 is not on /CUT_LATCH_OUT, so the timer is not in the chain: %s"
         % trigger)
-    assert ("U_MONO", "5") in fire, (
+    assert ("U_MONO", "6") in fire, (
         "U_MONO.5 is not driving /CUT_FIRE, so the latch D is still fed by the raw "
         "MCU pin: %s" % fire)
     latches = {r for (r, p) in fire if r.startswith("U_CUT")}

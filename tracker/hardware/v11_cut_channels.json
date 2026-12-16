@@ -343,7 +343,7 @@
   "Latch IOZ max 5 uA across the 100 k gate pull-down is 0.5 V against Vgs(th) min 0.65 V: 0.15 V of margin. A 10 k pull-down fixes it and is not applied.",
   "ADS1115 input impedance at FSR +/-4.096 V is 15 Mohm DIFFERENTIAL, TYP ONLY (SBAS444E s5.5). The 751 kohm source impedance gives a 4.77 % gain error that is systematic and calibratable but NOT bounded by any guaranteed limit.",
   "No series arming gate exists (ADR-051 s2.5.1). GPIO budget, not oversight.",
-  "RESOLVED IN TOPOLOGY, NOT IN VALUE: the hardware on-time bound now exists -- U_MONO (SN74LVC1G123) drives the shared latch D, so a hung MCU holding /CUT_LATCH_OUT high produces at most one tw pulse per edge instead of an indefinite one. tw = f(R_TW, C_TW) is still TODO(unverified) because the heater's required cut duration is not established, so the SAFETY ARGUMENT (a bound exists) is closed while the NUMBER is not.",
+  "LTC6993-1 bounds each nominally configured pulse (DIVCODE5, 336k 1%: 220.201ms nominal, 211.459..229.075ms published-limit arithmetic). Safety OPEN: aggregate re-fire, absent arming gate, SET open/ISET<500nA remain unbounded. Single R_SET does not implement the proposed parallel-leg mitigation.",
   "Nothing is qualified below -40 C. SBAS444E, the AO3400A and the LVC parts are all specified to -40 C or -55 C, against a -60 C ambient cold case.",
   "The two-conductor mechanical interface does not exist on the 4-land wing tab. J_HT1..4 are schematic stand-ins with no established current rating.",
   "The 2.59 J energy target rests on TODO(unverified) thermophysical constants in wing-jettison s3.2.",

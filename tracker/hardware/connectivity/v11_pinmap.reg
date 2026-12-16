@@ -497,7 +497,7 @@ U_ADC1.7  /CUT_ADC4  # AIN3 = cut-sense wing 4 (scope item 3)
 # --- CUT CHANNEL 1: latch + FET + shunt + divider + 2-conductor loop
 U_CUT1.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT1.2  GND  # SCES528F s5 pin 2
-U_CUT1.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT1.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, per-pulse bound only; SET faults and aggregate re-fire remain open
 U_CUT1.4  /CUT_LAT1  # Q -> R_G1
 U_CUT1.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT1.6  /CUT_OE1  # ~OE <- U_DEC.Y0
@@ -526,7 +526,7 @@ J_HT1.2  /CUT_HEAT_RET1  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 2: latch + FET + shunt + divider + 2-conductor loop
 U_CUT2.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT2.2  GND  # SCES528F s5 pin 2
-U_CUT2.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT2.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, per-pulse bound only; SET faults and aggregate re-fire remain open
 U_CUT2.4  /CUT_LAT2  # Q -> R_G2
 U_CUT2.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT2.6  /CUT_OE2  # ~OE <- U_DEC.Y1
@@ -555,7 +555,7 @@ J_HT2.2  /CUT_HEAT_RET2  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 3: latch + FET + shunt + divider + 2-conductor loop
 U_CUT3.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT3.2  GND  # SCES528F s5 pin 2
-U_CUT3.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT3.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, per-pulse bound only; SET faults and aggregate re-fire remain open
 U_CUT3.4  /CUT_LAT3  # Q -> R_G3
 U_CUT3.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT3.6  /CUT_OE3  # ~OE <- U_DEC.Y2
@@ -584,7 +584,7 @@ J_HT3.2  /CUT_HEAT_RET3  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 4: latch + FET + shunt + divider + 2-conductor loop
 U_CUT4.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT4.2  GND  # SCES528F s5 pin 2
-U_CUT4.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
+U_CUT4.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, per-pulse bound only; SET faults and aggregate re-fire remain open
 U_CUT4.4  /CUT_LAT4  # Q -> R_G4
 U_CUT4.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT4.6  /CUT_OE4  # ~OE <- U_DEC.Y3
@@ -611,18 +611,20 @@ J_HT4.1  /VSCAP  # heater DRIVE conductor
 J_HT4.2  /CUT_HEAT_RET4  # dedicated heater RETURN conductor
 
 # --- SERIALISATION: one-hot decoder, exactly one latch enabled at any address
-U_MONO.1  GND  # A falling-edge input; held low so B drives the pulse (SCES586E s3)
-U_MONO.2  /CUT_LATCH_OUT  # B rising edge -> Q high for tw, then self-terminates
-U_MONO.3  +3V3  # CLR held high (active low); not used as an input
-U_MONO.4  GND  # SCES586E Table 4-1
-U_MONO.5  /CUT_FIRE  # Q -> latch D. Cannot exceed tw however long the MCU asks
-U_MONO.6  /CUT_TW_C  # Cext only (pin 6 connects to the capacitor alone)
-U_MONO.7  /CUT_TW_RC  # Rext/Cext; R and C set tw, see the note on U_MONO
-U_MONO.8  +3V3  # VCC 1.65..5.5 V; SCES586E s5
-R_TW.1  /CUT_TW_RC  # Rext: tw ~= Rext*Cext (SCES586E s7)
-R_TW.2  +3V3
-C_TW.1  /CUT_TW_RC
-C_TW.2  /CUT_TW_C  # Cext across pins 6 and 7
+U_MONO.1  /CUT_LATCH_OUT  # TRIG rising-edge, non-retriggerable -1
+U_MONO.2  GND  # GND
+U_MONO.3  /CUT_SET  # SET
+U_MONO.4  /CUT_DIV  # DIVCODE 5, NDIV 32768, POL 0
+U_MONO.5  +3V3  # V+
+U_MONO.6  /CUT_FIRE  # OUT -> shared latch D
+R_SET.1  /CUT_SET  # LTC6993 Rev F pp10-13
+R_SET.2  GND
+R_MDIV1.1  +3V3  # LTC6993 Rev F pp10-13
+R_MDIV1.2  /CUT_DIV
+R_MDIV2.1  /CUT_DIV  # LTC6993 Rev F pp10-13
+R_MDIV2.2  GND
+C_MONO.1  +3V3  # LTC6993 Rev F pp10-13
+C_MONO.2  GND
 U_DEC.1  /CUT_A0  # A (LSB)
 U_DEC.2  /CUT_A1  # B (MSB)
 U_DEC.4  GND  # SCES602E s5

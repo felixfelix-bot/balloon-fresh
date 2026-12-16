@@ -32,7 +32,7 @@ def monostable_description():
     """The U_MONO component's description string, straight from the generator."""
     src = open(BUILDER, encoding="utf-8").read()
     start = src.index('("U_MONO"')
-    end = src.index('("R_TW"', start)
+    end = src.index('("R_SET"', start)
     block = src[start:end]
     return " ".join(re.findall(r'"([^"]*)"', block))
 

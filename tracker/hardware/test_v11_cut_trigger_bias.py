@@ -44,7 +44,7 @@ def test_the_trigger_net_reaches_the_mcu_and_the_timer():
     """Premise: if the trigger is not this net, the rest of this file measures nothing."""
     on = pins_on(TRIGGER_NET)
     assert ("U1", "15") in on, "MCU pad 15 is no longer on %s: %s" % (TRIGGER_NET, on)
-    assert ("U_MONO", "2") in on, "timer input is no longer on %s: %s" % (TRIGGER_NET, on)
+    assert ("U_MONO", "1") in on, "timer input is no longer on %s: %s" % (TRIGGER_NET, on)
 
 
 def test_the_trigger_net_has_an_external_pull_down_to_ground():

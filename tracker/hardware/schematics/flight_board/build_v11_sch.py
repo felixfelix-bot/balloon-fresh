@@ -286,30 +286,15 @@ def v11_emit():
         # because the v11 fp-lib-table re-declares the v9 library for that reason.
         custom[newkey] = body
 
-    # --- SN74LVC1G123: a single-unit symbol, built here on purpose.
-    # The stock `74xGxx:74LVC1G123` splits VCC/GND onto a SECOND unit. Nothing in
-    # this generator places more than one unit, so placing the stock symbol gives
-    # ERC `missing_unit` + `missing_power_pin` and a part with no supply pins --
-    # measured 2026-12-16. Rather than teach the whole emitter about multi-unit
-    # placement, build the part as one unit from the datasheet's own pin table.
-    # Pin functions from TI SCES586E Table 4-1 (Rev E), read directly:
-    #   1 A (Schmitt input)  2 B (Schmitt input)  3 ~CLR  4 GND
-    #   5 Q  6 Cext  7 Rext/Cext  8 VCC
-    custom[V11_LIBNAME + ":SN74LVC1G123"] = B._v9_symbol(
-        V11_LIBNAME, "SN74LVC1G123", "SN74LVC1G123DCUR",
-        "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
-        "Single RETRIGGERABLE monostable multivibrator with Schmitt-trigger "
-        "inputs. PARTIAL on-time bound for the v11 cut channels: a HELD-HIGH B "
-        "presents no edge, so Q falls after one tw; but a TOGGLING B retriggers "
-        "(TI SCES586E Rev E: 'Retriggerable for Very Long Output Pulses, Up to "
-        "100% Duty Cycle'), so this does NOT bound a reset-loop or retry driver. "
-        "ADR-162 requires a non-retriggerable part for that case. Body size "
-        "2.30 x 2.00 mm for the DCU (VSSOP-8) package.",
-        "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf",
-        [("1", "A", "input"), ("2", "B", "input"), ("3", "~{CLR}", "input"),
-         ("4", "GND", "power_in"), ("5", "Q", "output"),
-         ("6", "CEXT", "passive"), ("7", "REXT_CEXT", "passive"),
-         ("8", "VCC", "power_in")])
+    # Rev F pp2/10 S6 pin functions; Table 2 p14 selects rising non-retriggerable -1.
+    custom[V11_LIBNAME + ":LTC6993-1"] = B._v9_symbol(
+        V11_LIBNAME, "LTC6993-1", "LTC6993HS6-1",
+        "balloon_flight_v11:LTC_S6_05-08-1636",
+        "NON-retriggerable one shot, S6. DIVCODE 5. Safety OPEN.",
+        "https://www.analog.com/media/en/technical-documentation/data-sheets/ltc6993-6993-1-6993-2-6993-3-6993-4.pdf",
+        [("1", "TRIG", "input"), ("2", "GND", "power_in"),
+         ("3", "SET", "passive"), ("4", "DIV", "input"),
+         ("5", "V+", "power_in"), ("6", "OUT", "output")])
 
     lib_blocks = dict(custom)
     for (ref, lib_id, value, footprint, dnp, note) in comps:

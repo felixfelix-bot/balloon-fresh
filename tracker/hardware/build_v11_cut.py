@@ -21,9 +21,7 @@ was rejected on arithmetic, not on taste; see "architecture_decision" in the JSO
 WHAT THIS DELIBERATELY DOES NOT DO, because the record says it cannot be claimed:
   * no series arming gate (ADR-051 s2.5.1) -- the GPIO budget is 3, all three are used
   * no series arming gate -- still absent, GPIO budget (see above)
-  * NO LONGER TRUE, kept honest: the hardware on-time bound is now PRESENT (U_MONO,
-    SN74LVC1G123). A hung MCU holding /CUT_LATCH_OUT high produces at most one tw pulse.
-    tw itself is TODO(unverified) until the heater cut duration is established.
+  * LTC6993-1 bounds a configured pulse, not aggregate re-fire or SET-open faults.
   * no powered-off input protection claim for the ADS1115
 Those are listed as UNQUALIFIED, not quietly satisfied by a hopeful part choice.
 
@@ -90,41 +88,24 @@ def components():
     sr = r["serialisation"]
     comps = []
 
-    # The hardware on-time bound, one part for all four channels. Placed before the
-    # decoder so no channel can bypass it. tw is set by R_TW/C_TW and is deliberately NOT
-    # stated as a number here: the cut pulse length is a thermal/mechanical requirement
-    # this file does not own, and inventing one would be the same defect as inventing a
-    # pin. The values are recorded as TODO(unverified) against the heater qualification.
+    # LTC6993 Rev F: S6 pinout pp2/10, divider Table 1 p13, variant Table 2 p14.
     comps += [
-        ("U_MONO", "balloon_flight_v11:SN74LVC1G123", "SN74LVC1G123DCUR",
-         FP_MONO, False,
-         "HARDWARE ON-TIME BOUND for all four cut channels. TI SCES586E Rev E: "
-         "RETRIGGERABLE monostable, glitch-free power-up reset, overriding CLR. Its Q "
-         "drives the shared latch D. PARTIAL BOUND -- state it exactly: a HELD-HIGH "
-         "/CUT_LATCH_OUT presents no new edge, so Q falls after one tw and the channel "
-         "is de-energised; but a TOGGLING input (a reset loop, a firmware retry) "
-         "retriggers, and the datasheet rates the part 'Retriggerable for Very Long "
-         "Output Pulses, Up to 100% Duty Cycle'. So this closes the hung-pin case and "
-         "does NOT close the toggling-MCU case. ADR-162 requires a non-retriggerable "
-         "part for that reason; this part is a partial mitigation, not compliance. "
-         "tw = f(R_TW, C_TW) is TODO(unverified): the heater's required cut duration is "
-         "not established in this file, and a made-up value here would be a fabricated "
-         "safety limit. Q is guaranteed LOW at power-up, which also improves on the "
-         "latch's unqualified power-up state."),
+        ("U_MONO", "balloon_flight_v11:LTC6993-1", "LTC6993HS6-1",
+         "balloon_flight_v11:LTC_S6_05-08-1636", False,
+         "NON-retriggerable, rising-edge; DIVCODE 5, NDIV 32768, POL 0. "
+         "R_SET 336k 1%: 220.201 ms nominal; 211.459..229.075 ms with +/-3% IC. "
+         "Held-high TRIG gives one pulse; toggling can re-fire after completion. "
+         "Arming gate absent; SET open/ISET<500nA can run indefinitely. Safety OPEN."),
         ("R_TRIGPD", "Device:R", "100k", FP_R0402, False,
-         "Pull-down on the timer's TRIGGER input (/CUT_LATCH_OUT). Added 2026-12-16: the "
-         "input had NO bias at all, while the OUTPUT had R_FPD -- so with the MCU high-Z "
-         "(reset, deep sleep, GPIO fault, before firmware configures the pad) the trigger "
-         "level was undefined. On a retriggerable monostable that is exactly the toggling "
-         "case noise can drive, and the cut is irreversible. The MCU pin is the only other "
-         "thing on this net, so this resistor defines the level whenever the MCU is absent. "
-         "100 k matches R_FPD for loading symmetry; its adequacy against the timer's input "
-         "leakage is TODO(unverified) until that datasheet figure is transcribed."),
-        ("R_TW", "Device:R", "TODO(unverified)", FP_R0402, False,
-         "Rext for U_MONO. Value follows the heater cut-duration requirement, which is not "
-         "yet established; deliberately not guessed."),
-        ("C_TW", "Device:C", "TODO(unverified)", FP_C0402, False,
-         "Cext for U_MONO. Same reason as R_TW."),
+         "Trigger bias when MCU high-Z; separate from output pull-down."),
+        ("R_SET", "Device:R", "336k 1%", FP_R0402, False,
+         "SET to GND; Rev F p10/12. Single resistor: open SET remains unbounded."),
+        ("R_MDIV1", "Device:R", "1M 1%", FP_R0402, False,
+         "V+ to DIV, Table 1 R1 E96. DIVCODE 5, not 6."),
+        ("R_MDIV2", "Device:R", "523k 1%", FP_R0402, False,
+         "DIV to GND, Table 1 R2 E96. NDIV 32768, positive pulse."),
+        ("C_MONO", "Device:C", "100n", FP_C0402, False,
+         "Local V+ bypass to GND required by Rev F p10."),
     ]
 
     for n in range(1, NCH + 1):
@@ -234,26 +215,18 @@ def registry_rows():
     def add(ref, pin, net, note):
         rows.append((ref, str(pin), net, note))
 
-    # --- HARDWARE ON-TIME BOUND: SN74LVC1G123 monostable, ONE for all four channels.
-    # WHY THE TIME LIMIT LIVES HERE, IN HARDWARE: /CUT_FIRE is pulled down, so an ABSENT
-    # MCU is already safe. The uncovered case is a HUNG MCU that holds it high -- nothing
-    # in the previous topology ended that pulse, and the record said so:
-    # "No hardware on-time bound. A hung MCU holding /CUT_FIRE high energises one channel
-    # indefinitely" (v11_cut_channels.json, unqualified[]). A firmware watchdog cannot fix
-    # a hung CPU, and this is a hot wire, so the bound has to be a component.
-    # Placed BEFORE the one-hot decoder so a single part bounds every channel.
-    add("U_MONO", 1, "GND", "A falling-edge input; held low so B drives the pulse (SCES586E s3)")
-    add("U_MONO", 2, "/CUT_LATCH_OUT", "B rising edge -> Q high for tw, then self-terminates")
-    add("U_MONO", 3, "+3V3", "CLR held high (active low); not used as an input")
-    add("U_MONO", 4, "GND", "SCES586E Table 4-1")
-    add("U_MONO", 5, "/CUT_FIRE", "Q -> latch D. Cannot exceed tw however long the MCU asks")
-    add("U_MONO", 6, "/CUT_TW_C", "Cext only (pin 6 connects to the capacitor alone)")
-    add("U_MONO", 7, "/CUT_TW_RC", "Rext/Cext; R and C set tw, see the note on U_MONO")
-    add("U_MONO", 8, "+3V3", "VCC 1.65..5.5 V; SCES586E s5")
-    add("R_TW", 1, "/CUT_TW_RC", "Rext: tw ~= Rext*Cext (SCES586E s7)")
-    add("R_TW", 2, "+3V3", "")
-    add("C_TW", 1, "/CUT_TW_RC", "")
-    add("C_TW", 2, "/CUT_TW_C", "Cext across pins 6 and 7")
+    # S6 has six functional pins, no CLR, unused input or exposed pad (Rev F p2/10).
+    for pin, net, note in [
+        (1, "/CUT_LATCH_OUT", "TRIG rising-edge, non-retriggerable -1"),
+        (2, "GND", "GND"), (3, "/CUT_SET", "SET"),
+        (4, "/CUT_DIV", "DIVCODE 5, NDIV 32768, POL 0"),
+        (5, "+3V3", "V+"), (6, "/CUT_FIRE", "OUT -> shared latch D")]:
+        add("U_MONO", pin, net, note)
+    for ref, first, second in [
+        ("R_SET", "/CUT_SET", "GND"), ("R_MDIV1", "+3V3", "/CUT_DIV"),
+        ("R_MDIV2", "/CUT_DIV", "GND"), ("C_MONO", "+3V3", "GND")]:
+        add(ref, 1, first, "LTC6993 Rev F pp10-13")
+        add(ref, 2, second, "")
 
     for n in range(1, NCH + 1):
         nn = nets(n)
@@ -263,7 +236,7 @@ def registry_rows():
         add("U_CUT%d" % n, 2, "GND", "SCES528F s5 pin 2")
         add("U_CUT%d" % n, 3, "/CUT_FIRE",
             "D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, "
-            "so no channel can be held on longer than tw")
+            "per-pulse bound only; SET faults and aggregate re-fire remain open")
         add("U_CUT%d" % n, 4, "/CUT_LAT%d" % n, "Q -> R_G%d" % n)
         add("U_CUT%d" % n, 5, "+3V3", "VCC 1.65..5.5 V (SCES528F s6.1)")
         add("U_CUT%d" % n, 6, "/CUT_OE%d" % n, "~OE <- U_DEC.Y%d" % (n - 1))
@@ -356,10 +329,8 @@ def columns():
     # The on-time bound gets its own column so it is visually unmissable: it is the only
     # part between the MCU and every channel, and a reviewer should see it without
     # hunting through the latch column.
-    cols.append(["U_MONO", "R_TW", "C_TW"])
-    titles.append("HARDWARE ON-TIME BOUND for ALL four channels: SN74LVC1G123 monostable. "
-                  "Q drives the shared latch D, so a hung MCU can produce at most one tw "
-                  "pulse. tw = f(R_TW, C_TW) is TODO(unverified)")
+    cols.append(["U_MONO", "R_SET", "R_MDIV1", "R_MDIV2", "C_MONO"])
+    titles.append("LTC6993-1: DIVCODE 5 / NDIV 32768 / 336k. Safety OPEN.")
     cols.append(["U_DEC", "R_A0PD", "R_A1PD", "R_FPD", "R_TRIGPD"])
     titles.append("SERIALISATION (ADR-129): SN74LVC1G139 one-hot decoder -- exactly one "
                   "latch enabled at any address; 4 simultaneous = 198% of the FET rating")
@@ -382,7 +353,7 @@ def shared_rows():
     with no nets and produced three new ERC classes while every gate still passed.
     """
     return [row for row in registry_rows()
-            if row[0] in ("U_MONO", "R_TW", "C_TW", "R_TRIGPD",
+            if row[0] in ("U_MONO", "R_SET", "R_MDIV1", "R_MDIV2", "C_MONO", "R_TRIGPD",
                           "U_DEC", "R_A0PD", "R_A1PD", "R_FPD")]
 
 
