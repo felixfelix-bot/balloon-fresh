@@ -111,6 +111,15 @@ def components():
          "not established in this file, and a made-up value here would be a fabricated "
          "safety limit. Q is guaranteed LOW at power-up, which also improves on the "
          "latch's unqualified power-up state."),
+        ("R_TRIGPD", "Device:R", "100k", FP_R0402, False,
+         "Pull-down on the timer's TRIGGER input (/CUT_LATCH_OUT). Added 2026-12-16: the "
+         "input had NO bias at all, while the OUTPUT had R_FPD -- so with the MCU high-Z "
+         "(reset, deep sleep, GPIO fault, before firmware configures the pad) the trigger "
+         "level was undefined. On a retriggerable monostable that is exactly the toggling "
+         "case noise can drive, and the cut is irreversible. The MCU pin is the only other "
+         "thing on this net, so this resistor defines the level whenever the MCU is absent. "
+         "100 k matches R_FPD for loading symmetry; its adequacy against the timer's input "
+         "leakage is TODO(unverified) until that datasheet figure is transcribed."),
         ("R_TW", "Device:R", "TODO(unverified)", FP_R0402, False,
          "Rext for U_MONO. Value follows the heater cut-duration requirement, which is not "
          "yet established; deliberately not guessed."),
@@ -302,8 +311,12 @@ def registry_rows():
     add("R_A0PD", 2, "GND", "")
     add("R_A1PD", 1, "/CUT_A1", "")
     add("R_A1PD", 2, "GND", "")
-    add("R_FPD", 1, "/CUT_FIRE", "")
+    add("R_FPD", 1, "/CUT_FIRE", "OUTPUT side: defines Q when the timer's output is high-Z")
     add("R_FPD", 2, "GND", "")
+    add("R_TRIGPD", 1, "/CUT_LATCH_OUT",
+        "INPUT side: defines TRIG when the MCU pin is high-Z. Distinct from R_FPD -- the "
+        "two bias the two ends of the timer and neither substitutes for the other")
+    add("R_TRIGPD", 2, "GND", "")
     return rows
 
 
@@ -347,7 +360,7 @@ def columns():
     titles.append("HARDWARE ON-TIME BOUND for ALL four channels: SN74LVC1G123 monostable. "
                   "Q drives the shared latch D, so a hung MCU can produce at most one tw "
                   "pulse. tw = f(R_TW, C_TW) is TODO(unverified)")
-    cols.append(["U_DEC", "R_A0PD", "R_A1PD", "R_FPD"])
+    cols.append(["U_DEC", "R_A0PD", "R_A1PD", "R_FPD", "R_TRIGPD"])
     titles.append("SERIALISATION (ADR-129): SN74LVC1G139 one-hot decoder -- exactly one "
                   "latch enabled at any address; 4 simultaneous = 198% of the FET rating")
     return cols, titles
@@ -369,7 +382,7 @@ def shared_rows():
     with no nets and produced three new ERC classes while every gate still passed.
     """
     return [row for row in registry_rows()
-            if row[0] in ("U_MONO", "R_TW", "C_TW",
+            if row[0] in ("U_MONO", "R_TW", "C_TW", "R_TRIGPD",
                           "U_DEC", "R_A0PD", "R_A1PD", "R_FPD")]
 
 
