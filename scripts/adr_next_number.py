@@ -32,7 +32,9 @@ EXIT CODES
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -51,7 +53,24 @@ def find_adr_dir() -> Path:
 
 
 def taken_numbers(adr_dir: Path) -> dict[int, list[str]]:
-    """Map number -> [filenames] for every file shaped like NNN-*.md."""
+    """Map number -> [filenames] for every file shaped like NNN-*.md.
+
+    TWO SOURCES, and the second one is the correction (2026-12-16):
+
+    1. the working directory, as before;
+    2. every ref in the local repository, via `git log --all`.
+
+    Source 1 alone is why two unrelated records are both numbered 162: a number
+    allocated on an unmerged branch was invisible here, so this function reported it
+    free and the next person was handed the same number in good faith -- while the
+    docstring above promises that a number is a contract. Reading `git log` costs
+    milliseconds and needs no network.
+
+    A git failure is swallowed deliberately: the allocator must still work in a
+    non-repository checkout (a tarball, a CI export), where source 2 simply does not
+    apply. That widens nothing on its own -- it is the same behaviour as before -- and
+    the cross-ref test skips rather than failing where git is absent.
+    """
     taken: dict[int, list[str]] = {}
     for entry in sorted(adr_dir.iterdir()):
         if not entry.is_file() or entry.suffix != ".md":
@@ -59,6 +78,25 @@ def taken_numbers(adr_dir: Path) -> dict[int, list[str]]:
         match = NUMBERED.match(entry.name)
         if match:
             taken.setdefault(int(match.group(1)), []).append(entry.name)
+
+    try:
+        # Run from the REPO ROOT with an explicit pathspec. Running `git -C <adr_dir>`
+        # with `-- .` scopes the pathspec to that subdirectory and returns NOTHING,
+        # which silently reproduced the original bug (measured 2026-12-16: the
+        # allocator still answered 92/95 while 162 was published).
+        out = subprocess.run(
+            ["git", "-C", str(adr_dir.parent.parent), "log", "--all", "--format=",
+             "--name-only", "--diff-filter=A", "--", "docs/adr/"],
+            capture_output=True, text=True, timeout=30)
+        for line in out.stdout.splitlines():
+            base = os.path.basename(line.strip())
+            match = NUMBERED.match(base)
+            if match:
+                bucket = taken.setdefault(int(match.group(1)), [])
+                if base not in bucket:
+                    bucket.append(base)
+    except (OSError, subprocess.SubprocessError):
+        pass
     return taken
 
 

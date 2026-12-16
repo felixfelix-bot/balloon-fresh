@@ -484,7 +484,7 @@ C_SOL3.2  GND
 # test_v11_cut_channels.py G2 fails if this block differs from the record.
 
 # --- GPIO spent by item 3 (3 of the 4 free pads per ADR-145)
-U1.15  /CUT_FIRE  # IO3/pad 15 - shared latch D. STRAPPING (JTAG source).
+U1.15  /CUT_LATCH_OUT  # IO3/pad 15 - shared trigger INTO U_MONO (not the latch D). STRAPPING (JTAG source).
 U1.35  /CUT_A0  # IO42/pad 35 - decoder A (LSB), output capable
 U1.26  /CUT_A1  # IO45/pad 26 - decoder B (MSB). STRAPPING: VDD_SPI select, must be LOW at boot; R_A1PD 10k is both strap and idle level.
 
@@ -497,7 +497,7 @@ U_ADC1.7  /CUT_ADC4  # AIN3 = cut-sense wing 4 (scope item 3)
 # --- CUT CHANNEL 1: latch + FET + shunt + divider + 2-conductor loop
 U_CUT1.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT1.2  GND  # SCES528F s5 pin 2
-U_CUT1.3  /CUT_FIRE  # D, shared across all four channels
+U_CUT1.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
 U_CUT1.4  /CUT_LAT1  # Q -> R_G1
 U_CUT1.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT1.6  /CUT_OE1  # ~OE <- U_DEC.Y0
@@ -526,7 +526,7 @@ J_HT1.2  /CUT_HEAT_RET1  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 2: latch + FET + shunt + divider + 2-conductor loop
 U_CUT2.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT2.2  GND  # SCES528F s5 pin 2
-U_CUT2.3  /CUT_FIRE  # D, shared across all four channels
+U_CUT2.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
 U_CUT2.4  /CUT_LAT2  # Q -> R_G2
 U_CUT2.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT2.6  /CUT_OE2  # ~OE <- U_DEC.Y1
@@ -555,7 +555,7 @@ J_HT2.2  /CUT_HEAT_RET2  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 3: latch + FET + shunt + divider + 2-conductor loop
 U_CUT3.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT3.2  GND  # SCES528F s5 pin 2
-U_CUT3.3  /CUT_FIRE  # D, shared across all four channels
+U_CUT3.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
 U_CUT3.4  /CUT_LAT3  # Q -> R_G3
 U_CUT3.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT3.6  /CUT_OE3  # ~OE <- U_DEC.Y2
@@ -584,7 +584,7 @@ J_HT3.2  /CUT_HEAT_RET3  # dedicated heater RETURN conductor
 # --- CUT CHANNEL 4: latch + FET + shunt + divider + 2-conductor loop
 U_CUT4.1  +3V3  # LE tied HIGH: transparent latch, no stored state
 U_CUT4.2  GND  # SCES528F s5 pin 2
-U_CUT4.3  /CUT_FIRE  # D, shared across all four channels
+U_CUT4.3  /CUT_FIRE  # D, shared across all four channels -- driven by U_MONO.Q, NOT directly by IO3, so no channel can be held on longer than tw
 U_CUT4.4  /CUT_LAT4  # Q -> R_G4
 U_CUT4.5  +3V3  # VCC 1.65..5.5 V (SCES528F s6.1)
 U_CUT4.6  /CUT_OE4  # ~OE <- U_DEC.Y3
@@ -611,6 +611,18 @@ J_HT4.1  /VSCAP  # heater DRIVE conductor
 J_HT4.2  /CUT_HEAT_RET4  # dedicated heater RETURN conductor
 
 # --- SERIALISATION: one-hot decoder, exactly one latch enabled at any address
+U_MONO.1  GND  # A falling-edge input; held low so B drives the pulse (SCES586E s3)
+U_MONO.2  /CUT_LATCH_OUT  # B rising edge -> Q high for tw, then self-terminates
+U_MONO.3  +3V3  # CLR held high (active low); not used as an input
+U_MONO.4  GND  # SCES586E Table 4-1
+U_MONO.5  /CUT_FIRE  # Q -> latch D. Cannot exceed tw however long the MCU asks
+U_MONO.6  /CUT_TW_C  # Cext only (pin 6 connects to the capacitor alone)
+U_MONO.7  /CUT_TW_RC  # Rext/Cext; R and C set tw, see the note on U_MONO
+U_MONO.8  +3V3  # VCC 1.65..5.5 V; SCES586E s5
+R_TW.1  /CUT_TW_RC  # Rext: tw ~= Rext*Cext (SCES586E s7)
+R_TW.2  +3V3
+C_TW.1  /CUT_TW_RC
+C_TW.2  /CUT_TW_C  # Cext across pins 6 and 7
 U_DEC.1  /CUT_A0  # A (LSB)
 U_DEC.2  /CUT_A1  # B (MSB)
 U_DEC.4  GND  # SCES602E s5
@@ -623,8 +635,10 @@ R_A0PD.1  /CUT_A0
 R_A0PD.2  GND
 R_A1PD.1  /CUT_A1
 R_A1PD.2  GND
-R_FPD.1  /CUT_FIRE
+R_FPD.1  /CUT_FIRE  # OUTPUT side: defines Q when the timer's output is high-Z
 R_FPD.2  GND
+R_TRIGPD.1  /CUT_LATCH_OUT  # INPUT side: defines TRIG when the MCU pin is high-Z. Distinct from R_FPD -- the two bias the two ends of the timer and neither substitutes for the other
+R_TRIGPD.2  GND
 # === END v11 SCOPE ITEM 3 ===
 
 # UNASSIGNED pins on this board: 51 -> U1.15, U1.16, U1.26, U1.27, U1.28, U1.29, U1.30, U1.35, U1."", U2.9, U2.10, U3.9, U3.10, U3.16, U3.17, U5.5, U5.11, U5.13, U5.14, U5.15, U5.16, U5.17, U5.18, U7.4, U_C.9, U_C.10, U_C.16, U_C.17, J_W1.3, J_W2.3, J_W3.3, J_W4.3, U_LORA1280.9, U_HUB_CVT.4, U_HUB_CVT.5, U_HUB_CVT.6, U_HUB_CVT.7, U_HUB_CVT.8, U_HUB_CVT.9, U_HUB_CVT.10, U_HUB_CVT.11, U_HUB_CVT.12, U_HUB_CVT.13, U_HUB_CVT.14, U_HUB_CVT.15, U_HUB_CVT.16, U_HUB_CVT.17, U_HUB_CVT."", J_HUB_PV.3, U_ADC1.2, U_ADC2.2
