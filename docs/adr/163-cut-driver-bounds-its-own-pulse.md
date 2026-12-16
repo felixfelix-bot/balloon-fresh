@@ -74,42 +74,31 @@ gives **1.603 W**, 160 % of rating — see the separate shunt workstream).
 
 ## Decision
 
-**Replace the transparent latch with a monostable whose pulse width is set by an RC, and
-gate its trigger behind an explicit arming condition.** Specifically:
+**Replace the transparent latch with a non-retriggerable monostable whose pulse width is set
+by an RC, and gate its trigger behind an explicit arming condition.** Specifically:
 
-1. **`U_CUT<n>` becomes LTC6993-1** (TimerBlox one-shot, AD LTC6993 Rev F, Table 2) in
-   place of SN74LVC1G373. It **generates** a bounded pulse rather than passing one
-   through, and it is the variant that **ignores further trigger edges until the pulse
-   terminates** — which is what item 3 requires.
+1. **`U_CUT<n>` becomes LTC6993-1** (SOT-23-6 TSOT-23, LTC6993-1/LTC6993-3 Rev F) in place of
+   SN74LVC1G373. Non-retriggering is a **device guarantee**, not a workaround: Rev F Table 2
+   (printed p14) assigns `RETRIGGER = No` to the `-1`, and p14 states *"Subsequent rising edges
+   on TRIG have no affect until the completion of the one shot"*. Compare: the SN74LVC1G123
+   originally named here is rated *"Retriggerable for Very Long Output Pulses, Up to 100% Duty
+   Cycle"* (TI SCES586E Rev E), which fails this ADR's own point 3.
 
-   **CORRECTION 2026-12-16 — this item previously named SN74LVC1G123, and that was wrong.**
-   The 1G123 is, in TI's own words (SCES586E Rev E, Features), *"Retriggerable for Very Long
-   Output Pulses, Up to 100% Duty Cycle"*. It therefore contradicted item 3 of this same
-   list: a firmware retry loop or a re-pulsing reset held it at 100 % duty, which is the
-   failure this ADR exists to close. The 1G123 was adopted here for its *"Glitch-Free
-   Power-Up Reset"* and that property is retained by checking the replacement part's
-   power-up behaviour, not by keeping a part that cannot meet the requirement.
-
-   Two other verified non-retriggerable options exist and were rejected for stated reasons:
-   **74HC221 / CD74HC221** (dual monostable, non-retriggerable, reset input) — rejected
-   because it is a 16-pin part where one channel of a dual would be wasted, and its
-   `tW = 0.7·R·C` form needs the same tolerance work; **LTC6993-3** (falling-edge) rejected
-   only because the trigger is active-high. The LTC6993-1 is TSOT-23-6 / DFN-6, matching the
-   existing `U_CUT` site pitch.
-2. **Pulse width set by ONE resistor (`R_SET`)**, targeting the **219.94 ms** measured
-   nominal, and **not** a firmware timer or an RC pair. The LTC6993 derives its width from
-   an internal master oscillator divided by `N_DIV`, so the tolerance path is a single 1 %
-   resistor rather than a resistor **and** a capacitor — and it removes the capacitor
-   bias/ageing/leakage spread that made the RC estimate span 165–284 ms. Firmware can never
-   *lengthen* it; on this part it cannot lengthen it by re-triggering either (item 3).
-3. **Re-trigger must be non-retriggerable** for the cut path, so a firmware retry loop cannot
-   extend the pulse. This is a datasheet-level property, satisfied by the part named in
-   item 1: AD LTC6993 Rev F, Table 2 and Pin Functions — *"The LTC6993-1/LTC6993-3 will
-   ignore additional trigger inputs until the output pulse has terminated."* Record the
-   served revision with the layout.
+   **CORRECTION 2026-12-16:** the first draft of this record named SN74LVC1G123 in point 1 and
+   required non-retriggering in point 3. Those cannot both hold — the part is retriggerable.
+   Point 3 is the requirement; point 1 was the error. Evidence:
+   `docs/analysis/V11-MONOSTABLE-NONRETRIGGERABLE.md`.
+2. **Pulse width is set on the part, not by firmware.** `NDIV` (DIVCODE) and a single `R_SET`
+   set `tOUT`. DIVCODE 5/NDIV 32768 with `R_SET = 336 kΩ` gives **220.201 ms** nominal and
+   **212.53 – 227.94 ms** worst case using the published **±3.0 %** over-temperature width
+   accuracy (p4, NDIV ≥ 512) plus **±0.5 %** resistor tolerance. The firmware can shorten the
+   pulse by asserting `TRIG` again only after it terminates; it can never extend it.
+3. **Only one of eight DIVCODE settings reaches 220 ms.** DIVCODE 6 reads like the
+   long-pulse choice ("262.1 ms to 4.194 s") but its **262.1 ms is a minimum**; at
+   `R_SET = 336 kΩ` it yields **1761.6 ms = 22.2 J**, more than the entire 16.35 J usable
+   bank. Record the DIVCODE in the BOM row, not just the part number.
 4. **The arming gate stays required** (ADR-051 §2.5 item 1): a second, independent condition
-   must be asserted for the monostable's trigger to be accepted, so no single GPIO event can
-   fire a channel.
+   must be asserted for the trigger to be accepted, so no single GPIO event can fire a channel.
 5. **`/CUT_FIRE` remains shared** and the decoder keeps one-hot serialisation — that part is
    correct and is not changed.
 
@@ -118,17 +107,37 @@ that is the entire premise.
 
 ## Why this is a v11 decision and not a v10 retrofit
 
-The v10/v11 driver site has four `U_CUT<n>` positions already laid out for a SOT-23-6, and the
-LTC6993-1 is a TSOT-23-6 / DFN-6 in that same 6-lead family, so the change is a part
-substitution plus its programming network rather than a new site. **The two parts are NOT
-pin-compatible, so the substitution is not drop-in:** the site's four nets must be re-mapped
-to the LTC6993's pinout (`TRIG 1, GND 2, SET 3, DIV 4, V+ 5, OUT 6`, per its datasheet's Pin
-Functions). It still requires routing the `SET`/`DIV` nodes, so it lands with the v11 layout — there is no v11 PCB yet (`connectivity/OPEN-ITEMS.md`:
-*"THERE IS NO v11 BOARD"*), which makes this the cheapest possible moment to take it.
+The v10/v11 driver site has four `U_CUT<n>` positions already laid out for a SOT-23-6. The
+LTC6993-1 is available in **TSOT-23-6**, the same 6-lead body, so this is a part substitution
+plus a divider-programming strapping and one `R_SET` per channel rather than a new site.
+**Verify the exact land pattern from the vendor drawing before layout** — "both are SOT-23-6"
+is a body-size statement, not a land-pattern match, and this project has already been bitten
+by assuming a 2512-class body implied a compatible land (the R_SH Kelvin shunt). The pin
+functions are **not** interchangeable either: the LTC6993 pinout is
+`TRIG 1, GND 2, SET 3, DIV 4, V+ 5, OUT 6`, whereas the `U_CUT` site's four nets were laid out
+for the SN74LVC1G373's `LE/D/Q/~OE` arrangement. Every one of those nets has to be re-mapped,
+so this is a re-wire of the site, not a drop-in. It also
+requires routing the programming strapping and `R_SET` nodes, so it lands with the v11 layout —
+there is no v11 PCB yet (`connectivity/OPEN-ITEMS.md`: *"THERE IS NO v11 BOARD"*), which makes
+this the cheapest possible moment to take it.
 
-## What is still unproven after this ADR
+## What is still unproven after this ADR — including LTC6993-1's own hazards
 
-Recorded so nobody reads the decision as a qualification:
+**`safety_closure` remains OPEN.** The part fixes retriggering; it does not close the item.
+
+- **A programmed DIVCODE can move mid-pulse** (Rev F p15). A strapping fault that changes
+  NDIV while `Q` is high re-times the pulse to the new divider. DIVCODE 6 at `R_SET = 336 kΩ`
+  is **1761.6 ms**, i.e. 22.2 J — more than the whole bank.
+- **`I_SET < 500 nA` runs the output indefinitely** (p10). Two parallel 672 kΩ legs bound a
+  single open leg to 440.4 ms, but **both legs open is unbounded**, and that case needs the
+  arming gate of ADR-051 §2.5.1 which v11 still does not have.
+- **Re-fire is bounded per edge, not in aggregate.** Each accepted edge produces one bounded
+  pulse; nothing in this part limits how many pulses a driver can request.
+- **74HC221-class alternatives were NOT verified.** Every nexperia/TI PDF endpoint returned
+  HTML from this host. If cost rejects the LTC6993-1, that is the next part to fetch — do not
+  assume it works.
+
+### Also unproven, independent of the part choice
 
 - **Fired-channel memory is still firmware-only.** The monostable bounds *one* pulse; the
   persistent NVS "fired" flag of ADR-051 §2.5 item 1 is unchanged and unenforced by hardware.
@@ -137,18 +146,18 @@ Recorded so nobody reads the decision as a qualification:
 - **The 100 k gate pull-down remains below the 10 k recommendation** — latch `IOZ` max 5 µA
   across 100 k is 0.5 V against a 0.65 V `Vgs(th)` minimum, i.e. **0.15 V of margin**. Still
   an open change, still not silently tightened.
-- **`R_SET` / `N_DIV` / `DIV` ratio are not chosen here.** They depend on the served
-  datasheet's own formula (`t_OUT = N_DIV · R_SET / 50 kΩ · 1 µs`) and its tolerance tables,
-  which must be transcribed before layout, not guessed. The accuracy claim that motivated
-  replacing an RC pair — one 1 % resistor instead of a resistor *and* a capacitor — is a
-  datasheet-stated *typical* error (`<2.3 %` for `t_OUT > 512 µs`) and is **not** a guaranteed
-  bound over the flight temperature range until the served revision's tables are read.
-- **The trigger input has no external pull-down in the current schematic.** Measured on the
-  exported netlist at `3bd0de21`: `/CUT_LATCH_OUT` reaches `U1.15` and the timer's `TRIG` pin
-  and nothing else, while the only pull-down in that area (`R_FPD`, 100 kΩ) sits on the
-  timer's **output**, `/CUT_FIRE`. If the MCU drives `TRIG` high-Z, the input is not held at a
-  defined level. Any implementation of this ADR must add an explicit trigger pull-down and a
-  test that asserts it, not rely on the MCU's boot state.
+- **`R_SET` / `N_DIV` (DIVCODE) are not implemented in the schematic.** The values in Decision
+  item 2 (`DIVCODE 5`, `R_SET = 336 kΩ`) are a datasheet computation, not a placed component.
+  The site still carries the `SN74LVC1G123` provision as a partial mitigation, and the
+  substitution has not been made in `build_v11_cut.py`.
+- **The timer's TRIGGER input had no external bias in the built schematic, and that is a
+  separate defect from the part choice.** Measured on the exported netlist at `3bd0de21`:
+  `/CUT_LATCH_OUT` reached `U1.15` and `U_MONO.2` and nothing else, while the only pull-down
+  in that area (`R_FPD`, 100 kΩ) sat on the timer's **output** net `/CUT_FIRE`. With the MCU
+  high-Z — reset, deep sleep, GPIO fault, before firmware configures the pad — the trigger
+  level is undefined, which on a retriggerable part is exactly the toggling case noise drives.
+  Fixed by `R_TRIGPD` (100 kΩ to GND) in the same work as this record; the adequacy of that
+  value against the selected part's input leakage is still `TODO(unverified)`.
 - **Energy per cut (2.59 J) and the 9.28 V fault case remain `TODO(unverified)`** in
   `docs/analysis/wing-jettison.md` §3.2. The pulse target inherits that uncertainty.
 

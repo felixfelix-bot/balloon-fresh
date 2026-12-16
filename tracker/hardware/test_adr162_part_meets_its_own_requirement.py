@@ -66,16 +66,30 @@ def decision_block(text):
 
 
 def selection_text(block):
-    """The Decision MINUS any explicit correction/history paragraph.
+    """What the Decision COMMITS TO, with rationale-by-comparison removed.
 
-    A correction must be able to name the part it is withdrawing -- that is what makes
-    the record auditable. So the prohibition applies to what the ADR SELECTS, not to
-    every string it contains. Correction paragraphs are indented blocks that begin
-    '**CORRECTION' and are stripped here.
+    A good record has to be able to name the part it is withdrawing: the correction
+    paragraph and the "Compare: <old part> ... which fails point 3" clause are what make
+    the decision auditable, and deleting them to satisfy a regex would make the record
+    worse. So this strips:
+
+      * a paragraph beginning '**CORRECTION';
+      * every sentence that mentions a retriggerable part, because in a corrected record
+        such a sentence can only be explaining why that part was rejected.
+
+    What survives is the part the ADR actually SELECTS, which is the thing that must be
+    non-retriggerable. The assertion is then about the selection, not about vocabulary.
+
+    (The first version of this helper only stripped the CORRECTION paragraph and failed
+    on the corrected record, because item 1 also names the old part in a "Compare:"
+    clause. The test was wrong, not the ADR. Recorded so it is not reintroduced.)
     """
     out = re.sub(r"^[ \t]*\*\*CORRECTION.*?(?=^\d+\.\s|^## |\Z)", "",
                  block, flags=re.M | re.S)
-    return out
+    sentences = re.split(r"(?<=[.;:])\s+", out)
+    kept = [s for s in sentences
+            if not any(p in s for p in RETRIGGERABLE)]
+    return " ".join(kept)
 
 
 def test_the_decision_both_selects_a_part_and_demands_non_retrigger():

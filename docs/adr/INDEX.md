@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **153** distinct
-numbers, **153** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **154** distinct
+numbers, **154** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -187,6 +187,7 @@ None.
 | 159 | `159-base-station-is-a-radio-modem.md` | The base station is a radio modem, not a network switch; Ethernet is the host uplink | accepted |
 | 160 | `160-axis-encoders-measure-output-shaft.md` | Azimuth and elevation are measured at the output axis, not inferred from motor steps | accepted |
 | 161 | `161-pin-maps-are-transcribed-from-the-datasheet.md` | Component pin maps are transcribed from the datasheet, never counted around the package | accepted |
+| 163 | `163-cut-driver-bounds-its-own-pulse.md` | the cut driver must bound its own pulse width in hardware | PROPOSED for v11. Supersedes the *drive shape* of ADR-051 §2.5 item 1 |
 | ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
