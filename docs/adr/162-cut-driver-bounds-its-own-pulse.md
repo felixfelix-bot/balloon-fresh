@@ -74,23 +74,31 @@ gives **1.603 W**, 160 % of rating — see the separate shunt workstream).
 
 ## Decision
 
-**Replace the transparent latch with a monostable whose pulse width is set by an RC, and
-gate its trigger behind an explicit arming condition.** Specifically:
+**Replace the transparent latch with a non-retriggerable monostable whose pulse width is set
+by an RC, and gate its trigger behind an explicit arming condition.** Specifically:
 
-1. **`U_CUT<n>` becomes SN74LVC1G123** (DCU/VSSOP-8 monostable, TI SCES586E) in place of
-   SN74LVC1G373. The record already nominates this part for its
-   *"Glitch-Free Power-Up Reset on Outputs"*; this ADR adopts it for the primary reason that
-   it **generates** a bounded pulse rather than passing one through.
-2. **Pulse width from `R_EXT`/`C_EXT`**, targeting the **219.94 ms** measured nominal, and
-   **not** a firmware timer. A monostable's width is set by passive components; firmware can
-   only *shorter* it by re-triggering, never longer. That is the property the current design
-   lacks.
-3. **Re-trigger must be non-retriggerable** for the cut path, so a firmware retry loop cannot
-   extend the pulse. This is a datasheet-level part choice, not a wiring preference: verify
-   against SCES586E before layout, and record the served section.
+1. **`U_CUT<n>` becomes LTC6993-1** (SOT-23-6 TSOT-23, LTC6993-1/LTC6993-3 Rev F) in place of
+   SN74LVC1G373. Non-retriggering is a **device guarantee**, not a workaround: Rev F Table 2
+   (printed p14) assigns `RETRIGGER = No` to the `-1`, and p14 states *"Subsequent rising edges
+   on TRIG have no affect until the completion of the one shot"*. Compare: the SN74LVC1G123
+   originally named here is rated *"Retriggerable for Very Long Output Pulses, Up to 100% Duty
+   Cycle"* (TI SCES586E Rev E), which fails this ADR's own point 3.
+
+   **CORRECTION 2026-12-16:** the first draft of this record named SN74LVC1G123 in point 1 and
+   required non-retriggering in point 3. Those cannot both hold — the part is retriggerable.
+   Point 3 is the requirement; point 1 was the error. Evidence:
+   `docs/analysis/V11-MONOSTABLE-NONRETRIGGERABLE.md`.
+2. **Pulse width is set on the part, not by firmware.** `NDIV` (DIVCODE) and a single `R_SET`
+   set `tOUT`. DIVCODE 5/NDIV 32768 with `R_SET = 336 kΩ` gives **220.201 ms** nominal and
+   **212.53 – 227.94 ms** worst case using the published **±3.0 %** over-temperature width
+   accuracy (p4, NDIV ≥ 512) plus **±0.5 %** resistor tolerance. The firmware can shorten the
+   pulse by asserting `TRIG` again only after it terminates; it can never extend it.
+3. **Only one of eight DIVCODE settings reaches 220 ms.** DIVCODE 6 reads like the
+   long-pulse choice ("262.1 ms to 4.194 s") but its **262.1 ms is a minimum**; at
+   `R_SET = 336 kΩ` it yields **1761.6 ms = 22.2 J**, more than the entire 16.35 J usable
+   bank. Record the DIVCODE in the BOM row, not just the part number.
 4. **The arming gate stays required** (ADR-051 §2.5 item 1): a second, independent condition
-   must be asserted for the monostable's trigger to be accepted, so no single GPIO event can
-   fire a channel.
+   must be asserted for the trigger to be accepted, so no single GPIO event can fire a channel.
 5. **`/CUT_FIRE` remains shared** and the decoder keeps one-hot serialisation — that part is
    correct and is not changed.
 
@@ -99,11 +107,31 @@ that is the entire premise.
 
 ## Why this is a v11 decision and not a v10 retrofit
 
-The v10/v11 driver site has four `U_CUT<n>` positions already laid out for a SOT-23-6, and
-SN74LVC1G123 is the same DBV/DCU footprint family, so the change is a part substitution plus
-two passives per channel rather than a new site. It still requires routing the `R_EXT`/`C_EXT`
-nodes, so it lands with the v11 layout — there is no v11 PCB yet (`connectivity/OPEN-ITEMS.md`:
-*"THERE IS NO v11 BOARD"*), which makes this the cheapest possible moment to take it.
+The v10/v11 driver site has four `U_CUT<n>` positions already laid out for a SOT-23-6. The
+LTC6993-1 is available in **TSOT-23-6**, the same 6-lead body, so this is a part substitution
+plus a divider-programming strapping and one `R_SET` per channel rather than a new site.
+**Verify the exact land pattern from the vendor drawing before layout** — "both are SOT-23-6"
+is a body-size statement, not a land-pattern match, and this project has already been bitten
+by assuming a 2512-class body implied a compatible land (the R_SH Kelvin shunt). It also
+requires routing the programming strapping and `R_SET` nodes, so it lands with the v11 layout —
+there is no v11 PCB yet (`connectivity/OPEN-ITEMS.md`: *"THERE IS NO v11 BOARD"*), which makes
+this the cheapest possible moment to take it.
+
+## What is still unproven after this ADR — including LTC6993-1's own hazards
+
+**`safety_closure` remains OPEN.** The part fixes retriggering; it does not close the item.
+
+- **A programmed DIVCODE can move mid-pulse** (Rev F p15). A strapping fault that changes
+  NDIV while `Q` is high re-times the pulse to the new divider. DIVCODE 6 at `R_SET = 336 kΩ`
+  is **1761.6 ms**, i.e. 22.2 J — more than the whole bank.
+- **`I_SET < 500 nA` runs the output indefinitely** (p10). Two parallel 672 kΩ legs bound a
+  single open leg to 440.4 ms, but **both legs open is unbounded**, and that case needs the
+  arming gate of ADR-051 §2.5.1 which v11 still does not have.
+- **Re-fire is bounded per edge, not in aggregate.** Each accepted edge produces one bounded
+  pulse; nothing in this part limits how many pulses a driver can request.
+- **74HC221-class alternatives were NOT verified.** Every nexperia/TI PDF endpoint returned
+  HTML from this host. If cost rejects the LTC6993-1, that is the next part to fetch — do not
+  assume it works.
 
 ## What is still unproven after this ADR
 
