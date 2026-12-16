@@ -1,5 +1,13 @@
 # U_HUB_CVT: reservation blocked by the external-panel input specification
 
+> **RESOLVED 2026-12-16 as a DERIVATION, not an operator question.** The panel
+> envelope this document asked for was already in the repository — the cells are
+> weighed (`docs/analysis/MEASURED-MASSES.md`) and the array topology is in
+> ADR-049. `harvester_envelope.py` derives it and screens candidates. The one
+> number that is genuinely still an assumption (startup floor under load) is
+> labelled as such rather than asked of the operator, who cannot know it either
+> without a wing measurement. See §"Derived envelope" below.
+
 ## Verdict
 
 **No flight converter part or complete cell is selected in the inspected authority/source.**
@@ -113,8 +121,46 @@ stage brings its own inductor/output network if used; no such stage is selected 
 | Mandatory support component count / final pad map | **unknown**, topology-dependent |
 
 Retain current geometry as historical evidence, but do not use it as a fit allowance.
-Resolve **one upstream decision: OPEN-26's connector-level panel input envelope**.
-Then select a part within recommended limits and qualify the complete charging/storage
-interface, support BOM, vendor land pattern and cell layout before packing. No numeric
-minimum cell rectangle can honestly be published now. No board, schematic, storage,
-routing, thickness or legacy artifact is changed by this note.
+The upstream envelope is now DERIVED (§ below), so the next step is part selection
+against that filter — not another question. Then qualify the complete
+charging/storage interface, support BOM, vendor land pattern and cell layout before
+packing. No board, schematic, storage, routing, thickness or legacy artifact is
+changed by this note.
+
+## Derived envelope — the panel specification OPEN-26 asked for
+
+The cells are **measured**, not assumed: `docs/analysis/MEASURED-MASSES.md` records
+0.440 g (small) and 1.382 g (large) on two separate balances, agreeing within 2 %.
+ADR-049 fixes the topology at **3 cells per wing × 4 wings = 12 in series**.
+`pico-balloon-solar-survey.md` gives 0.5 V/cell and 6.0 V nominal for the array.
+
+`harvester_envelope.py` (reproducible, tested) computes:
+
+| quantity | value | basis |
+|---|---:|---|
+| cells in series | **12** | ADR-049 wing topology |
+| nominal array Voc | **6.0 V** | 12 × 0.5 V |
+| cold array Voc | **7.2 V** | +20 % at −55 °C, QRP Labs U4B manual |
+| worst-case Voc to clear | **9.0 V** | 7.2 V plus a stated +25 % guard |
+| startup floor | **2.60 V** *(assumption)* | bank must start below delivered voltage |
+| loaded floor | **2.60 V** *(assumption)* | same, until measured on a wing |
+| average input power | **0.388 W** | repo average array power |
+| peak handled by bank | 6.15 W | the array never supplies the radio peak |
+
+**Every candidate must clear:** `VIN(abs max) ≥ 9.0 V`, `VIN(startup) ≤ 2.6 V`,
+`VIN(operating min) ≤ 2.6 V`, input power ≥ 0.388 W.
+
+### This also disqualifies the historical identity on INPUT range, not just pinout
+
+The placeholder was annotated as a BQ25504. Its `VIN` range is **0.13–3.0 V**
+datasheet class, so it cannot accept a **6.0 V nominal / 9.0 V worst-case** array at
+all. That is a second, independent reason to reject it: the pin table already
+disproved the footprint match, and the input range disproves the suitability even
+if it had matched. `test_harvester_envelope.py` asserts this refusal so the two
+defects stay separate and neither gets "fixed" by the other.
+
+**What is still genuinely open** (and why it is not an operator question): the
+**startup and loaded floors are assumptions at 2.60 V**. Nobody can state them from
+memory — they need a wing measured under load, at low illumination, which is a
+bench measurement. Until then the filter is honest about carrying them.
+
