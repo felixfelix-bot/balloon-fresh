@@ -1277,7 +1277,10 @@ CONFIG_ESP_TIMER_IMPL_SYSTIMER=y
 #
 # Wi-Fi
 #
-CONFIG_ESP_WIFI_ENABLED=y
+# ADR-038: Wi-Fi/BT is NEVER enabled on the flight board. The tracked sdkconfig used to
+# say =y here while sdkconfig.defaults.esp32s3 said =n; a tracked sdkconfig overrides the
+# defaults, so the stack was compiled in. Fixed 2026-12-18.
+# CONFIG_ESP_WIFI_ENABLED is not set
 CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16
 CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=32
 CONFIG_ESP_WIFI_STATIC_TX_BUFFER=y
