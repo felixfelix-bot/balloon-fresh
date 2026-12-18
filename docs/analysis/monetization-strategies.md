@@ -211,5 +211,85 @@ the *ceiling* of this market is high while the *entry point* is much lower.
 4. Whether an S-band uplink is possible at all under 20 g with a 3 g solar budget — the transcript
    asserts it is hard; not verified here, and it decides whether "NTN testing" means *receiving* or
    *transmitting*.
-5. The `lr2021-sdr` repository was linked but **not read** — if it implements raw sampling, that
-   would contradict the datasheet check in §2 and must be resolved before any "SDR" product claim.
+5. **RESOLVED 2026-12-18 — the `lr2021-sdr` repo was read, and it CONFIRMS the SDR mode exists.**
+   `github.com/SAMS0N1TE/lr2021-sdr` (MIT, LR2021 ROM 1.24) documents an undocumented ROM command
+   that hands out raw 16-bit I/Q. So §2's "FALSE" verdict was **right about the datasheet and wrong
+   about the chip** — the mode exists, but it is undocumented and not in Rev 2.1. See §8.
+   The repo's measured frequency behaviour is also **not** the datasheet's: it reports tuning to
+   ~100 MHz and 2.74 GHz where the datasheet says 150–2500 MHz, with measured tone-over-noise at
+   100/103/106 MHz and 2600/2740 MHz. It is still **receive-only in our sense**: it needs a second
+   MCU (an ESP32-P4 in their setup) to run the bridge, and the LR2021 alone cannot log I/Q to a
+   card. The practical question for this fleet is not "does it exist" but "can it fly" — §8.
+
+---
+
+## 8. SDR as a data product: what `lr2021-sdr` changes (added 2026-12-18)
+
+The operator asked whether an SDR (the ESP32 raw-I/Q bypass, or the LR2021 raw-I/Q repo) could
+measure something **economically valuable** on the balloon. Three questions, answered in order.
+
+### 8.1 Does raw I/Q exist on our radio? Yes — but only as an undocumented ROM path
+
+- `SAMS0N1TE/lr2021-sdr` (MIT, LR2021 **ROM 1.24**) shows the mode: an undocumented command in the
+  LR2021's ROM hands out **16-bit I/Q** (8-bit at higher rates), receive-only, from 125 kS/s to
+  500 kS/s over SPI at 26.67 MHz.
+- Its measured tuning goes to ~**100 MHz and 2.74 GHz** — beyond the datasheet's 150–2500 MHz — with
+  real tone-over-noise at 100/103/106 MHz and 2600/2740 MHz. So the datasheet check in §2 is right
+  for the documented part and **wrong for the silicon**.
+- **But it is not a free upgrade.** The bridge runs on a second MCU (an ESP32-P4 in their setup).
+  The LR2021 alone has no logging path; our board's ESP32-S3 is the natural bridge.
+
+### 8.2 Can it fly? The numbers say no for a pico balloon, on three independent constraints
+
+Measured from the repo's own rates and this project's board:
+
+| constraint | number | verdict |
+|---|---|---|
+| **link** | balloon link ~1.4 Mbps; 125 kS/s 16-bit I/Q = **4.0 Mbit/s**, 500 kS/s = **16 Mbit/s** | I/Q is **3–11× the whole link**; cannot be streamed |
+| **storage** | the module is **ESP32-S3-WROOM-1U-N8R8 = 8 MB flash (firmware) + 8 MB octal PSRAM**; PSRAM holds **4–16 s** of I/Q. There is **no SD card and no external flash** on the flight board | no room to log a pass |
+| **power** | LR2021 RX is 5.7 mA — fine; but continuous capture + UART bridge is a new duty cycle on a **solar-only, supercap** budget | unmeasured, and not in the current power model |
+
+**So an I/Q-recording payload would need new hardware** (a flash chip or SD, and a duty-cycled
+capture plan) and a **power budget re-derivation** — the same class of change as the SX1280, not a
+firmware switch. Nothing here says it is impossible; it says it is not in the current design.
+
+### 8.3 What could the *existing* radio measure that has commercial value?
+
+The honest list, using what is already on the board (MS5611, MAX-M10S, LR2021 RSSI/SNR):
+
+1. **Wind vectors** from GNSS drift — the scarce Lagrangian data. Already collected.
+2. **Pressure/temperature** (MS5611) — needs radiation correction before it is sellable.
+3. **GNSS C/N0** — a cheap jamming/interference proxy; already measured, already in the
+   telemetry packet.
+4. **Link telemetry** (SNR, RSSI, packet loss) — the NTN-validation data that §5 already ranks
+   as the strongest near-term product.
+
+None of these needs the SDR. The SDR adds **wideband** spectrum visibility, which is the one thing
+the current board cannot do — and §8.2 says it cannot do it from this payload as built.
+
+### 8.4 Verdict
+
+- **Not useful for balloon telemetry** — the radio is already a telemetry radio; raw I/Q is
+  strictly more data than the telemetry needs.
+- **Potentially useful as a 2.4 GHz ground-site survey** (our uplink band + the SX1280 ranging
+  band) using an existing ESP32-S3 on the bench — see
+  `docs/analysis/sdr-rx-survey-option.md` (merged 2026-12-18).
+- **Not an economically valuable flight product today**: I/Q cannot be streamed, cannot be stored
+  on the current board, and the one commercially valuable RF product (wideband interference maps)
+  needs a different payload.
+
+### 8.5 The idea worth keeping: a *receiver-side* data product
+
+If the operator wants an RF-data revenue line, the cheap version is **not on the balloon** — it is
+the ground station recording the 2.4 GHz / 433 MHz band with the SDR it already has, and selling
+that as a local spectrum/interference feed. That needs no flight hardware, no new power budget,
+and no aviation-law review. It is a separate business from the balloon data, and §1's
+meteorological-exemption argument does not apply to a ground receiver.
+
+---
+
+## 9. Where the "pay to suppress" idea lands now
+
+§3 stands: it is legally and commercially the wrong shape. The two ideas that survived the
+brainstorm are both already in this document — the **latency embargo** (§3) and the **contribution
+pool** (§4). The SDR question does not create a third.
