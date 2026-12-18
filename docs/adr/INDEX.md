@@ -23,8 +23,8 @@
   header, or a supersede pointer inside a committed record), this index says
   `UNRESOLVED - needs an operator decision`. It never guesses.
 
-Generated from `docs/adr/`: **154** distinct
-numbers, **154** numbered files, **1** non-conforming filenames.
+Generated from `docs/adr/`: **155** distinct
+numbers, **155** numbered files, **1** non-conforming filenames.
 
 ## Collisions
 
@@ -188,6 +188,7 @@ None.
 | 160 | `160-axis-encoders-measure-output-shaft.md` | Azimuth and elevation are measured at the output axis, not inferred from motor steps | accepted |
 | 161 | `161-pin-maps-are-transcribed-from-the-datasheet.md` | Component pin maps are transcribed from the datasheet, never counted around the package | accepted |
 | 164 | `164-base-station-cellular-modem-deferred-host-uplink-first.md` | No onboard cellular modem yet; the host uplink is the missing piece | accepted |
+| 165 | `165-base-station-cellular-option-preserved.md` | Preserve a cellular option on the base-station layout; do not fit it | accepted |
 | ≥044 | *(reserved)* | next free: `scripts/adr_next_number.py` → 092 | — |
 
 ## Non-conforming filenames (not `NNN-description.md`)
