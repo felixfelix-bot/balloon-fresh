@@ -1,0 +1,84 @@
+v11 CUT-CHANNEL GATE -- four nichrome channels
+
+G1 RECORD PARSES AND IS NON-EMPTY
+  [PASS] G1 record has all top-level sections  -- 12 keys
+  [PASS] G1 fab_ready is FALSE  -- the deliverable must not claim to be buildable
+  [PASS] G1 architecture is B_divider_only
+
+G2 REGISTRY BLOCK MATCHES THE RECORD
+  [PASS] G2 generated block present
+  [PASS] G2 registry block is byte-identical to the generator
+
+G3/G4 TWO-CONDUCTOR LOOP, SHUNT IN RETURN, KELVIN TAP
+  [PASS] G3 G4 channel 1 loop
+  [PASS] G3 G4 channel 2 loop
+  [PASS] G3 G4 channel 3 loop
+  [PASS] G3 G4 channel 4 loop
+
+G5 SERIALISATION IS ONE-HOT (hardware, not firmware)
+  [PASS] G5 enforced_in is HARDWARE  -- one-hot decoder on the latch output-enables
+  [PASS] G5 decoder truth table is one-hot for all 4 addresses  -- SN74LVC1G139 Table 4: exactly one Y LOW per (B,A)
+  [PASS] G5 four /OE nets use four DISTINCT decoder outputs  -- pins ['3', '5', '6', '7']
+  [PASS] G5 no two latch /OE pins share a net
+
+G6 LATCH WIRING
+  [PASS] G6 U_CUT1 LE tied to +3V3 (transparent)
+  [PASS] G6 U_CUT1 D on the shared /CUT_FIRE
+  [PASS] G6 U_CUT1 OE from the decoder
+  [PASS] G6 U_CUT1 Q reaches the gate through R_G1
+  [PASS] G6 U_CUT2 LE tied to +3V3 (transparent)
+  [PASS] G6 U_CUT2 D on the shared /CUT_FIRE
+  [PASS] G6 U_CUT2 OE from the decoder
+  [PASS] G6 U_CUT2 Q reaches the gate through R_G2
+  [PASS] G6 U_CUT3 LE tied to +3V3 (transparent)
+  [PASS] G6 U_CUT3 D on the shared /CUT_FIRE
+  [PASS] G6 U_CUT3 OE from the decoder
+  [PASS] G6 U_CUT3 Q reaches the gate through R_G3
+  [PASS] G6 U_CUT4 LE tied to +3V3 (transparent)
+  [PASS] G6 U_CUT4 D on the shared /CUT_FIRE
+  [PASS] G6 U_CUT4 OE from the decoder
+  [PASS] G6 U_CUT4 Q reaches the gate through R_G4
+
+G7 SENSE MATH AND COUNT RESOLUTION
+  [PASS] G7 divider ratio is 1/4  -- 0.250000
+  [PASS] G7 loop current in the expected band  -- 2.3296 A (R_loop 2.3180 ohm)
+  [PASS] G7 pulse resolves to >400 counts  -- 465.9 counts at LSB 125 uV = 5.0 mA/count
+  [PASS] G7 shunt is 0.1 ohm, not the 10 mOhm of the earlier note  -- 0.100 ohm
+  [PASS] G7 shunt dissipation inside its 1 W part  -- 0.543 W of 1.0 W
+  [PASS] G7 FET dissipation inside PD 0.9 W at 70 C  -- 0.260 W
+  [PASS] G7 U_ADC1 is not DNP (its inputs are wired now)
+
+G8 ABSOLUTE-MAXIMUM BOUND, BOTH SUPPLY STATES
+  [PASS] G8 pin at the 9.28 V fault is inside VDD+0.3 (powered)  -- 2.320 V vs 3.6 V, margin 1.280 V
+  [PASS] G8 the design RECORDS that VDD=0 violates the voltage bound  -- claimed honestly instead of hidden
+  [PASS] G8 pin current at VDD=0 is under 10 mA  -- 26.6 uA of 10 mA
+  [PASS] G8 no supervisor or switch is claimed to fix it  -- the record names TPS3808 only in the REJECTED option-A arithmetic
+
+G9 CHANNELS ARE INDEPENDENT
+  [PASS] G9 all channel pairs use disjoint PRIVATE nets (shared: GND, /VSCAP, /CUT_FIRE, +3V3)
+
+G10 ERC DELTA VS THE BASELINE
+  [PASS] G10 v11 adds NO NEW ERC CLASS vs v10  -- 9 total, kinds=['label_dangling', 'pin_not_driven', 'power_pin_not_driven'], env-only=0
+  [PASS] G10 the env-dependent class is excluded, not counted as design  -- lib_symbol_issues is host-dependent, not a design regression
+
+G11 NEGATIVE CONTROL: a channel returning through the solar negative
+  [PASS] G11 solar-negative return is REJECTED  -- channel 2 return conductor is shared with ['/W3_SOLAR_N'] -- the return must be dedicated
+  [PASS] G11 the rejection names the offending solar net  -- channel 2 return conductor is shared with ['/W3_SOLAR_N'] -- the return must be dedicated
+  [PASS] G11 a return REPLACED by a solar net is REJECTED  -- channel 1 has no dedicated heater return net /CUT_HEAT_RET1
+
+G12 NEGATIVE CONTROL: two channels fireable together
+  [PASS] G12 shared /OE between two latches is REJECTED  -- both driven by decoder pin ['7'] -- rejected because the one-hot property is then violated
+  [PASS] G12 two FET gates on one net is REJECTED  -- co-firing proven impossible only while the gates are separate
+
+G13 NEGATIVE CONTROL: a missing shunt
+  [PASS] G13 a channel with no shunt in the return is REJECTED  -- channel 3 FET source is not on the shunt force-high node
+
+G14 NEGATIVE CONTROL: a divider ratio that breaks abs max
+  [PASS] G14 1M/1M would put 4.64 V on the pin, above the 3.6 V abs max  -- so a 0.5 ratio MUST fail; the shipped ratio is 0.25
+  [PASS] G14 the shipped ratio passes the same test  -- 2.320 V
+
+G15 DETERMINISM
+  [PASS] G15 regeneration succeeds  -- sha changed as expected (uuids are fresh)
+  [PASS] G15 registry is unchanged by regeneration
+
+ALL GATES PASSED

@@ -1,0 +1,8 @@
+SELF-TEST: the gate must FAIL on poisoned designs
+
+  solar-negative return: REJECTED (channel 1 return conductor is shared with ['/W1_SOLAR_N'] -- the return must be dedicated)
+  missing shunt:        REJECTED (channel 1 shunt force-high is not on the FET source)
+  force-node tap:       REJECTED (channel 1 divider does not tap the Kelvin pad)
+  two-hot decoder:      REJECTED
+
+SELF-TEST PASSED (the gate can fail)
