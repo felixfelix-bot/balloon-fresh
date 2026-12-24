@@ -1,0 +1,6549 @@
+{
+  "source_commit": "8db04cace66df61421e4cc2ebe178e45dd67ff34",
+  "source_netlist": "tracker/hardware/schematics/flight_board/minimum-relay/v11_minimum_relay.net",
+  "source_sha256": "450fe35983d8d45ce5e7d8003c82757db8bd138b1a21489e76d3ca5bfcc21a4d",
+  "board": "tracker/hardware/hub_board_v10.kicad_pcb",
+  "board_sha256": "ea9d1bc28b601b5ef8adbd9bc01224315a6802f3e5c7e4f1940b80c70587a9b0",
+  "kicad_version": "9.0.9",
+  "summary": {
+    "current_footprints": 49,
+    "source_components": 99,
+    "proposed_inventory_count": 107,
+    "qualified_total_reservation_mm2": null,
+    "mechanical_reservations_without_courtyard": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "HW1",
+      "HW2",
+      "HW3",
+      "HW4"
+    ],
+    "connected_source_pins_missing_from_lands": 8,
+    "actions": {
+      "keep": 27,
+      "add": 60,
+      "change": 20,
+      "remove": 2
+    },
+    "same_reference_candidates": 39,
+    "pcb_only": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "HW1",
+      "HW2",
+      "HW3",
+      "HW4",
+      "U_C",
+      "U_E28"
+    ],
+    "source_only": [
+      "C_ADC1",
+      "C_ADC2",
+      "C_DIV1",
+      "C_SNS1",
+      "C_SNS2",
+      "C_SNS3",
+      "C_SNS4",
+      "C_SOL1",
+      "C_SOL2",
+      "C_SOL3",
+      "J_HT1",
+      "J_HT2",
+      "J_HT3",
+      "J_HT4",
+      "Q_CUT1",
+      "Q_CUT2",
+      "Q_CUT3",
+      "Q_CUT4",
+      "R_A0PD",
+      "R_A1PD",
+      "R_FPD",
+      "R_G1",
+      "R_G2",
+      "R_G3",
+      "R_G4",
+      "R_GPD1",
+      "R_GPD2",
+      "R_GPD3",
+      "R_GPD4",
+      "R_PROT1",
+      "R_PROT2",
+      "R_PROT3",
+      "R_PROT4",
+      "R_PU1",
+      "R_PU2",
+      "R_SH1",
+      "R_SH2",
+      "R_SH3",
+      "R_SH4",
+      "R_SNS1",
+      "R_SNS2",
+      "R_SNS3",
+      "R_SNS4",
+      "R_SNSA1",
+      "R_SNSA2",
+      "R_SNSA3",
+      "R_SNSA4",
+      "R_SNSB1",
+      "R_SNSB2",
+      "R_SNSB3",
+      "R_SNSB4",
+      "R_SOL1",
+      "R_SOL2",
+      "R_SOL3",
+      "R_SOL4",
+      "R_SOL5",
+      "R_SOL6",
+      "U_ADC1",
+      "U_ADC2",
+      "U_DEC"
+    ],
+    "unknown_reservation_refs": [
+      "J_W1",
+      "J_W2",
+      "J_W3",
+      "J_W4",
+      "R_SH1",
+      "R_SH2",
+      "R_SH3",
+      "R_SH4",
+      "U2",
+      "U3",
+      "U_HUB_CVT"
+    ],
+    "missing_source_courtyard_refs": [],
+    "source_library_courtyard_sum_mm2": 2912.680432,
+    "added_library_courtyard_sum_mm2": 379.1114
+  },
+  "rows": [
+    {
+      "ref": "C10",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "10uF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          9.045,
+          41.595,
+          9.955,
+          43.405
+        ]
+      },
+      "source": {
+        "value": "10uF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C4",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "10uF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/GNSS_VCC",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          22.045,
+          56.095,
+          22.955,
+          57.905
+        ]
+      },
+      "source": {
+        "value": "10uF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/GNSS_VCC",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_ADC1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_ADC2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_BULK",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "100uF",
+        "footprint": "Capacitor_SMD:C_1206_3216Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/F33_VCC",
+          "2": "GND"
+        },
+        "courtyard_mm2": 10.5111,
+        "courtyard_bounds_mm": [
+          15.705,
+          6.355,
+          20.295,
+          8.645
+        ]
+      },
+      "source": {
+        "value": "100uF",
+        "footprint": "Capacitor_SMD:C_1206_3216Metric",
+        "endpoints": {
+          "1": {
+            "net": "/F33_VCC",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "0bbfd1e461a7affe3ccb4f4dfe2534925ca853c7537e23addb29066df8015135",
+        "value": "C_1206_3216Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 10.5111,
+        "courtyard_bounds_mm": [
+          -2.295,
+          -1.145,
+          2.295,
+          1.145
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_CAP1",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "C_CAP1",
+        "footprint": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "/SCAP_MID"
+        },
+        "courtyard_mm2": 86.398384,
+        "courtyard_bounds_mm": [
+          33.257498,
+          32.257498,
+          43.744999,
+          42.742502
+        ]
+      },
+      "source": {
+        "value": "3.3F 2.7V (AVX SCC)",
+        "footprint": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+        "endpoints": {
+          "2": {
+            "net": "/SCAP_MID",
+            "function": ""
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_THT.pretty/CP_Radial_D10.0mm_P5.00mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "4dc92dfba15e9e5f6e7a5d62f182619d7116b1f802aa5bc6654ff2a7746416b4",
+        "value": "CP_Radial_D10.0mm_P5.00mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 86.398366,
+        "courtyard_bounds_mm": [
+          -2.742502,
+          -5.242502,
+          7.744999,
+          5.242502
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_CAP2",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "C_CAP2",
+        "footprint": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/SCAP_MID",
+          "2": "GND"
+        },
+        "courtyard_mm2": 86.398384,
+        "courtyard_bounds_mm": [
+          45.057498,
+          32.257498,
+          55.544999,
+          42.742502
+        ]
+      },
+      "source": {
+        "value": "3.3F 2.7V (AVX SCC)",
+        "footprint": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+        "endpoints": {
+          "1": {
+            "net": "/SCAP_MID",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_THT.pretty/CP_Radial_D10.0mm_P5.00mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "4dc92dfba15e9e5f6e7a5d62f182619d7116b1f802aa5bc6654ff2a7746416b4",
+        "value": "CP_Radial_D10.0mm_P5.00mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 86.398366,
+        "courtyard_bounds_mm": [
+          -2.742502,
+          -5.242502,
+          7.744999,
+          5.242502
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_DIV1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/SCAP_ADC",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_HF",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "100nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/F33_VCC",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          20.545,
+          6.595,
+          21.455,
+          8.405
+        ]
+      },
+      "source": {
+        "value": "100nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/F33_VCC",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_MON",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/F33_VSENSE",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          13.545,
+          6.595,
+          14.455,
+          8.405
+        ]
+      },
+      "source": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/F33_VSENSE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SNS1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100n",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_ADC1",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SNS2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100n",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_ADC2",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SNS3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100n",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_ADC3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SNS4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100n",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_ADC4",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SOL1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_SENSE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SOL2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_SENSE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "C_SOL3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10nF",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W3_SOLAR_SENSE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "88232454c8ab84afbcda21beeeccc8a2b0b745b15c0515a83e3d56ff9be2d412",
+        "value": "C_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.6471,
+        "courtyard_bounds_mm": [
+          -0.905,
+          -0.455,
+          0.905,
+          0.455
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "BAT54",
+        "footprint": "Diode_SMD:D_SOD-123",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "/W1_SOLAR_P"
+        },
+        "courtyard_mm2": 10.7401,
+        "courtyard_bounds_mm": [
+          0.655,
+          44.855,
+          5.345,
+          47.145
+        ]
+      },
+      "source": {
+        "value": "BAT54",
+        "footprint": "Diode_SMD:D_SOD-123",
+        "endpoints": {
+          "1": {
+            "net": "/VSCAP",
+            "function": "K"
+          },
+          "2": {
+            "net": "/W1_SOLAR_P",
+            "function": "A"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SOD-123.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "c6832ecba7d34fbbe578f709bf8948b621c6ec058c924c2e0860acb93aad6eee",
+        "value": "D_SOD-123",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 10.7401,
+        "courtyard_bounds_mm": [
+          -2.345,
+          -1.145,
+          2.345,
+          1.145
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_BP1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/W1_SOLAR_P",
+          "2": "/W1_SOLAR_N"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          0.505,
+          31.255,
+          7.495,
+          34.745
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "2": {
+            "net": "/W1_SOLAR_N",
+            "function": "A"
+          },
+          "1": {
+            "net": "/W1_SOLAR_P",
+            "function": "K"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_BP2",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/W1_SOLAR_N",
+          "2": "/W2_SOLAR_N"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          27.255,
+          72.505,
+          30.745,
+          79.495
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_N",
+            "function": "K"
+          },
+          "2": {
+            "net": "/W2_SOLAR_N",
+            "function": "A"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_BP3",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/W2_SOLAR_N",
+          "2": "/W3_SOLAR_N"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          64.505,
+          31.255,
+          71.495,
+          34.745
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_N",
+            "function": "K"
+          },
+          "2": {
+            "net": "/W3_SOLAR_N",
+            "function": "A"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_BP4",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/W3_SOLAR_N",
+          "2": "GND"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          27.255,
+          0.505,
+          30.745,
+          7.495
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "1": {
+            "net": "/W3_SOLAR_N",
+            "function": "K"
+          },
+          "2": {
+            "net": "GND",
+            "function": "A"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_HUB1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/HUB_PV_P",
+          "2": "/HUB_PV_MID1"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          39.505,
+          50.255,
+          46.495,
+          53.745
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "2": {
+            "net": "/HUB_PV_MID1",
+            "function": "A"
+          },
+          "1": {
+            "net": "/HUB_PV_P",
+            "function": "K"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "D_HUB2",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/HUB_PV_MID1",
+          "2": "/HUB_PV_N"
+        },
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          36.755,
+          54.005,
+          40.245,
+          60.995
+        ]
+      },
+      "source": {
+        "value": "SS24",
+        "footprint": "Diode_SMD:D_SMA",
+        "endpoints": {
+          "1": {
+            "net": "/HUB_PV_MID1",
+            "function": "K"
+          },
+          "2": {
+            "net": "/HUB_PV_N",
+            "function": "A"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Diode_SMD.pretty/D_SMA.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "b3365739de128e75186439cbdda353beab3ccfd08fa7a6fe407b6d779d922129",
+        "value": "D_SMA",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 24.3951,
+        "courtyard_bounds_mm": [
+          -3.495,
+          -1.745,
+          3.495,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "H1",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "TETHER_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "H2",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "TETHER_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "H3",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "TETHER_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "H4",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "TETHER_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "HW1",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "STRING_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "HW2",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "STRING_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "HW3",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "STRING_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "HW4",
+      "action": "keep",
+      "reasons": [
+        "mechanical-only; retain both-face load-path reservation"
+      ],
+      "current": {
+        "value": "STRING_NPTH_D2.5",
+        "footprint": "MountingHole:MountingHole_2.5mm",
+        "pad_numbers": [],
+        "numbered_copper_pads": 0,
+        "endpoints": {},
+        "courtyard_mm2": null,
+        "courtyard_bounds_mm": null
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "J_HT1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "CUT LOOP 1",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_HEAT_RET1",
+            "function": "Pin_2"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "Pin_1"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5a656ff149fccf131618c4f56ab3c7f72c2a14c2d763fbfaacd61a8581e3b4c5",
+        "value": "PinHeader_1x02_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 21.4624,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          4.315
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_HT2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "CUT LOOP 2",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_HEAT_RET2",
+            "function": "Pin_2"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "Pin_1"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5a656ff149fccf131618c4f56ab3c7f72c2a14c2d763fbfaacd61a8581e3b4c5",
+        "value": "PinHeader_1x02_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 21.4624,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          4.315
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_HT3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "CUT LOOP 3",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_HEAT_RET3",
+            "function": "Pin_2"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "Pin_1"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5a656ff149fccf131618c4f56ab3c7f72c2a14c2d763fbfaacd61a8581e3b4c5",
+        "value": "PinHeader_1x02_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 21.4624,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          4.315
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_HT4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "CUT LOOP 4",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_HEAT_RET4",
+            "function": "Pin_2"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "Pin_1"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5a656ff149fccf131618c4f56ab3c7f72c2a14c2d763fbfaacd61a8581e3b4c5",
+        "value": "PinHeader_1x02_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 21.4624,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          4.315
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_HUB_PV",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "HUB_PV_PANEL_5P (P | MID1 | spare | N | GND)",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "numbered_copper_pads": 5,
+        "endpoints": {
+          "1": "/HUB_PV_P",
+          "2": "/HUB_PV_MID1",
+          "4": "/HUB_PV_N",
+          "5": "GND"
+        },
+        "courtyard_mm2": 48.3257,
+        "courtyard_bounds_mm": [
+          67.235,
+          62.235,
+          70.765,
+          75.925
+        ]
+      },
+      "source": {
+        "value": "HUB_PV_PANEL_5P (P | MID1 | spare | N | GND)",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "/HUB_PV_MID1",
+            "function": "Pin_2"
+          },
+          "4": {
+            "net": "/HUB_PV_N",
+            "function": "Pin_4"
+          },
+          "1": {
+            "net": "/HUB_PV_P",
+            "function": "Pin_1"
+          },
+          "5": {
+            "net": "GND",
+            "function": "Pin_5"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x05_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "df0f8b4ac6fe51a1bb80f5e97680a3c1d84252ef4a674aa5dd82552deb10ec67",
+        "value": "PinHeader_1x05_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "numbered_copper_pads": 5,
+        "endpoints": {},
+        "courtyard_mm2": 48.3257,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          11.925
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_PROG",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "J_PROG",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {
+          "1": "GND",
+          "2": "+3V3",
+          "3": "/EN",
+          "4": "/USB_DN",
+          "5": "/USB_DP",
+          "6": "/IO0"
+        },
+        "courtyard_mm2": 57.2919,
+        "courtyard_bounds_mm": [
+          29.235,
+          52.935,
+          32.765,
+          69.165
+        ]
+      },
+      "source": {
+        "value": "PROG/USB (GND 3V3 EN D- D+ IO0)",
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+        "endpoints": {
+          "2": {
+            "net": "+3V3",
+            "function": "Pin_2"
+          },
+          "3": {
+            "net": "/EN",
+            "function": "Pin_3"
+          },
+          "6": {
+            "net": "/IO0",
+            "function": "Pin_6"
+          },
+          "4": {
+            "net": "/USB_DN",
+            "function": "Pin_4"
+          },
+          "5": {
+            "net": "/USB_DP",
+            "function": "Pin_5"
+          },
+          "1": {
+            "net": "GND",
+            "function": "Pin_1"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x06_P2.54mm_Vertical.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3821ebb872b33c89cde71f9dead0ad6976eef18d74dd72b249e795f315294ff8",
+        "value": "PinHeader_1x06_P2.54mm_Vertical",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {},
+        "courtyard_mm2": 57.2919,
+        "courtyard_bounds_mm": [
+          -1.765,
+          -1.765,
+          1.765,
+          14.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_VCC",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "F33_VCC_SEL (VSCAP | +3V3)",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "/F33_VCC",
+          "3": "+3V3"
+        },
+        "courtyard_mm2": 11.4291,
+        "courtyard_bounds_mm": [
+          15.705,
+          3.755,
+          20.295,
+          6.245
+        ]
+      },
+      "source": {
+        "value": "F33_VCC_SEL (VSCAP | +3V3)",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm",
+        "endpoints": {
+          "3": {
+            "net": "+3V3",
+            "function": "B_3V3"
+          },
+          "2": {
+            "net": "/F33_VCC",
+            "function": "COM"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "A_VSCAP"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Jumper.pretty/SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5a151b1c46a4bc10e43d8195fafebc8f3ec89a035761624c2f02b648e23c60a0",
+        "value": "SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {},
+        "courtyard_mm2": 11.4291,
+        "courtyard_bounds_mm": [
+          -2.295,
+          -1.245,
+          2.295,
+          1.245
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "J_W1",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "WING_SOCKET_4P",
+        "footprint": "tracker_mechanical:Wing_Tab_4P",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {
+          "1": "/W1_SOLAR_P",
+          "2": "GND",
+          "3": "/CUT_SENSE_W1",
+          "4": "/W1_SOLAR_N"
+        },
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          -0.495,
+          35.205,
+          6.495,
+          44.795
+        ]
+      },
+      "source": {
+        "value": "WING_SOCKET_4P (hub wing interface 1)",
+        "footprint": "Tracker_Mechanical:Wing_Tab_4P",
+        "endpoints": {
+          "4": {
+            "net": "/W1_SOLAR_N",
+            "function": "SOLAR_N"
+          },
+          "1": {
+            "net": "/W1_SOLAR_P",
+            "function": "SOLAR_P"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/footprints/tracker_mechanical.pretty/Wing_Tab_4P.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "b5bc2b8b64ed3fedcbde4b32ce733adea1b39e0e7c1d115cc159be7df7a80503",
+        "value": "Wing_Tab_4P",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          -0.495,
+          -4.795,
+          6.495,
+          4.795
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "retain existing wing mating/load-path geometry; source library is not permission to shrink"
+      ]
+    },
+    {
+      "ref": "J_W2",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "WING_SOCKET_4P",
+        "footprint": "tracker_mechanical:Wing_Tab_4P",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {
+          "1": "/W1_SOLAR_N",
+          "2": "GND",
+          "3": "/CUT_SENSE_W2",
+          "4": "/W2_SOLAR_N"
+        },
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          31.205,
+          73.505,
+          40.795,
+          80.495
+        ]
+      },
+      "source": {
+        "value": "WING_SOCKET_4P (hub wing interface 2)",
+        "footprint": "Tracker_Mechanical:Wing_Tab_4P",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_N",
+            "function": "SOLAR_P"
+          },
+          "4": {
+            "net": "/W2_SOLAR_N",
+            "function": "SOLAR_N"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/footprints/tracker_mechanical.pretty/Wing_Tab_4P.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "b5bc2b8b64ed3fedcbde4b32ce733adea1b39e0e7c1d115cc159be7df7a80503",
+        "value": "Wing_Tab_4P",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          -0.495,
+          -4.795,
+          6.495,
+          4.795
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "retain existing wing mating/load-path geometry; source library is not permission to shrink"
+      ]
+    },
+    {
+      "ref": "J_W3",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "WING_SOCKET_4P",
+        "footprint": "tracker_mechanical:Wing_Tab_4P",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {
+          "1": "/W2_SOLAR_N",
+          "2": "GND",
+          "3": "/CUT_SENSE_W3",
+          "4": "/W3_SOLAR_N"
+        },
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          65.505,
+          35.205,
+          72.495,
+          44.795
+        ]
+      },
+      "source": {
+        "value": "WING_SOCKET_4P (hub wing interface 3)",
+        "footprint": "Tracker_Mechanical:Wing_Tab_4P",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_N",
+            "function": "SOLAR_P"
+          },
+          "4": {
+            "net": "/W3_SOLAR_N",
+            "function": "SOLAR_N"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/footprints/tracker_mechanical.pretty/Wing_Tab_4P.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "b5bc2b8b64ed3fedcbde4b32ce733adea1b39e0e7c1d115cc159be7df7a80503",
+        "value": "Wing_Tab_4P",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          -0.495,
+          -4.795,
+          6.495,
+          4.795
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "retain existing wing mating/load-path geometry; source library is not permission to shrink"
+      ]
+    },
+    {
+      "ref": "J_W4",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "WING_SOCKET_4P",
+        "footprint": "tracker_mechanical:Wing_Tab_4P",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {
+          "1": "/W3_SOLAR_N",
+          "2": "GND",
+          "3": "/CUT_SENSE_W4",
+          "4": "GND"
+        },
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          31.205,
+          -0.495,
+          40.795,
+          6.495
+        ]
+      },
+      "source": {
+        "value": "WING_SOCKET_4P (hub wing interface 4)",
+        "footprint": "Tracker_Mechanical:Wing_Tab_4P",
+        "endpoints": {
+          "1": {
+            "net": "/W3_SOLAR_N",
+            "function": "SOLAR_P"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "4": {
+            "net": "GND",
+            "function": "SOLAR_N"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/footprints/tracker_mechanical.pretty/Wing_Tab_4P.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "b5bc2b8b64ed3fedcbde4b32ce733adea1b39e0e7c1d115cc159be7df7a80503",
+        "value": "Wing_Tab_4P",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 67.0341,
+        "courtyard_bounds_mm": [
+          -0.495,
+          -4.795,
+          6.495,
+          4.795
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "retain existing wing mating/load-path geometry; source library is not permission to shrink"
+      ]
+    },
+    {
+      "ref": "Q_CUT1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "AO3400A",
+        "footprint": "Package_TO_SOT_SMD:SOT-23",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE1",
+            "function": "G"
+          },
+          "3": {
+            "net": "/CUT_HEAT_RET1",
+            "function": "D"
+          },
+          "2": {
+            "net": "/CUT_SHUNT_H1",
+            "function": "S"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5fbcd830e62b2a7096210c50f4507b6110c79a844412200da276e0ee2e27ed14",
+        "value": "SOT-23",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {},
+        "courtyard_mm2": 9.4568,
+        "courtyard_bounds_mm": [
+          -1.925,
+          -1.695,
+          1.925,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "Q_CUT2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "AO3400A",
+        "footprint": "Package_TO_SOT_SMD:SOT-23",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE2",
+            "function": "G"
+          },
+          "3": {
+            "net": "/CUT_HEAT_RET2",
+            "function": "D"
+          },
+          "2": {
+            "net": "/CUT_SHUNT_H2",
+            "function": "S"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5fbcd830e62b2a7096210c50f4507b6110c79a844412200da276e0ee2e27ed14",
+        "value": "SOT-23",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {},
+        "courtyard_mm2": 9.4568,
+        "courtyard_bounds_mm": [
+          -1.925,
+          -1.695,
+          1.925,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "Q_CUT3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "AO3400A",
+        "footprint": "Package_TO_SOT_SMD:SOT-23",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE3",
+            "function": "G"
+          },
+          "3": {
+            "net": "/CUT_HEAT_RET3",
+            "function": "D"
+          },
+          "2": {
+            "net": "/CUT_SHUNT_H3",
+            "function": "S"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5fbcd830e62b2a7096210c50f4507b6110c79a844412200da276e0ee2e27ed14",
+        "value": "SOT-23",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {},
+        "courtyard_mm2": 9.4568,
+        "courtyard_bounds_mm": [
+          -1.925,
+          -1.695,
+          1.925,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "Q_CUT4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "AO3400A",
+        "footprint": "Package_TO_SOT_SMD:SOT-23",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE4",
+            "function": "G"
+          },
+          "3": {
+            "net": "/CUT_HEAT_RET4",
+            "function": "D"
+          },
+          "2": {
+            "net": "/CUT_SHUNT_H4",
+            "function": "S"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5fbcd830e62b2a7096210c50f4507b6110c79a844412200da276e0ee2e27ed14",
+        "value": "SOT-23",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3"
+        ],
+        "numbered_copper_pads": 3,
+        "endpoints": {},
+        "courtyard_mm2": 9.4568,
+        "courtyard_bounds_mm": [
+          -1.925,
+          -1.695,
+          1.925,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_A0PD",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_A0",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_A1PD",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_A1",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_BAL1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "/SCAP_MID"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          40.075,
+          43.035,
+          41.925,
+          43.965
+        ]
+      },
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/SCAP_MID",
+            "function": ""
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_BAL2",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/SCAP_MID",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          38.075,
+          43.035,
+          39.925,
+          43.965
+        ]
+      },
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/SCAP_MID",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_DIV1",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "1M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "/SCAP_ADC"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          42.075,
+          43.035,
+          43.925,
+          43.965
+        ]
+      },
+      "source": {
+        "value": "2.2M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/SCAP_DIV",
+            "function": ""
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_DIV2",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "1M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/SCAP_ADC",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          40.075,
+          44.035,
+          41.925,
+          44.965
+        ]
+      },
+      "source": {
+        "value": "620k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/SCAP_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_F1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "100R",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "/GNSS_VCC"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          22.035,
+          58.075,
+          22.965,
+          59.925
+        ]
+      },
+      "source": {
+        "value": "100R",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "/GNSS_VCC",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_FPD",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_FIRE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_G1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_GATE1",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_LAT1",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_G2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_GATE2",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_LAT2",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_G3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_GATE3",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_LAT3",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_G4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_GATE4",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_LAT4",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_GPD1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE1",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_GPD2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE2",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_GPD3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_GPD4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_GATE4",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_MON1",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "4.7M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/F33_VCC",
+          "2": "/F33_VSENSE"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          14.535,
+          6.575,
+          15.465,
+          8.425
+        ]
+      },
+      "source": {
+        "value": "4.7M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/F33_VCC",
+            "function": ""
+          },
+          "2": {
+            "net": "/F33_VSENSE",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_MON2",
+      "action": "keep",
+      "reasons": [
+        "value, footprint ID and connected pad/net signature agree"
+      ],
+      "current": {
+        "value": "4.7M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {
+          "1": "/F33_VSENSE",
+          "2": "GND"
+        },
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          21.535,
+          6.575,
+          22.465,
+          8.425
+        ]
+      },
+      "source": {
+        "value": "4.7M",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/F33_VSENSE",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PROT1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/SCAP_ADC",
+            "function": ""
+          },
+          "1": {
+            "net": "/SCAP_DIV",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PROT2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "/W1_SOLAR_SENSE",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PROT3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "/W2_SOLAR_SENSE",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PROT4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "10k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W3_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "/W3_SOLAR_SENSE",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PU1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "4k7",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "/I2C_SCL",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_PU2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "4k7",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": ""
+          },
+          "2": {
+            "net": "/I2C_SDA",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SH1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100m",
+        "footprint": "Resistor_SMD:R_2512_6332Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_KELV_H1",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SHUNT_H1",
+            "function": ""
+          },
+          "3": {
+            "net": "GND",
+            "function": ""
+          },
+          "4": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5b21a75a329ffda1a2f6a355fd5ca5241c3fac2265d592a758aca2b667e9b90b",
+        "value": "R_2512_6332Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 29.4525,
+        "courtyard_bounds_mm": [
+          -3.825,
+          -1.925,
+          3.825,
+          1.925
+        ],
+        "missing_connected_pads": [
+          "3",
+          "4"
+        ]
+      },
+      "reservation_unknowns": [
+        "source connected pins absent from footprint: 3,4"
+      ]
+    },
+    {
+      "ref": "R_SH2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100m",
+        "footprint": "Resistor_SMD:R_2512_6332Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_KELV_H2",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SHUNT_H2",
+            "function": ""
+          },
+          "3": {
+            "net": "GND",
+            "function": ""
+          },
+          "4": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5b21a75a329ffda1a2f6a355fd5ca5241c3fac2265d592a758aca2b667e9b90b",
+        "value": "R_2512_6332Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 29.4525,
+        "courtyard_bounds_mm": [
+          -3.825,
+          -1.925,
+          3.825,
+          1.925
+        ],
+        "missing_connected_pads": [
+          "3",
+          "4"
+        ]
+      },
+      "reservation_unknowns": [
+        "source connected pins absent from footprint: 3,4"
+      ]
+    },
+    {
+      "ref": "R_SH3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100m",
+        "footprint": "Resistor_SMD:R_2512_6332Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_KELV_H3",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SHUNT_H3",
+            "function": ""
+          },
+          "3": {
+            "net": "GND",
+            "function": ""
+          },
+          "4": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5b21a75a329ffda1a2f6a355fd5ca5241c3fac2265d592a758aca2b667e9b90b",
+        "value": "R_2512_6332Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 29.4525,
+        "courtyard_bounds_mm": [
+          -3.825,
+          -1.925,
+          3.825,
+          1.925
+        ],
+        "missing_connected_pads": [
+          "3",
+          "4"
+        ]
+      },
+      "reservation_unknowns": [
+        "source connected pins absent from footprint: 3,4"
+      ]
+    },
+    {
+      "ref": "R_SH4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100m",
+        "footprint": "Resistor_SMD:R_2512_6332Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_KELV_H4",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SHUNT_H4",
+            "function": ""
+          },
+          "3": {
+            "net": "GND",
+            "function": ""
+          },
+          "4": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "5b21a75a329ffda1a2f6a355fd5ca5241c3fac2265d592a758aca2b667e9b90b",
+        "value": "R_2512_6332Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 29.4525,
+        "courtyard_bounds_mm": [
+          -3.825,
+          -1.925,
+          3.825,
+          1.925
+        ],
+        "missing_connected_pads": [
+          "3",
+          "4"
+        ]
+      },
+      "reservation_unknowns": [
+        "source connected pins absent from footprint: 3,4"
+      ]
+    },
+    {
+      "ref": "R_SNS1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_ADC1",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SENSE_DIV1",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNS2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_ADC2",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SENSE_DIV2",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNS3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_ADC3",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SENSE_DIV3",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNS4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/CUT_ADC4",
+            "function": ""
+          },
+          "1": {
+            "net": "/CUT_SENSE_DIV4",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSA1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "300k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_KELV_H1",
+            "function": ""
+          },
+          "2": {
+            "net": "/CUT_SENSE_DIV1",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSA2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "300k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_KELV_H2",
+            "function": ""
+          },
+          "2": {
+            "net": "/CUT_SENSE_DIV2",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSA3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "300k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_KELV_H3",
+            "function": ""
+          },
+          "2": {
+            "net": "/CUT_SENSE_DIV3",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSA4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "300k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_KELV_H4",
+            "function": ""
+          },
+          "2": {
+            "net": "/CUT_SENSE_DIV4",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSB1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_SENSE_DIV1",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSB2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_SENSE_DIV2",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSB3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_SENSE_DIV3",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SNSB4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "100k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/CUT_SENSE_DIV4",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "220k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "2": {
+            "net": "/W1_SOLAR_DIV",
+            "function": ""
+          },
+          "1": {
+            "net": "/W1_SOLAR_P",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "62k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL3",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "220k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W1_SOLAR_N",
+            "function": ""
+          },
+          "2": {
+            "net": "/W2_SOLAR_DIV",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL4",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "62k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL5",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "220k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W2_SOLAR_N",
+            "function": ""
+          },
+          "2": {
+            "net": "/W3_SOLAR_DIV",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "R_SOL6",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "62k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "endpoints": {
+          "1": {
+            "net": "/W3_SOLAR_DIV",
+            "function": ""
+          },
+          "2": {
+            "net": "GND",
+            "function": ""
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "3d0936db48c6ab489699460947c0404419ffeb7b715a627460c54e101212ce02",
+        "value": "R_0402_1005Metric",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2"
+        ],
+        "numbered_copper_pads": 2,
+        "endpoints": {},
+        "courtyard_mm2": 1.7205,
+        "courtyard_bounds_mm": [
+          -0.925,
+          -0.465,
+          0.925,
+          0.465
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U1",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "U1",
+        "footprint": "RF_Module:ESP32-S3-WROOM-1U",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "2",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "3",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "4",
+          "40",
+          "41",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 53,
+        "endpoints": {
+          "1": "GND",
+          "2": "+3V3",
+          "3": "/EN",
+          "4": "/SPI2_SCK",
+          "5": "/SPI2_MOSI",
+          "6": "/SPI2_MISO",
+          "7": "/F33_CS_N",
+          "8": "/SPI1_MOSI",
+          "9": "/SPI1_MISO",
+          "10": "/E28_CS_N",
+          "11": "/E28_DIO2",
+          "12": "/F33_BUSY",
+          "13": "/USB_DN",
+          "14": "/USB_DP",
+          "17": "/F33_IRQ",
+          "18": "/F33_RESET_N",
+          "19": "/U3_IRQ",
+          "20": "/U3_CS_N",
+          "21": "/F33_VSENSE",
+          "22": "/SPI1_SCK",
+          "23": "/GNSS_PPS",
+          "24": "/U3_BUSY",
+          "25": "/U3_RESET_N",
+          "31": "/E28_BUSY",
+          "32": "/E28_RESET_N",
+          "33": "/E28_DIO1",
+          "34": "/E28_DIO3",
+          "36": "/GNSS_TX",
+          "37": "/GNSS_RX",
+          "38": "/I2C_SCL",
+          "39": "/I2C_SDA",
+          "40": "GND",
+          "41": "GND"
+        },
+        "courtyard_mm2": 392.5286,
+        "courtyard_bounds_mm": [
+          10.055,
+          32.455,
+          29.545,
+          52.595
+        ]
+      },
+      "source": {
+        "value": "ESP32-S3-WROOM-1U-N8R8",
+        "footprint": "RF_Module:ESP32-S3-WROOM-1U",
+        "endpoints": {
+          "2": {
+            "net": "+3V3",
+            "function": "3V3"
+          },
+          "35": {
+            "net": "/CUT_A0",
+            "function": "IO42"
+          },
+          "26": {
+            "net": "/CUT_A1",
+            "function": "IO45"
+          },
+          "15": {
+            "net": "/CUT_FIRE",
+            "function": "IO3"
+          },
+          "3": {
+            "net": "/EN",
+            "function": "EN"
+          },
+          "12": {
+            "net": "/F33_BUSY",
+            "function": "IO8"
+          },
+          "7": {
+            "net": "/F33_CS_N",
+            "function": "IO7"
+          },
+          "17": {
+            "net": "/F33_IRQ",
+            "function": "IO9"
+          },
+          "18": {
+            "net": "/F33_RESET_N",
+            "function": "IO10"
+          },
+          "21": {
+            "net": "/F33_VSENSE",
+            "function": "IO13"
+          },
+          "23": {
+            "net": "/GNSS_PPS",
+            "function": "IO21"
+          },
+          "37": {
+            "net": "/GNSS_RX",
+            "function": "TXD0"
+          },
+          "36": {
+            "net": "/GNSS_TX",
+            "function": "RXD0"
+          },
+          "38": {
+            "net": "/I2C_SCL",
+            "function": "IO2"
+          },
+          "39": {
+            "net": "/I2C_SDA",
+            "function": "IO1"
+          },
+          "9": {
+            "net": "/SPI1_MISO",
+            "function": "IO16"
+          },
+          "8": {
+            "net": "/SPI1_MOSI",
+            "function": "IO15"
+          },
+          "22": {
+            "net": "/SPI1_SCK",
+            "function": "IO14"
+          },
+          "6": {
+            "net": "/SPI2_MISO",
+            "function": "IO6"
+          },
+          "5": {
+            "net": "/SPI2_MOSI",
+            "function": "IO5"
+          },
+          "4": {
+            "net": "/SPI2_SCK",
+            "function": "IO4"
+          },
+          "24": {
+            "net": "/U3_BUSY",
+            "function": "IO47"
+          },
+          "20": {
+            "net": "/U3_CS_N",
+            "function": "IO12"
+          },
+          "19": {
+            "net": "/U3_IRQ",
+            "function": "IO11"
+          },
+          "25": {
+            "net": "/U3_RESET_N",
+            "function": "IO48"
+          },
+          "13": {
+            "net": "/USB_DN",
+            "function": "USB_D-"
+          },
+          "14": {
+            "net": "/USB_DP",
+            "function": "USB_D+"
+          },
+          "1": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "40": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "41": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/RF_Module.pretty/ESP32-S3-WROOM-1U.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "83fd2afdbe9ac73cc5f0b0d32f636fbe67620cc30da177e0931f01fd4eeb9689",
+        "value": "ESP32-S3-WROOM-1U",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "2",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "3",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "4",
+          "40",
+          "41",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 53,
+        "endpoints": {},
+        "courtyard_mm2": 392.5286,
+        "courtyard_bounds_mm": [
+          -9.745,
+          -9.845,
+          9.745,
+          10.295
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U2",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)"
+      ],
+      "current": {
+        "value": "U2",
+        "footprint": "balloon_flight_v10:LoRa2021F33_2G4",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {
+          "1": "/F33_VCC",
+          "2": "GND",
+          "3": "GND",
+          "4": "GND",
+          "5": "+3V3",
+          "6": "GND",
+          "7": "GND",
+          "8": "GND",
+          "11": "GND",
+          "12": "/SPI2_SCK",
+          "13": "/F33_CS_N",
+          "14": "/F33_BUSY",
+          "15": "/SPI2_MOSI",
+          "16": "/SPI2_MISO",
+          "17": "/F33_RESET_N",
+          "18": "/F33_IRQ"
+        },
+        "courtyard_mm2": 854.7481,
+        "courtyard_bounds_mm": [
+          10.005,
+          9.305,
+          49.595,
+          30.895
+        ]
+      },
+      "source": {
+        "value": "LoRa2021F33-2G4",
+        "footprint": "balloon_flight_v9:LoRa2021F33_2G4",
+        "endpoints": {
+          "5": {
+            "net": "+3V3",
+            "function": "CE"
+          },
+          "14": {
+            "net": "/F33_BUSY",
+            "function": "BUSY"
+          },
+          "13": {
+            "net": "/F33_CS_N",
+            "function": "NSS"
+          },
+          "18": {
+            "net": "/F33_IRQ",
+            "function": "IRQ"
+          },
+          "17": {
+            "net": "/F33_RESET_N",
+            "function": "RESET"
+          },
+          "1": {
+            "net": "/F33_VCC",
+            "function": "VCC"
+          },
+          "16": {
+            "net": "/SPI2_MISO",
+            "function": "MISO"
+          },
+          "15": {
+            "net": "/SPI2_MOSI",
+            "function": "MOSI"
+          },
+          "12": {
+            "net": "/SPI2_SCK",
+            "function": "SCK"
+          },
+          "11": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "3": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "4": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "6": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "7": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "8": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/schematics/flight_board/v9_lib/balloon_flight_v9.pretty/LoRa2021F33_2G4.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "1bbfc6d7f4da934743a31813407103cd1794ef197460c5b56b01e612e4873713",
+        "value": "LoRa2021F33_2G4",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {},
+        "courtyard_mm2": 854.7481,
+        "courtyard_bounds_mm": [
+          -19.795,
+          -10.795,
+          19.795,
+          10.795
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "radio land-pattern/vendor RF and antenna reservations require qualification"
+      ]
+    },
+    {
+      "ref": "U3",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "footprint differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "U3",
+        "footprint": "balloon_flight_v10:LoRa2021_Castellated",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "GND",
+          "3": "/SPI1_MISO",
+          "4": "/SPI1_MOSI",
+          "5": "/SPI1_SCK",
+          "6": "/U3_CS_N",
+          "7": "/U3_BUSY",
+          "8": "GND",
+          "11": "GND",
+          "12": "GND",
+          "13": "/VTCXO_VNTC",
+          "14": "/U3_RESET_N",
+          "15": "/U3_IRQ",
+          "18": "GND"
+        },
+        "courtyard_mm2": 317.628,
+        "courtyard_bounds_mm": [
+          10.7,
+          8.915,
+          31.1,
+          24.485
+        ]
+      },
+      "source": {
+        "value": "LoRa2021_Castellated",
+        "footprint": "balloon_flight_v9:LoRa2021_Castellated",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "3": {
+            "net": "/SPI1_MISO",
+            "function": "MISO"
+          },
+          "4": {
+            "net": "/SPI1_MOSI",
+            "function": "MOSI"
+          },
+          "5": {
+            "net": "/SPI1_SCK",
+            "function": "SCK"
+          },
+          "7": {
+            "net": "/U3_BUSY",
+            "function": "BUSY"
+          },
+          "6": {
+            "net": "/U3_CS_N",
+            "function": "NSS"
+          },
+          "15": {
+            "net": "/U3_IRQ",
+            "function": "IRQ_DIO9"
+          },
+          "14": {
+            "net": "/U3_RESET_N",
+            "function": "RESET"
+          },
+          "11": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "12": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "18": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "8": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "tracker/hardware/schematics/flight_board/v9_lib/balloon_flight_v9.pretty/LoRa2021_Castellated.kicad_mod",
+        "origin": "pinned git",
+        "sha256": "8cfbd1b842b65c3d3b9b1d0a96b382bbaab8032c500d96f78d47dcd466b9ec3b",
+        "value": "LoRa2021_Gen4",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {},
+        "courtyard_mm2": 317.628,
+        "courtyard_bounds_mm": [
+          -10.2,
+          -7.785,
+          10.2,
+          7.785
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "radio land-pattern/vendor RF and antenna reservations require qualification"
+      ]
+    },
+    {
+      "ref": "U5",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "U5",
+        "footprint": "RF_GPS:ublox_MAX",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {
+          "1": "GND",
+          "2": "/GNSS_TX",
+          "3": "/GNSS_RX",
+          "4": "/GNSS_PPS",
+          "6": "+3V3",
+          "7": "+3V3",
+          "8": "/GNSS_VCC",
+          "9": "+3V3",
+          "10": "GND",
+          "12": "GND"
+        },
+        "courtyard_mm2": 124.8561,
+        "courtyard_bounds_mm": [
+          10.005,
+          53.505,
+          21.795,
+          64.095
+        ]
+      },
+      "source": {
+        "value": "MAX-M10S",
+        "footprint": "RF_GPS:ublox_MAX",
+        "endpoints": {
+          "6": {
+            "net": "+3V3",
+            "function": "V_BCKP"
+          },
+          "7": {
+            "net": "+3V3",
+            "function": "VCC_IO"
+          },
+          "9": {
+            "net": "+3V3",
+            "function": "~{RESET}"
+          },
+          "4": {
+            "net": "/GNSS_PPS",
+            "function": "TIMEPULSE"
+          },
+          "3": {
+            "net": "/GNSS_RX",
+            "function": "RXD"
+          },
+          "2": {
+            "net": "/GNSS_TX",
+            "function": "TXD"
+          },
+          "8": {
+            "net": "/GNSS_VCC",
+            "function": "VCC"
+          },
+          "1": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "10": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "12": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/RF_GPS.pretty/ublox_MAX.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "42372a329a7c9c4dd245b4d74a824b62743ffc5ab370df6fd58b39e107fd1cd7",
+        "value": "ublox_MAX",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {},
+        "courtyard_mm2": 124.8561,
+        "courtyard_bounds_mm": [
+          -5.895,
+          -5.295,
+          5.895,
+          5.295
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U6",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "U6",
+        "footprint": "Package_LGA:LGA-8_3x5mm_P1.25mm",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "GND",
+          "3": "GND",
+          "4": "+3V3",
+          "5": "+3V3",
+          "6": "GND",
+          "7": "/I2C_SDA",
+          "8": "/I2C_SCL"
+        },
+        "courtyard_mm2": 19.7091,
+        "courtyard_bounds_mm": [
+          52.605,
+          54.055,
+          56.195,
+          59.545
+        ]
+      },
+      "source": {
+        "value": "MS5611-01BA",
+        "footprint": "Package_LGA:LGA-8_3x5mm_P1.25mm",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "VDD"
+          },
+          "4": {
+            "net": "+3V3",
+            "function": "CSB"
+          },
+          "5": {
+            "net": "+3V3",
+            "function": "CSB"
+          },
+          "8": {
+            "net": "/I2C_SCL",
+            "function": "SCLK"
+          },
+          "7": {
+            "net": "/I2C_SDA",
+            "function": "SDI/SDA"
+          },
+          "2": {
+            "net": "GND",
+            "function": "PS"
+          },
+          "3": {
+            "net": "GND",
+            "function": "GND"
+          },
+          "6": {
+            "net": "GND",
+            "function": "SDO"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_LGA.pretty/LGA-8_3x5mm_P1.25mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "03835de5d7c4c280ca2698ae7e9874c7ec96753ce917595eb280d320fb6a5aa1",
+        "value": "LGA-8_3x5mm_P1.25mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 19.7091,
+        "courtyard_bounds_mm": [
+          -1.795,
+          -2.745,
+          1.795,
+          2.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U7",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "U7",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "numbered_copper_pads": 5,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "GND",
+          "3": "/VSCAP",
+          "5": "+3V3"
+        },
+        "courtyard_mm2": 12.2751,
+        "courtyard_bounds_mm": [
+          46.755,
+          53.505,
+          50.845,
+          56.895
+        ]
+      },
+      "source": {
+        "value": "TPS7A02",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+        "endpoints": {
+          "5": {
+            "net": "+3V3",
+            "function": "OUT"
+          },
+          "1": {
+            "net": "/VSCAP",
+            "function": "IN"
+          },
+          "3": {
+            "net": "/VSCAP",
+            "function": "EN"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23-5.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "2a5c9e030fb192cd2393b5f95872fe796deb29ae7570c83050e19f7b78ceea71",
+        "value": "SOT-23-5",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "numbered_copper_pads": 5,
+        "endpoints": {},
+        "courtyard_mm2": 12.2751,
+        "courtyard_bounds_mm": [
+          -2.045,
+          -1.695,
+          2.045,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_ADC1",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "ADS1115IDGS",
+        "footprint": "Package_SO:VSSOP-10_3x3mm_P0.5mm",
+        "endpoints": {
+          "8": {
+            "net": "+3V3",
+            "function": "VDD"
+          },
+          "4": {
+            "net": "/CUT_ADC1",
+            "function": "AIN0"
+          },
+          "5": {
+            "net": "/CUT_ADC2",
+            "function": "AIN1"
+          },
+          "6": {
+            "net": "/CUT_ADC3",
+            "function": "AIN2"
+          },
+          "7": {
+            "net": "/CUT_ADC4",
+            "function": "AIN3"
+          },
+          "10": {
+            "net": "/I2C_SCL",
+            "function": "SCL"
+          },
+          "9": {
+            "net": "/I2C_SDA",
+            "function": "SDA"
+          },
+          "1": {
+            "net": "GND",
+            "function": "ADDR"
+          },
+          "3": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_SO.pretty/VSSOP-10_3x3mm_P0.5mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "a436c039f6d6b0e95598f5301571d6279a13d11fd75c8fafc36de15a5556f81a",
+        "value": "VSSOP-10_3x3mm_P0.5mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 10,
+        "endpoints": {},
+        "courtyard_mm2": 20.1595,
+        "courtyard_bounds_mm": [
+          -3.175,
+          -1.745,
+          3.175,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_ADC2",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "ADS1115IDGS",
+        "footprint": "Package_SO:VSSOP-10_3x3mm_P0.5mm",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "ADDR"
+          },
+          "8": {
+            "net": "+3V3",
+            "function": "VDD"
+          },
+          "10": {
+            "net": "/I2C_SCL",
+            "function": "SCL"
+          },
+          "9": {
+            "net": "/I2C_SDA",
+            "function": "SDA"
+          },
+          "4": {
+            "net": "/SCAP_ADC",
+            "function": "AIN0"
+          },
+          "5": {
+            "net": "/W1_SOLAR_SENSE",
+            "function": "AIN1"
+          },
+          "6": {
+            "net": "/W2_SOLAR_SENSE",
+            "function": "AIN2"
+          },
+          "7": {
+            "net": "/W3_SOLAR_SENSE",
+            "function": "AIN3"
+          },
+          "3": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_SO.pretty/VSSOP-10_3x3mm_P0.5mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "a436c039f6d6b0e95598f5301571d6279a13d11fd75c8fafc36de15a5556f81a",
+        "value": "VSSOP-10_3x3mm_P0.5mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 10,
+        "endpoints": {},
+        "courtyard_mm2": 20.1595,
+        "courtyard_bounds_mm": [
+          -3.175,
+          -1.745,
+          3.175,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_C",
+      "action": "remove",
+      "reasons": [
+        "legacy extra radio; absent from minimum-relay source; not an alias"
+      ],
+      "current": {
+        "value": "U_C",
+        "footprint": "balloon_flight_v10:LoRa2021_Castellated",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 18,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "GND",
+          "3": "/SPI1_MISO",
+          "4": "/SPI1_MOSI",
+          "5": "/SPI1_SCK",
+          "6": "/U_C_CS_N",
+          "7": "/U_C_BUSY",
+          "8": "GND",
+          "11": "GND",
+          "12": "GND",
+          "13": "/VTCXO_VNTC",
+          "14": "/U_C_RESET_N",
+          "15": "/U_C_IRQ",
+          "18": "GND"
+        },
+        "courtyard_mm2": 317.628,
+        "courtyard_bounds_mm": [
+          33.5,
+          8.915,
+          53.9,
+          24.485
+        ]
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "U_CUT1",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "latched cut driver + cut-sense (part TODO(unverified))",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "GND",
+          "3": "/CUT_SENSE_W1"
+        },
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          5.455,
+          45.305,
+          9.545,
+          48.695
+        ]
+      },
+      "source": {
+        "value": "SN74LVC1G373DBVR",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "LE"
+          },
+          "5": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "3": {
+            "net": "/CUT_FIRE",
+            "function": "D"
+          },
+          "4": {
+            "net": "/CUT_LAT1",
+            "function": "Q"
+          },
+          "6": {
+            "net": "/CUT_OE1",
+            "function": "~{OE}"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "84743605d3330f6c4825d699837b02d3db0b862006bc4e2d57ee55f55eec54a0",
+        "value": "SOT-23-6",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {},
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          -2.045,
+          -1.695,
+          2.045,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_CUT2",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "latched cut driver + cut-sense (part TODO(unverified))",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "GND",
+          "3": "/CUT_SENSE_W2"
+        },
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          33.955,
+          68.805,
+          38.045,
+          72.195
+        ]
+      },
+      "source": {
+        "value": "SN74LVC1G373DBVR",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "LE"
+          },
+          "5": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "3": {
+            "net": "/CUT_FIRE",
+            "function": "D"
+          },
+          "4": {
+            "net": "/CUT_LAT2",
+            "function": "Q"
+          },
+          "6": {
+            "net": "/CUT_OE2",
+            "function": "~{OE}"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "84743605d3330f6c4825d699837b02d3db0b862006bc4e2d57ee55f55eec54a0",
+        "value": "SOT-23-6",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {},
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          -2.045,
+          -1.695,
+          2.045,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_CUT3",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "latched cut driver + cut-sense (part TODO(unverified))",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "GND",
+          "3": "/CUT_SENSE_W3"
+        },
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          60.805,
+          37.955,
+          64.195,
+          42.045
+        ]
+      },
+      "source": {
+        "value": "SN74LVC1G373DBVR",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "LE"
+          },
+          "5": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "3": {
+            "net": "/CUT_FIRE",
+            "function": "D"
+          },
+          "4": {
+            "net": "/CUT_LAT3",
+            "function": "Q"
+          },
+          "6": {
+            "net": "/CUT_OE3",
+            "function": "~{OE}"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "84743605d3330f6c4825d699837b02d3db0b862006bc4e2d57ee55f55eec54a0",
+        "value": "SOT-23-6",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {},
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          -2.045,
+          -1.695,
+          2.045,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_CUT4",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)",
+        "numbered-pad net assignment differs; same ref is not electrical equivalence"
+      ],
+      "current": {
+        "value": "latched cut driver + cut-sense (part TODO(unverified))",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {
+          "1": "/VSCAP",
+          "2": "GND",
+          "3": "/CUT_SENSE_W4"
+        },
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          40.955,
+          0.305,
+          45.045,
+          3.695
+        ]
+      },
+      "source": {
+        "value": "SN74LVC1G373DBVR",
+        "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+        "endpoints": {
+          "1": {
+            "net": "+3V3",
+            "function": "LE"
+          },
+          "5": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "3": {
+            "net": "/CUT_FIRE",
+            "function": "D"
+          },
+          "4": {
+            "net": "/CUT_LAT4",
+            "function": "Q"
+          },
+          "6": {
+            "net": "/CUT_OE4",
+            "function": "~{OE}"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "84743605d3330f6c4825d699837b02d3db0b862006bc4e2d57ee55f55eec54a0",
+        "value": "SOT-23-6",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "numbered_copper_pads": 6,
+        "endpoints": {},
+        "courtyard_mm2": 13.0651,
+        "courtyard_bounds_mm": [
+          -2.045,
+          -1.695,
+          2.045,
+          1.695
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_DEC",
+      "action": "add",
+      "reasons": [
+        "source-only component; no current footprint mapping"
+      ],
+      "current": null,
+      "source": {
+        "value": "SN74LVC1G139DCUR",
+        "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+        "endpoints": {
+          "8": {
+            "net": "+3V3",
+            "function": "VCC"
+          },
+          "1": {
+            "net": "/CUT_A0",
+            "function": "A"
+          },
+          "2": {
+            "net": "/CUT_A1",
+            "function": "B"
+          },
+          "7": {
+            "net": "/CUT_OE1",
+            "function": "Y0"
+          },
+          "6": {
+            "net": "/CUT_OE2",
+            "function": "Y1"
+          },
+          "5": {
+            "net": "/CUT_OE3",
+            "function": "Y2"
+          },
+          "3": {
+            "net": "/CUT_OE4",
+            "function": "Y3"
+          },
+          "4": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "no PCB mapping",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_SO.pretty/VSSOP-8_3x3mm_P0.65mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "d1efa90ea0430bf6d590f47c73b0626332d51f3628fae98db5191ab73639e830",
+        "value": "VSSOP-8_3x3mm_P0.65mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "numbered_copper_pads": 8,
+        "endpoints": {},
+        "courtyard_mm2": 20.6171,
+        "courtyard_bounds_mm": [
+          -3.175,
+          -1.745,
+          3.175,
+          1.745
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": []
+    },
+    {
+      "ref": "U_E28",
+      "action": "remove",
+      "reasons": [
+        "legacy extra radio; absent from minimum-relay source; not an alias"
+      ],
+      "current": {
+        "value": "U_E28",
+        "footprint": "balloon_flight_v10:E28-2G4M27SX",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 16,
+        "endpoints": {
+          "1": "+3V3",
+          "2": "GND",
+          "3": "/SPI1_MISO",
+          "4": "/SPI1_MOSI",
+          "5": "/SPI1_SCK",
+          "6": "/E28_CS_N",
+          "7": "GND",
+          "10": "GND",
+          "11": "/E28_RESET_N",
+          "12": "/E28_BUSY",
+          "13": "/E28_DIO1",
+          "14": "/E28_DIO2",
+          "15": "/E28_DIO3",
+          "16": "GND"
+        },
+        "courtyard_mm2": 379.7271,
+        "courtyard_bounds_mm": [
+          41.955,
+          58.005,
+          64.045,
+          75.195
+        ]
+      },
+      "source": null,
+      "mapping": "no source mapping"
+    },
+    {
+      "ref": "U_HUB_CVT",
+      "action": "change",
+      "reasons": [
+        "value differs (see both records)"
+      ],
+      "current": {
+        "value": "U_HUB_CVT",
+        "footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 17,
+        "endpoints": {
+          "1": "/HUB_PV_P",
+          "2": "GND",
+          "3": "/HUB_PV_N"
+        },
+        "courtyard_mm2": 15.3301,
+        "courtyard_bounds_mm": [
+          40.805,
+          53.905,
+          44.995,
+          58.095
+        ]
+      },
+      "source": {
+        "value": "HUB_PV input (part TODO(unverified))",
+        "footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm",
+        "endpoints": {
+          "3": {
+            "net": "/HUB_PV_N",
+            "function": "PV_N"
+          },
+          "1": {
+            "net": "/HUB_PV_P",
+            "function": "PV_P"
+          },
+          "2": {
+            "net": "GND",
+            "function": "GND"
+          }
+        }
+      },
+      "mapping": "same-reference candidate",
+      "source_geometry": {
+        "path": "/usr/share/kicad/footprints/Package_DFN_QFN.pretty/VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm.kicad_mod",
+        "origin": "installed KiCad library",
+        "sha256": "656d8ced4b039fcf330f31eb47a3c245dd1dc93a635538a25f771a1f201559c5",
+        "value": "VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm",
+        "footprint": "part",
+        "pad_numbers": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "numbered_copper_pads": 17,
+        "endpoints": {},
+        "courtyard_mm2": 15.3301,
+        "courtyard_bounds_mm": [
+          -2.095,
+          -2.095,
+          2.095,
+          2.095
+        ],
+        "missing_connected_pads": []
+      },
+      "reservation_unknowns": [
+        "part TODO(unverified); placeholder package is not qualified"
+      ]
+    }
+  ]
+}
