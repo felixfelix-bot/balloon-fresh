@@ -1,3 +1,20 @@
+# Paid-transit progress
+
+## Credit-exposure milestone
+- Fresh branch `pr/credit-exposure-experiment` from fetched `origin/master`
+  `839129f0dcb65d49e2554894580f00cb7ac037be`; ahead/behind 0/0.
+- Inspected existing modules and open PRs; no equivalent credit-policy comparison found.
+- RED: new boundary contract tests executed before implementation; one discovery
+  import error (`ModuleNotFoundError: credit_exposure`), exit 1.
+- GREEN: 83 scoped tests, six new methods, 48 boundary scenarios; 99% branch-inclusive
+  coverage. CLI independently parsed all 48 rows; conservation 80 throughout.
+- Fresh-context review APPROVED; added its requested aggregate-neighbor-limit test.
+  Cross-family identity unavailable (`tier/delegation`); true cross-family gate pending.
+- README and CI include the module; no existing production module modified.
+- Published implementation `ab2f6b26033daf094973dae4beefcbd4c06eb0bd` with atomic
+  push, verified remote SHA; draft PR #830 targets `master`. No merge.
+- Candidate model only; policy selection and distributed guarantees remain undecided.
+
 # Durable offline ledger progress
 
 - Base: github/master `91376acf`; own worktree `paid-transit-durable`.
