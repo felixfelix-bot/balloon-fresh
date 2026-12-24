@@ -1,0 +1,8 @@
+VERDICT: APPROVED
+
+- **Endpoint key is readable without clipping:** All four entries—BUSY, CS_N, IRQ, and RESET_N—including their endpoint and status lines, are visible within the right-hand panel.
+- **Claims are clearly separated:** The artifact explicitly says “hardware unchanged,” “not a PCB routing view,” and that no PCB or 3D change is claimed. Reference connections are described as “connected in netlist, not proof of routing.”
+- **Limitations are explicit:** Each v11 control is labeled “1 node — dangling; no controller endpoint.” Reference LR1 pin numbers are expressly not proposed flight assignments.
+- **Source overlaps are acknowledged:** The schematic annotations remain unchanged, with readers directed to the readable endpoint key.
+
+This approval concerns the artifact’s presentation and claim clarity, not independent verification of the underlying netlists.

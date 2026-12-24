@@ -1,0 +1,58 @@
+
+=== v11 ANALOG-SENSE GATE ===
+  schematic : tracker/hardware/schematics/flight_board/v11_flight.kicad_sch
+  registry  : tracker/hardware/connectivity/v11_pinmap.reg
+
+  [PASS] G1 registry parses and is non-empty  -- 91 net(s), 48 UNASSIGNED pin(s)
+  [PASS] G2 parity REGISTRY -> SHEET (no registry node missing from the sheet)  -- []
+  [PASS] G3 parity SHEET -> REGISTRY (no sheet node invented)  -- []
+  [PASS] G3b net-name sets agree  -- registry-only [] sheet-only []
+  [PASS] G4 channel map matches the netlist (device, pin, net)
+       U_ADC2 channels: {'AIN0': '/SCAP_ADC', 'AIN1': '/W1_SOLAR_SENSE', 'AIN2': '/W2_SOLAR_SENSE', 'AIN3': '/W3_SOLAR_SENSE'}
+  [PASS] G5 I2C addresses are distinct across every device on the bus  -- MCP23017 (ADR-145, NOT fitted in this revision)=0x27; U_ADC1=0x48; U_ADC2=0x49; U6 MS5611-01BA=0x77
+  [PASS] G5b each ADS1115 address matches its ADDR strap (SBAS444E Table 7-2)  -- U_ADC1 ADDR->GND 0x48, U_ADC2 ADDR->VDD 0x49
+       PGA/FSR = +/-4.096 V, LSB 125.0 uV, VDD 3.3 V, pin abs max 3.60 V
+       D_VSCAP 2200000/620000   ratio 0.2198582  at 9.28 V -> 2.0403 V (2056 mV below FSR, inside rail)
+       D_W1     220000/62000    ratio 0.2198582  at 9.58 V -> 2.1062 V (1990 mV below FSR, inside rail)
+       D_W2     220000/62000    ratio 0.2198582  at 9.58 V -> 2.1062 V (1990 mV below FSR, inside rail)
+       D_W3     220000/62000    ratio 0.2198582  at 9.58 V -> 2.1062 V (1990 mV below FSR, inside rail)
+  [PASS] G6a every divider keeps its pin inside the FSR at the documented worst case
+  [PASS] G6b all four dividers share ONE ratio (one calibration constant)  -- [('D_VSCAP', 0.2198581560283688), ('D_W1', 0.2198581560283688), ('D_W2', 0.2198581560283688), ('D_W3', 0.2198581560283688)]
+       negative control, inherited v10 ratio 1M/1M = 0.5:
+         D_VSCAP at 9.28 V -> 4.640 V  vs FSR 4.096 / absmax 3.600
+  [PASS] G6c NEGATIVE CONTROL: the v10 1M/1M ratio FAILS this gate (else the gate is vacuous)  -- 4.640 V > 3.600 V absolute maximum
+  [PASS] G6d shared ratio is true of the resistor VALUES (<1e-12 spread), not just a claim in the JSON
+       cut-sense RESERVED slots: ['CUT_SENSE_W1', 'CUT_SENSE_W2', 'CUT_SENSE_W3', 'CUT_SENSE_W4'] -> ['/CUT_SENSE_W1', '/CUT_SENSE_W2', '/CUT_SENSE_W3', '/CUT_SENSE_W4']
+       rail-monitor wired nets : ['/SCAP_ADC', '/W1_SOLAR_SENSE', '/W2_SOLAR_SENSE', '/W3_SOLAR_SENSE']
+  [PASS] G7a the four cut-sense channels are four DISTINCT reserved slots  -- ['CUT_SENSE_W1', 'CUT_SENSE_W2', 'CUT_SENSE_W3', 'CUT_SENSE_W4']
+  [PASS] G7b no cut-sense slot targets a net a rail monitor already uses  -- cut targets ['/CUT_SENSE_W1', '/CUT_SENSE_W2', '/CUT_SENSE_W3', '/CUT_SENSE_W4'] / rail nets ['/SCAP_ADC', '/W1_SOLAR_SENSE', '/W2_SOLAR_SENSE', '/W3_SOLAR_SENSE']
+  [PASS] G7c the eight AIN pins are each claimed once across the two devices  -- U_ADC1 pins ['4', '5', '6', '7'], U_ADC2 pins ['4', '5', '6', '7']
+  [PASS] G7d neither device claims a pin outside AIN0..AIN3 (4/5/6/7)
+  [PASS] G7e item 3 WIRES all four cut-sense inputs (PR546 grounded them)  -- on own /CUT_ADC<n> net: 4/4 [('4', '/CUT_ADC1', ['/CUT_ADC1']), ('5', '/CUT_ADC2', ['/CUT_ADC2']), ('6', '/CUT_ADC3', ['/CUT_ADC3']), ('7', '/CUT_ADC4', ['/CUT_ADC4'])]
+  [PASS] G7f no cut-sense input is still grounded  -- grounded pins: []
+  [PASS] G7g NEGATIVE CONTROL: a grounded AIN beside a live divider is REJECTED  -- if any AIN were still on GND while its divider drives it, this gate fails
+       limits: pin-current 471.2 V across all; per-divider dissipation:
+         D_VSCAP  dissipation 475.3 V -> binding 471.2 V (pin current)
+         D_W1     dissipation 150.3 V -> binding 150.3 V (dissipation)
+         D_W2     dissipation 150.3 V -> binding 150.3 V (dissipation)
+         D_W3     dissipation 150.3 V -> binding 150.3 V (dissipation)
+       binding 150.3 V = 15.7x the 9.58 V cold Voc (limited by D_W1 via dissipation)
+  [PASS] G8a pin current stays inside the 10 mA continuous limit at the binding point  -- 2.945 mA at 150.3 V source
+  [PASS] G8b protection margin >= 10x the documented cold Voc  -- 150.3 V vs 95.80 V
+  [PASS] G8b2 at least one divider is dissipation-limited, so the resistor body (not just the ADC) is a real constraint  -- D_VSCAP:pin current; D_W1:dissipation; D_W2:dissipation; D_W3:dissipation
+  [PASS] G8b3 the clamp does not conduct anywhere near the design envelope  -- clamp engages at 16.37 V source = 1.71x cold Voc
+  [PASS] G8e D_VSCAP loading error is below 5% and matches the recorded value  -- 3.186 % (Zsrc 493.7 k)
+  [PASS] G8e D_W1 loading error is below 5% and matches the recorded value  -- 0.388 % (Zsrc 58.4 k)
+  [PASS] G8e D_W2 loading error is below 5% and matches the recorded value  -- 0.388 % (Zsrc 58.4 k)
+  [PASS] G8e D_W3 loading error is below 5% and matches the recorded value  -- 0.388 % (Zsrc 58.4 k)
+       worst source-loading error 3.186 % -- systematic, so correctable in calibration, but it must be in the accuracy budget
+       ratio-only pin voltage: 1.5x Voc -> 3.159 V, 2.0x Voc -> 4.212 V (abs max 3.60 V)
+  [PASS] G8c the DIVIDER alone covers 1.5x the cold-Voc estimate  -- 3.159 V <= 3.60 V
+  [PASS] G8d the DIVIDER alone does NOT cover 2x -- so R_PROT is load-bearing, not decorative  -- 4.212 V > 3.60 V at 2x; pin current there is 0.061 mA, inside the 10 mA limit
+       ERC classes present: ['label_dangling', 'pin_not_driven', 'power_pin_not_driven']
+  [PASS] G9a ERC ran and produced a parseable count  -- 9
+  [PASS] G9b ERC errors do not exceed the v10 baseline  -- 9 vs baseline 9
+  [PASS] G9c no ADC-related ERC class appeared  -- ['label_dangling', 'pin_not_driven', 'power_pin_not_driven']
+  [PASS] G10 regenerating yields a byte-identical sheet  -- 3cbb32b198a5 vs 3cbb32b198a5
+
+ALL CHECKS PASSED

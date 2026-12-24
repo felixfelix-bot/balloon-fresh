@@ -1,0 +1,18 @@
+v11 schematic variant (design-intent, from the v11 CONNECTIVITY REGISTRY)
+registry     : /home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/connectivity/v11_pinmap.reg
+registry sha : dbfeb79622efdcef21e78e47483b12aae93b76d71438c2b26582c5ef7c4d4b7a
+channels     : /home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/v11_analog_channels.json
+board        : NONE -- no v11 PCB exists; this sheet is not derived from copper
+components   : 101
+symbol pins  : 409
+net labels   : 241
+power pins   : 122
+no_connect   : 46 of 48 UNASSIGNED registry pin(s)
+registry pins with NO symbol pin (not drawn):
+   - U1. : no symbol pin for this land
+TODO(unverified) notes: 10
+distinct nets: 91 ['+3V3', '/CUT_A0', '/CUT_A1', '/CUT_ADC1', '/CUT_ADC2', '/CUT_ADC3', '/CUT_ADC4', '/CUT_FIRE', '/CUT_GATE1', '/CUT_GATE2', '/CUT_GATE3', '/CUT_GATE4', '/CUT_HEAT_RET1', '/CUT_HEAT_RET2', '/CUT_HEAT_RET3', '/CUT_HEAT_RET4', '/CUT_KELV_H1', '/CUT_KELV_H2', '/CUT_KELV_H3', '/CUT_KELV_H4', '/CUT_LAT1', '/CUT_LAT2', '/CUT_LAT3', '/CUT_LAT4', '/CUT_OE1', '/CUT_OE2', '/CUT_OE3', '/CUT_OE4', '/CUT_SENSE_DIV1', '/CUT_SENSE_DIV2', '/CUT_SENSE_DIV3', '/CUT_SENSE_DIV4', '/CUT_SHUNT_H1', '/CUT_SHUNT_H2', '/CUT_SHUNT_H3', '/CUT_SHUNT_H4', '/E28_BUSY', '/E28_CS_N', '/E28_DIO1', '/E28_DIO2', '/E28_DIO3', '/E28_RESET_N', '/EN', '/F33_BUSY', '/F33_CS_N', '/F33_IRQ', '/F33_RESET_N', '/F33_VCC', '/F33_VSENSE', '/GNSS_PPS', '/GNSS_RX', '/GNSS_TX', '/GNSS_VCC', '/HUB_PV_MID1', '/HUB_PV_N', '/HUB_PV_P', '/I2C_SCL', '/I2C_SDA', '/IO0', '/SCAP_ADC', '/SCAP_DIV', '/SCAP_MID', '/SPI1_MISO', '/SPI1_MOSI', '/SPI1_SCK', '/SPI2_MISO', '/SPI2_MOSI', '/SPI2_SCK', '/U3_BUSY', '/U3_CS_N', '/U3_IRQ', '/U3_RESET_N', '/USB_DN', '/USB_DP', '/U_C_BUSY', '/U_C_CS_N', '/U_C_IRQ', '/U_C_RESET_N', '/VSCAP', '/VTCXO_VNTC', '/W1_SOLAR_DIV', '/W1_SOLAR_N', '/W1_SOLAR_P', '/W1_SOLAR_SENSE', '/W2_SOLAR_DIV', '/W2_SOLAR_N', '/W2_SOLAR_SENSE', '/W3_SOLAR_DIV', '/W3_SOLAR_N', '/W3_SOLAR_SENSE', 'GND']
+footprints   : ['LoRa2021F33_2G4', 'LoRa2021_Castellated', 'LoRa1280', 'VSSOP-10_3x3mm_P0.5mm']
+wrote        : /home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/schematics/flight_board/v11_flight.kicad_sch
+              /home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/schematics/flight_board/v11_lib/balloon_flight_v11.kicad_sym
+              /home/c08r4d0r/worktrees/balloon-f33-fitted/tracker/hardware/schematics/flight_board/v11_lib/balloon_flight_v11.pretty
