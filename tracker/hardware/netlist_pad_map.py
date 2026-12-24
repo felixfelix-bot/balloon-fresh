@@ -233,6 +233,26 @@ def vout_ties(net_nodes, vout_pads, problems):
 CONTROL_SEGMENTS = frozenset({'CS', 'NSS', 'RESET', 'RST', 'BUSY', 'IRQ', 'DIO', 'CE',
                               'EN', 'INT', 'SYNC'})
 
+
+def control_segment(segment):
+    """Is this net-name segment a control-class word?
+
+    Exact match, or a control word carrying a numeric suffix. The suffix matters:
+    `/E28_DIO1` splits to `{'E28', 'DIO1'}`, and `'DIO1'` is not `'DIO'` -- so an
+    exact-segment test silently skipped every numbered DIO line. Measured 2026-12-13
+    on the minimum-relay netlist: dropping the E28 site left six single-node control
+    nets on the MCU, and the three numbered ones (`/E28_DIO1/2/3`) went unreported
+    while `/E28_CS_N`, `/E28_BUSY` and `/E28_RESET_N` were caught.
+
+    A numeric suffix only. `EN` must not match `ENABLE` and `CS` must not match
+    `CSB`, because a substring match would start flagging nets that merely contain
+    a control word.
+    """
+    if segment in CONTROL_SEGMENTS:
+        return True
+    stem = segment.rstrip('0123456789')
+    return bool(stem) and stem != segment and stem in CONTROL_SEGMENTS
+
 # The microcontroller, by reference, in each generator that emits a netlist this gate reads.
 # This is a transcribed design fact, the same way the module pad tables are: the two sheets
 # of record name the ESP32-S3 differently (`U_MCU` in the base station, `U1` in the flight
@@ -277,7 +297,7 @@ def control_endpoint_gaps(net_nodes, mcu_refs, problems):
         if net_role(net) != 'SIGNAL':
             continue
         segments = {s for s in re.split(r'[^A-Z0-9]+', net.upper()) if s}
-        if not any(token in segments for token in CONTROL_SEGMENTS):
+        if not any(control_segment(s) for s in segments):
             continue
         ref, pad = nodes[0]
         problems.append(
