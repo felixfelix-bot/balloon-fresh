@@ -50,7 +50,7 @@ CARRIER_PATTERNS = tuple(
     )
 )
 
-FS1_CLOSED_RE = re.compile(r"\bFS1\s*[:\-—]?\s*(CLOSED|COMPLETE)\b", re.I)
+FS1_STATUS_RE = re.compile(r"^Status:\s*FS1\s+(OPEN|PARTIAL|CLOSED|COMPLETE)\s*$", re.I)
 
 
 def _fs1_text() -> str:
@@ -58,20 +58,15 @@ def _fs1_text() -> str:
 
 
 def _fs1_status_line(text: str) -> str:
-    for line in text.splitlines():
-        if line.strip().lower().startswith("status:"):
-            return line.strip()
-    return ""
+    lines = [line.strip() for line in text.splitlines()
+             if line.strip().lower().startswith("status:")]
+    return lines[0] if len(lines) == 1 else ""
 
 
 def _fs1_is_closed(text: str) -> bool:
-    """CLOSED only when the record says so explicitly and is not PARTIAL."""
     status = _fs1_status_line(text)
-    if not status:
-        return False
-    if re.search(r"\bPARTIAL\b|\bNOT closed\b|\bOPEN\b", status, re.I):
-        return False
-    return bool(FS1_CLOSED_RE.search(status))
+    match = FS1_STATUS_RE.fullmatch(status)
+    return bool(match and match.group(1).upper() in ("CLOSED", "COMPLETE"))
 
 
 def _open_findings(text: str) -> list[str]:
@@ -102,7 +97,7 @@ def _carrier_refs(netlist_text: str) -> list[str]:
 
 def test_fs1_record_exists_and_declares_a_status():
     text = _fs1_text()
-    assert _fs1_status_line(text), (
+    assert _fs1_status_line(text) and FS1_STATUS_RE.fullmatch(_fs1_status_line(text)), (
         "FS1 record has no Status line; the gate cannot decide whether selection "
         "is closed, so it fails closed"
     )
@@ -111,7 +106,7 @@ def test_fs1_record_exists_and_declares_a_status():
 def test_netlist_carries_no_carrier_connector_while_fs1_open():
     fs1 = _fs1_text()
     if _fs1_is_closed(fs1):
-        pytest.skip("FS1 is recorded CLOSED; carrier connectors are permitted")
+        return  # Validated CLOSED/COMPLETE: execute and pass, never skip.
     carrier = _carrier_refs(NETLIST.read_text(encoding="utf-8"))
     if carrier:
         findings = _open_findings(fs1)
@@ -124,6 +119,31 @@ def test_netlist_carries_no_carrier_connector_while_fs1_open():
             f"carrier references:\n  " + "\n  ".join(carrier) + "\n"
             f"still-open FS1 findings:\n  {detail}"
         )
+
+
+@pytest.mark.parametrize("status", [
+    "", "FS1 CLOSED?", "FS1 CLOSED pending approval",
+    "FS1 COMPLETE — NOT COMPLETE", "FS1 CLOSED\nStatus: FS1 OPEN",
+    "FS1 CLOSED\nStatus: FS1 CLOSED",
+])
+def test_invalid_status_is_rejected(status, tmp_path, monkeypatch):
+    text = "Status: " + status
+    assert not _fs1_is_closed(text)
+    record = tmp_path / "fs1.md"
+    record.write_text(text)
+    monkeypatch.setitem(globals(), "FS1_RECORD", record)
+    with pytest.raises(AssertionError):
+        test_fs1_record_exists_and_declares_a_status()
+
+
+def test_closed_fs1_gate_completes_without_skipping(tmp_path, monkeypatch):
+    record = tmp_path / "fs1.md"
+    record.write_text("Status: FS1 CLOSED\n")
+    monkeypatch.setitem(globals(), "FS1_RECORD", record)
+    try:
+        test_netlist_carries_no_carrier_connector_while_fs1_open()
+    except pytest.skip.Exception:
+        pytest.fail("CLOSED must pass, not skip")
 
 
 def test_gate_is_not_vacuous():
@@ -139,4 +159,4 @@ def test_partial_status_is_not_treated_as_closed():
     """The specific regression that matters: PARTIAL must never read as CLOSED."""
     assert not _fs1_is_closed("Status: **FS1 PARTIAL — gate NOT closed.**")
     assert not _fs1_is_closed("Status: FS1 open")
-    assert _fs1_is_closed("Status: FS1 — CLOSED (evidence linked)")
+    assert _fs1_is_closed("Status: FS1 CLOSED")

@@ -1,6 +1,6 @@
 # Field-serviceability FS1: mating-connector selection evidence
 
-Status: **FS1 PARTIAL — candidate mating pair evidenced; gate NOT closed.**
+Status: FS1 PARTIAL
 Date: 2026-12-25. Scope: select a documented mating connector pair for the
 removable ground-station LR2021 carriers, decide whether the S3 controller needs
 its own distinct connector, and record what a vendor page does and does not
