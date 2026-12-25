@@ -11,16 +11,17 @@ This test enforces that rule mechanically and fails closed:
 
 * It reads the FS1 record's own Status line. Anything other than a CLOSED status is
   treated as open.
-* While FS1 is open, ANY carrier-connector part appearing in the base-station
-  netlist fails the test, naming the part and the still-open FS1 findings.
+* While FS1 is open, any component at a reviewed carrier reference fails the
+  test, naming the part and the still-open FS1 findings. New component references
+  also require a deliberate update to the separately reviewed netlist inventory.
 
 It does not attempt to judge whether a given connector is good. It only refuses to
 let unverified selection become layout.
 
 Positive control: test_gate_is_not_vacuous injects a reviewed carrier reference with
 a generic component identity and asserts the detector sees it. Generic, SSQ and
-unknown-family substitutions are negative controls. Adding a new protected carrier
-reference requires adding it to the reviewed CARRIER_REFS inventory in the same change.
+unknown-family substitutions exercise the complete failure path. This gate does not
+infer roles from arbitrary MPNs or reference names.
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 FS1_RECORD = REPO / "docs/analysis/field-serviceability/CONNECTOR-SELECTION.md"
 NETLIST = REPO / "tracker/hardware/base_station/base_station_v2.net"
+COMPONENT_INVENTORY = REPO / "docs/analysis/field-serviceability/BASE-STATION-COMPONENT-INVENTORY.txt"
 
 # Reviewed component references reserved for removable carrier interfaces. A role,
 # not a vendor/MPN list: substitutions and not-yet-known families fail closed.
@@ -81,6 +83,22 @@ def _carrier_refs(netlist_text: str) -> list[str]:
     return hits
 
 
+def _component_refs(netlist_text: str) -> list[str]:
+    return re.findall(r'\(comp\s+\(ref\s+"([^"]+)"\)', netlist_text)
+
+
+def test_component_inventory_is_complete_and_reviewed():
+    actual = _component_refs(NETLIST.read_text(encoding="utf-8"))
+    reviewed = [line.strip() for line in COMPONENT_INVENTORY.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+    assert len(actual) == len(set(actual)), "duplicate component reference"
+    assert len(reviewed) == len(set(reviewed)), "duplicate reviewed inventory reference"
+    assert set(actual) == set(reviewed), (
+        f"unreviewed component changes: added={sorted(set(actual)-set(reviewed))}, "
+        f"removed={sorted(set(reviewed)-set(actual))}; update the inventory only after review"
+    )
+
+
 def test_fs1_record_exists_and_declares_a_status():
     text = _fs1_text()
     assert _fs1_status_line(text) and FS1_STATUS_RE.fullmatch(_fs1_status_line(text)), (
@@ -108,9 +126,12 @@ def test_netlist_carries_no_carrier_connector_while_fs1_open():
 
 
 @pytest.mark.parametrize("status", [
-    "", "FS1 CLOSED?", "FS1 CLOSED pending approval",
-    "FS1 COMPLETE — NOT COMPLETE", "FS1 CLOSED\nStatus: FS1 OPEN",
-    "FS1 CLOSED\nStatus: FS1 CLOSED",
+    pytest.param("", id="blank"),
+    pytest.param("FS1 CLOSED?", id="question-mark"),
+    pytest.param("FS1 CLOSED pending approval", id="pending-approval"),
+    pytest.param("FS1 COMPLETE — NOT COMPLETE", id="contradictory-complete"),
+    pytest.param("FS1 CLOSED\nStatus: FS1 OPEN", id="duplicate-open"),
+    pytest.param("FS1 CLOSED\nStatus: FS1 CLOSED", id="duplicate-closed"),
 ])
 def test_invalid_status_is_rejected(status, tmp_path, monkeypatch):
     text = "Status: " + status
@@ -132,10 +153,13 @@ def test_closed_fs1_gate_completes_without_skipping(tmp_path, monkeypatch):
         pytest.fail("CLOSED must pass, not skip")
 
 
-def test_gate_is_not_vacuous():
-    """Positive control: reviewed carrier roles must be detectable."""
-    injected = '(comp (ref "J_CARRIER_A") (value "Conn_02x08_Odd_Even"))'
-    assert _carrier_refs(injected), "reviewed carrier reference matched nothing"
+def test_gate_is_not_vacuous(tmp_path, monkeypatch):
+    """A generic part at a reviewed carrier reference must fail the real gate."""
+    netlist = tmp_path / "base_station_v2.net"
+    netlist.write_text('(comp (ref "J_CARRIER_A") (value "Conn_02x08_Odd_Even"))')
+    monkeypatch.setitem(globals(), "NETLIST", netlist)
+    with pytest.raises(pytest.fail.Exception, match="carrier connector is present"):
+        test_netlist_carries_no_carrier_connector_while_fs1_open()
 
 
 @pytest.mark.parametrize("value, footprint", [
@@ -143,9 +167,12 @@ def test_gate_is_not_vacuous():
     ("SSQ-108-03-G-D", "Connector_Samtec:SSQ_2x08"),
     ("UNREVIEWED-FUTURE-PART", "Unknown_Vendor:Unknown_Family"),
 ])
-def test_generic_and_unknown_carrier_parts_fail_closed(value, footprint):
-    injected = f'(comp (ref "J_CARRIER_A") (value "{value}") (footprint "{footprint}"))'
-    assert _carrier_refs(injected), "component identity must not bypass a reviewed carrier role"
+def test_generic_and_unknown_carrier_parts_fail_closed(value, footprint, tmp_path, monkeypatch):
+    netlist = tmp_path / "base_station_v2.net"
+    netlist.write_text(f'(comp (ref "J_CARRIER_A") (value "{value}") (footprint "{footprint}"))')
+    monkeypatch.setitem(globals(), "NETLIST", netlist)
+    with pytest.raises(pytest.fail.Exception, match="carrier connector is present"):
+        test_netlist_carries_no_carrier_connector_while_fs1_open()
 
 
 def test_partial_status_is_not_treated_as_closed():

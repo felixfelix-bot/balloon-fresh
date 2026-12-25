@@ -343,7 +343,17 @@ jobs:
             --require test_gate_is_not_vacuous \
             --require test_fs1_record_exists_and_declares_a_status \
             --require test_closed_fs1_gate_completes_without_skipping \
-            --require test_partial_status_is_not_treated_as_closed
+            --require test_partial_status_is_not_treated_as_closed \
+            --require test_component_inventory_is_complete_and_reviewed \
+            --require 'test_invalid_status_is_rejected[blank]' \
+            --require 'test_invalid_status_is_rejected[question-mark]' \
+            --require 'test_invalid_status_is_rejected[pending-approval]' \
+            --require 'test_invalid_status_is_rejected[contradictory-complete]' \
+            --require 'test_invalid_status_is_rejected[duplicate-open]' \
+            --require 'test_invalid_status_is_rejected[duplicate-closed]' \
+            --require test_generic_and_unknown_carrier_parts_fail_closed[Conn_02x08_Odd_Even-Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical] \
+            --require test_generic_and_unknown_carrier_parts_fail_closed[SSQ-108-03-G-D-Connector_Samtec:SSQ_2x08] \
+            --require test_generic_and_unknown_carrier_parts_fail_closed[UNREVIEWED-FUTURE-PART-Unknown_Vendor:Unknown_Family]
 
       - name: THT solder-access gate (blocking)
         run: |
