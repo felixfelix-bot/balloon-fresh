@@ -93,7 +93,11 @@ Outcome: **FS1 moved from OPEN to PARTIAL, not closed.**
 - S3 needs its own connector: ~25 logical nets plus ground returns do not fit 16
   contacts; 17+17 also makes S3 mechanically non-insertable into a radio slot.
 - 2.54 mm families were evaluated first and rejected on documented numbers: Samtec
-  `SSW`/`SSQ`+`TSW` = 100 cycles and friction-only retention; Harwin `M20` = adequate
+  `SSW`/`SSQ`+`TSW` = **friction-only retention** (the product spec sheet itself
+  recommends adding standoffs or jackscrew standoffs), with a **cycle-count conflict
+  between two Samtec documents — catalogue says 100 max, the product spec sheet says
+  1000 cycles pass** — so cycles are NOT the disqualifier and the governing datasheet
+  is unresolved; Harwin `M20` = adequate
   life but the latched board-to-board pair, mated height and keying proof were not
   locatable (kept as named fallback); Samtec `IPL1` = keyed and latched but
   wire-to-board, cannot join two PCBs. Hirose DF40 rejected at 0.3 A / 30 cycles.
