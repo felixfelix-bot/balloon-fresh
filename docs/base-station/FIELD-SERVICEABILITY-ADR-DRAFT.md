@@ -10,7 +10,9 @@ Use three replaceable daughterboard assemblies (two radios and S3), keyed mating
 interfaces and retention independent of contacts. Preserve the existing two-bus
 radio roles and USB-first host uplink. Require accessible recovery/programming
 and strain-relieved cables. Adopt [interface requirements](FIELD-SERVICEABILITY-INTERFACE.md)
-subject to electrical and mechanical review; choose no connector yet.
+subject to electrical and mechanical review. Connector candidate under review (not
+accepted): Harwin Datamate J-Tek 2.00 mm jackscrew pair, see
+[connector evidence](../analysis/field-serviceability/CONNECTOR-SELECTION.md).
 
 ## Basis and alternatives
 
@@ -35,8 +37,13 @@ Attach real mating-pair evidence, electrical pin-map review, a cross-family
 consultant review and mechanical review before accepting the design. Allocate a
 number with `python3 scripts/adr_next_number.py`, move the approved record to
 `docs/adr/`, and regenerate its index only at promotion. The present draft does
-not satisfy that acceptance gate. Connector evidence or physical validation that
+does not satisfy that acceptance gate. Connector evidence or physical validation that
 fails these requirements must reopen the proposed implementation, not weaken the gates.
+
+Documentary connector evidence is now attached (FS1 PARTIAL). It closes part
+numbers, drawings, ratings, mating cycles and mated height; it does not close mated
+height tolerance, radio-A/B differentiation, pull-out load or USB integrity, and no
+part has been mated. Those fields gate placement, not merely procurement.
 
 ## For future sessions
 

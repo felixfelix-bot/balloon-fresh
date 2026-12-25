@@ -1,9 +1,10 @@
 Ground-station field-serviceability — 2026-12-25
 
-status: bounded documentation milestone; interface and ADR draft reviewed, hardware pending.
+status: bounded documentation milestone + FS1 connector evidence (PARTIAL); hardware pending, nothing mated/measured.
 base: fce0d7d421ac50a13b046c642a805562505a89c5; fresh origin/master parity 0 ahead / 0 behind.
 scope: radios AND S3 cold-swappable daughterboards; flight hardware untouched.
-selection: OPEN; exact mating parts/drawings, height, derating, retention and keying block placement/routing.
+selection: PARTIAL; candidate Harwin Datamate J-Tek M80-5101642 (carrier male) + M80-4001642 (daughterboard female), radio2 M80-51/4002042, S3 M80-51/4003442; 7.30 mm mated, 500 cycles, 3.0 A/contact all-loaded @25C (2.2 A @85C). Still open: height tolerance/3-D stack, radio-A/B keying (family has none), pull-out load, USB integrity, price/lead time -> placement/routing still blocked. evidence: docs/analysis/field-serviceability/CONNECTOR-SELECTION.md
+2.54mm-first: SSW/SSQ+TSW = 100 cycles + friction-only retention (reject); Harwin M20 = no locatable latched board-to-board pair + no keying (fallback); Samtec IPL1 = wire-to-board (reject); DF40 = 0.3 A/30 cycles (reject).
 report: docs/analysis/field-serviceability/MILESTONE.md
 remaining: FS1–FS7 in docs/roadmap-ground-station.md; no purchase, hotplug or readiness claim.
 

@@ -79,10 +79,24 @@ and rejection of a wrong-role module before declaring a field swap successful.
 
 ## Open evidence register
 
-Selection: **OPEN — placement and routing prohibited until FS1 evidence closes**.
-Blocking fields: exact part numbers for both mating halves; vendor drawings and
-revisions; verified mated height/tolerances; contact current and derating; retention
-and keying evidence. Every field is OPEN, not an estimated value.
+Selection: **PARTIAL — placement and routing still prohibited.** A documented
+candidate pair now exists: Harwin Datamate J-Tek `M80-5101642` (carrier male,
+internal-thread jackscrews) mating `M80-4001642` (daughterboard female, captive hex
+jackscrews); radio 2 uses the 10+10 `M80-5102042`/`M80-4002042` and S3 the 17+17
+`M80-5103442`/`M80-4003442`, so position count makes a wrong-slot insertion
+mechanically impossible. Evidenced: order codes, `C005` issue 31 and `DRG-00796`/
+`DRG-01235` drawings, 7.30 mm mated height (profile table), 500 mating cycles,
+3.3 A single / 3.0 A all-contacts-loaded per contact at 25 °C derating to 2.6 A/2.2 A
+at 85 °C, 20–25 mΩ, −55…+125 °C, and vibration/shock severities explicitly stated as
+valid only with jackscrews or latches engaged.
+
+Still OPEN, and blocking: mated-height **tolerance** and the 3-D stack; physical
+radio-A-vs-radio-B non-interchangeability (this family offers no coding keys, so
+differing position count is the only proof); mated pull-out/cable-pull retention load;
+USB differential-integrity evidence through this pair; local temperature rise; price,
+MOQ and lead time. Full evidence and rejected alternatives:
+[connector selection](../analysis/field-serviceability/CONNECTOR-SELECTION.md).
+Vendor figures are not bench results — nothing here was mated or measured.
 
 Bench source-isolation testing must exercise USB, external power and relevant
 powered interfaces individually and in permitted combinations, measuring unintended
@@ -90,7 +104,8 @@ rail energization. Fully disconnected discharge checks alone do not prove absenc
 of back-power. Compare baseline and swapped-module packet performance and inspect
 antenna/cable integrity; define limits before testing.
 
-No mating connector has been selected or verified in this milestone. Before
+No mating connector has been physically mated or measured; the selection above is
+documentary evidence only, from manufacturer pages and component specifications. Before
 commitment, attach manufacturer evidence for both halves, retention hardware,
 ratings, mating endurance, dimensional stack and availability; a pitch/family
 name or footprint alone is insufficient. Assign numeric acceptance limits for

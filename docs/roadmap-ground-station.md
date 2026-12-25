@@ -14,7 +14,7 @@ milestone; hardware is NOT converted or qualified.
 | Gate | State | Required evidence to close |
 |---|---|---|
 | FS0 — bounded documentation | Draft delivered | Source-grounded interface, ADR draft, review findings and report; no hardware completion claim |
-| FS1 — mating-part selection | OPEN; blocks placement/routing | Exact manufacturer part numbers for both halves and retention/keying parts; vendor drawings/revisions; verified mated height/tolerances, current/derating, retention and keying; no estimated substitute values |
+| FS1 — mating-part selection | **PARTIAL**; still blocks placement/routing | Candidate pair evidenced with exact order codes, drawings and ratings: Harwin Datamate J-Tek `M80-5101642` (carrier male, internal-thread jackscrews) ↔ `M80-4001642` (daughterboard female, captive hex jackscrews); 7.30 mm mated height, 500 cycles, 3.0 A/contact all-loaded @25 °C, 2.2 A @85 °C, jackscrew-conditioned vibration/shock. Still OPEN: mated-height tolerance/3-D stack, radio-A-vs-B keying (family offers none — position count only is the mis-mate proof), price/lead time, and every bench item below. See [connector evidence](analysis/field-serviceability/CONNECTOR-SELECTION.md) |
 | FS2 — electrical/carrier design | PENDING | Datasheet-verified unique-terminal map, revised schematic and generator/netlist parity, ERC, power/contact budget and decoupling ownership; SPI/USB integrity, supply drop/transients, grounding and no back-power test plan and evidence |
 | FS3 — placement review | BLOCKED by FS1/FS2 | Actual mating geometry, service/tool access, cable/antenna clearances, retention loads and return paths; spatial review plus route trial |
 | FS4 — routing | BLOCKED by FS1/FS2/FS3 | Routed carrier/daughterboards, stackup-based USB/SPI review, DRC and connectivity parity, no RF on our laminate |
@@ -22,8 +22,10 @@ milestone; hardware is NOT converted or qualified.
 | FS6 — electrical/RF bench | PENDING | Measured rails/drop/transients, source-isolation/back-power tests with USB, external power and powered interfaces individually/in permitted combinations; discharge verified before cold swap, USB enumeration/traffic and simultaneous SPI; baseline vs swapped-module packet performance and antenna/cable integrity, desense and emissions checks |
 | FS7 — field cold-swap acceptance | PENDING | Repeat swaps of each radio and S3 with logged serials/firmware, identity/config restore, wrong/missing-unit safe behavior, approved cycle/load/performance limits met; reviewer sign-off |
 
-FS1 evidence fields are blocking, not generic estimates. Selection remains OPEN:
-**no placement or routing may start before actual mating parts are verified**.
+FS1 evidence fields are blocking, not generic estimates. Connector selection is a
+documented candidate, not a closed gate: **no placement or routing may start before
+the remaining FS1 fields (mated-height tolerance, radio-A/B differentiation, load and
+USB evidence) are closed**. See [connector evidence](analysis/field-serviceability/CONNECTOR-SELECTION.md).
 Set numeric test limits before bench execution. No hotplug, purchase, flight-hardware
 edit or fabrication release is authorized. Module-native coax is not an RF waiver.
 See [milestone report](analysis/field-serviceability/MILESTONE.md).
