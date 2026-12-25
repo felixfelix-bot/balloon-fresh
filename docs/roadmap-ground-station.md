@@ -26,7 +26,7 @@ FS1 evidence fields are blocking, not generic estimates. Selection remains OPEN:
 **no placement or routing may start before actual mating parts are verified**.
 Set numeric test limits before bench execution. No hotplug, purchase, flight-hardware
 edit or fabrication release is authorized. Module-native coax is not an RF waiver.
-See [milestone report](analysis/field-serviceability/REPORT.md).
+See [milestone report](analysis/field-serviceability/MILESTONE.md).
 
 ## Existing continuation work (unchanged)
 

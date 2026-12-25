@@ -4,7 +4,7 @@ status: bounded documentation milestone; interface and ADR draft reviewed, hardw
 base: fce0d7d421ac50a13b046c642a805562505a89c5; fresh origin/master parity 0 ahead / 0 behind.
 scope: radios AND S3 cold-swappable daughterboards; flight hardware untouched.
 selection: OPEN; exact mating parts/drawings, height, derating, retention and keying block placement/routing.
-report: docs/analysis/field-serviceability/REPORT.md
+report: docs/analysis/field-serviceability/MILESTONE.md
 remaining: FS1–FS7 in docs/roadmap-ground-station.md; no purchase, hotplug or readiness claim.
 
 RFA-1c detour automation: default-ON + --no-detour escape hatch
