@@ -320,6 +320,29 @@ jobs:
       #
       # FAIL CLOSED: the assertion step below requires all 9 cases to have RUN and
       # passed. A skip (no pcbnew) is a missing check, not a pass.
+      # Field-serviceability FS1 gate (blocking).
+      #
+      # The roadmap states in prose that connector selection (FS1) is PARTIAL and
+      # that no placement or routing may start until it closes. Prose does not
+      # enforce anything: without this step a later commit could drop a carrier
+      # connector into base_station_v2.net and silently promote an unverified
+      # mated height, loaded-contact current and A-vs-B keying scheme into layout.
+      #
+      # The test fails closed: any carrier connector part appearing in the netlist
+      # while the FS1 record is not CLOSED turns it red. Pure stdlib, no pcbnew.
+      - name: Field-serviceability FS1 connector gate (blocking)
+        run: |
+          /usr/bin/python3 -m pytest tests/test_field_swap_carrier_gate.py -v --tb=short \
+            --junitxml="$RUNNER_TEMP/fs1-carrier-gate.xml"
+
+      - name: Assert the FS1 carrier gate actually ran
+        run: |
+          /usr/bin/python3 scripts/assert_board_checks_ran.py \
+            "$RUNNER_TEMP/fs1-carrier-gate.xml" \
+            --require test_netlist_carries_no_carrier_connector_while_fs1_open \
+            --require test_gate_is_not_vacuous \
+            --require test_partial_status_is_not_treated_as_closed
+
       - name: THT solder-access gate (blocking)
         run: |
           /usr/bin/python3 -m pytest tests/test_tht_solder_access.py -v --tb=short \
