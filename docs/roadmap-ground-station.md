@@ -1,6 +1,34 @@
 # Ground-station bounded continuation roadmap
 
-2026-12-10 snapshot; task state is owned by manager, not this document.
+2026-12-10 continuation snapshot; field-serviceability section updated 2026-12-25.
+Task state is owned by manager, not this document.
+
+## SOON: ground-station field-serviceability
+
+Operator-approved scope: independently cold-swappable radios AND S3 controller,
+retained/keyed connectors, accessible programming and strain relief. Flight stays
+solder-down. [Interface draft](base-station/FIELD-SERVICEABILITY-INTERFACE.md) and
+[ADR draft](base-station/FIELD-SERVICEABILITY-ADR-DRAFT.md) define this first bounded
+milestone; hardware is NOT converted or qualified.
+
+| Gate | State | Required evidence to close |
+|---|---|---|
+| FS0 — bounded documentation | Draft delivered | Source-grounded interface, ADR draft, review findings and report; no hardware completion claim |
+| FS1 — mating-part selection | OPEN; blocks placement/routing | Exact manufacturer part numbers for both halves and retention/keying parts; vendor drawings/revisions; verified mated height/tolerances, current/derating, retention and keying; no estimated substitute values |
+| FS2 — electrical/carrier design | PENDING | Datasheet-verified unique-terminal map, revised schematic and generator/netlist parity, ERC, power/contact budget and decoupling ownership; SPI/USB integrity, supply drop/transients, grounding and no back-power test plan and evidence |
+| FS3 — placement review | BLOCKED by FS1/FS2 | Actual mating geometry, service/tool access, cable/antenna clearances, retention loads and return paths; spatial review plus route trial |
+| FS4 — routing | BLOCKED by FS1/FS2/FS3 | Routed carrier/daughterboards, stackup-based USB/SPI review, DRC and connectivity parity, no RF on our laminate |
+| FS5 — mechanical verification | PENDING | Mated CAD and physical fit, measured stack height/mass, keying/mis-mate rejection, independent retention, cable strain relief and programming access |
+| FS6 — electrical/RF bench | PENDING | Measured rails/drop/transients, source-isolation/back-power tests with USB, external power and powered interfaces individually/in permitted combinations; discharge verified before cold swap, USB enumeration/traffic and simultaneous SPI; baseline vs swapped-module packet performance and antenna/cable integrity, desense and emissions checks |
+| FS7 — field cold-swap acceptance | PENDING | Repeat swaps of each radio and S3 with logged serials/firmware, identity/config restore, wrong/missing-unit safe behavior, approved cycle/load/performance limits met; reviewer sign-off |
+
+FS1 evidence fields are blocking, not generic estimates. Selection remains OPEN:
+**no placement or routing may start before actual mating parts are verified**.
+Set numeric test limits before bench execution. No hotplug, purchase, flight-hardware
+edit or fabrication release is authorized. Module-native coax is not an RF waiver.
+See [milestone report](analysis/field-serviceability/REPORT.md).
+
+## Existing continuation work (unchanged)
 
 1. **SOON: tracker integration `balloon/t_8c4ce159`** — blocked pending the
    [source-pass milestone](analysis/tracker-adoption.md) and manager handoff.
