@@ -17,10 +17,10 @@ This test enforces that rule mechanically and fails closed:
 It does not attempt to judge whether a given connector is good. It only refuses to
 let unverified selection become layout.
 
-Positive control: test_gate_is_not_vacuous injects a known connector reference into
-a copy of the netlist and asserts the detector sees it, so the gate cannot silently
-pass because its regex rotted. The red-path was also exercised by appending a real
-connector component to the netlist on disk and confirming exit status 1.
+Positive control: test_gate_is_not_vacuous injects a reviewed carrier reference with
+a generic component identity and asserts the detector sees it. Generic, SSQ and
+unknown-family substitutions are negative controls. Adding a new protected carrier
+reference requires adding it to the reviewed CARRIER_REFS inventory in the same change.
 """
 from __future__ import annotations
 
@@ -33,23 +33,9 @@ REPO = Path(__file__).resolve().parents[1]
 FS1_RECORD = REPO / "docs/analysis/field-serviceability/CONNECTOR-SELECTION.md"
 NETLIST = REPO / "tracker/hardware/base_station/base_station_v2.net"
 
-# Connector families/MPNs a carrier interface could plausibly be built from.
-# Deliberately broad: a false positive is cheap (a human reads the message), a
-# false negative lets unverified selection reach fabrication.
-CARRIER_PATTERNS = tuple(
-    re.compile(p, re.I)
-    for p in (
-        r"\bM80-\d",          # Harwin Datamate J-Tek male
-        r"\bM83-\d",          # Harwin Datamate J-Tek variants
-        r"\bM80-\s*5\d{5}",   # Harwin carrier male, explicit
-        r"\bTSW-\d",          # Samtec TSW header (rejected, but must stay detectable)
-        r"\bSSW-\d",          # Samtec SSW socket
-        r"\bIPL1-\d",         # Samtec IPL1
-        r"\bM20-\d",          # Harwin M20
-        r"DF40",              # Hirose mezzanine family
-    )
-)
-
+# Reviewed component references reserved for removable carrier interfaces. A role,
+# not a vendor/MPN list: substitutions and not-yet-known families fail closed.
+CARRIER_REFS = frozenset({"J_CARRIER_A", "J_CARRIER_B", "J_CARRIER_TEST"})
 FS1_STATUS_RE = re.compile(r"^Status:\s*FS1\s+(OPEN|PARTIAL|CLOSED|COMPLETE)\s*$", re.I)
 
 
@@ -88,10 +74,10 @@ def _open_findings(text: str) -> list[str]:
 
 def _carrier_refs(netlist_text: str) -> list[str]:
     hits = []
-    for line in netlist_text.splitlines():
-        if any(k in line for k in ("(comp ", "(value ", "(footprint ", "(ref ")):
-            if any(p.search(line) for p in CARRIER_PATTERNS):
-                hits.append(line.strip())
+    for ref in CARRIER_REFS:
+        match = re.search(r'\(ref\s+"' + re.escape(ref) + r'"\)', netlist_text)
+        if match:
+            hits.append(match.group(0))
     return hits
 
 
@@ -147,12 +133,19 @@ def test_closed_fs1_gate_completes_without_skipping(tmp_path, monkeypatch):
 
 
 def test_gate_is_not_vacuous():
-    """Positive control: the detector must actually match a connector component."""
-    injected = (
-        '(comp (ref "J_CARRIER_TEST") (value "M80-5101642")\n'
-        '  (footprint "Connector_Harwin:Harwin_M80-510")'
-    )
-    assert _carrier_refs(injected), "carrier detector matched nothing; gate is vacuous"
+    """Positive control: reviewed carrier roles must be detectable."""
+    injected = '(comp (ref "J_CARRIER_A") (value "Conn_02x08_Odd_Even"))'
+    assert _carrier_refs(injected), "reviewed carrier reference matched nothing"
+
+
+@pytest.mark.parametrize("value, footprint", [
+    ("Conn_02x08_Odd_Even", "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"),
+    ("SSQ-108-03-G-D", "Connector_Samtec:SSQ_2x08"),
+    ("UNREVIEWED-FUTURE-PART", "Unknown_Vendor:Unknown_Family"),
+])
+def test_generic_and_unknown_carrier_parts_fail_closed(value, footprint):
+    injected = f'(comp (ref "J_CARRIER_A") (value "{value}") (footprint "{footprint}"))'
+    assert _carrier_refs(injected), "component identity must not bypass a reviewed carrier role"
 
 
 def test_partial_status_is_not_treated_as_closed():
