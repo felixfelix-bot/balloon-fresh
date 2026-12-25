@@ -1,0 +1,28 @@
+# Reviewed component-reference inventory for tracker/hardware/base_station/base_station_v2.net.
+# Any addition, removal, or duplicate is blocked by tests/test_field_swap_carrier_gate.py.
+# Review the component and update this list deliberately; this is not a carrier-role declaration.
+C_IN
+C_LDO1
+C_LDO2
+C_LR1
+C_LR2
+C_MCU1
+C_MCU2
+C_MCU_EN
+C_OUT
+D_REV
+D_TVS
+J_PWR
+J_SWD
+L1
+R_EN
+R_FB1
+R_MCU_EN
+TP_5V
+TP_GND
+U_LDO
+U_LR1
+U_LR2
+U_LR_LDO
+U_MCU
+U_REG
