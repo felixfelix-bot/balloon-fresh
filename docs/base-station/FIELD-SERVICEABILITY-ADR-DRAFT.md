@@ -45,6 +45,13 @@ numbers, drawings, ratings, mating cycles and mated height; it does not close ma
 height tolerance, radio-A/B differentiation, pull-out load or USB integrity, and no
 part has been mated. Those fields gate placement, not merely procurement.
 
+The USB path for the removable S3 carrier is a distinct FS2/FS4 decision, recorded
+OPEN in [USB interconnect decision](../analysis/field-serviceability/USB-INTERCONNECT-DECISION.md):
+the S3 is Full-Speed-only (12 Mbps), and Harwin HT019 characterises the Datamate
+family only from 50 MHz up and on the L-Tek part, so it neither qualifies nor
+disqualifies the Full-Speed link. Recommended fail-closed default is a dedicated
+USB-C/service connector pending bench; not accepted here.
+
 ## For future sessions
 
 Use the current [ground-station roadmap](../roadmap-ground-station.md), not the

@@ -123,7 +123,12 @@ here:
   data. USB 2.0 full-speed through a 2 mm J-Tek pair is plausible and unproven;
   there is no evidence to support high-speed USB. Treat "no arbitrary header is
   presumed USB-safe" (interface spec) as still in force — a stackup-specific
-  review plus real enumeration/traffic testing is required. **NOT TESTED.**
+  review plus real enumeration/traffic testing is required. **NOT TESTED.** The
+  Harwin **HT019** report does not change this: it characterises the family only
+  from 50 MHz up (insertion loss to 2 GHz) and on the L-Tek latched part
+  (`M80-8671005`/`M80-8871005`), so it is off-band for the S3's Full-Speed
+  (12 Mbps) link and does not test the selected J-Tek pair. See the
+  [USB interconnect decision](USB-INTERCONNECT-DECISION.md) (FS2/FS4).
 - **Retention load under cable pull.** Vendor states the jackscrews are required
   for its vibration/shock severity; it publishes no mated pull-out load for our
   cable dress. **NOT PUBLISHED / NOT TESTED.**
@@ -176,7 +181,7 @@ pair.
 3. Mated pull-out / cable-pull retention load and a mis-mate rejection trial —
    **NOT TESTED**, FS5.
 4. USB feasibility through this pair (impedance, skew, return path) — **NOT
-   TESTED**, FS2/FS4.
+   TESTED**, FS2/FS4. Decision record: [USB interconnect decision](USB-INTERCONNECT-DECISION.md).
 5. Local temperature rise with 3V3 + USB loads in the actual enclosure —
    **NOT TESTED**, FS6.
 6. Availability, price, MOQ and lead time for `M80-5101642` / `M80-5102042` /
