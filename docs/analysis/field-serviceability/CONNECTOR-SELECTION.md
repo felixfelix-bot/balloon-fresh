@@ -86,7 +86,7 @@ plus the product-page rating line.
 | Operating temperature | −55 °C to +125 °C | CONFIRMED (product pages) |
 | Mated height, male vertical THT ↔ female vertical THT | **7.30 mm** | CONFIRMED — Datamate J-Tek Mating Profiles table, <https://content.harwin.com/m/936bc956b12e9091/original/PC-DMJMATE-Catalog-page-Datamate-J-Tek-Mating-Profiles.pdf> |
 | Mated-height tolerance | not stated (the profile table gives a bare 7.30, other cells carry "max") | **NOT PUBLISHED** — must be taken from `DRG-00796` / `DRG-01235` dimensioned views before any mechanical claim |
-| Keying / polarization, radio A vs radio B vs S3 | one polarisation feature per connector; **no per-slot coding keys offered in this family**; physical differentiation therefore comes from position count only | CONFIRMED as the family's limit (`C005` §1) — the *absence* of coding options is a finding, not an assumption |
+| Keying / polarization, radio A vs radio B vs S3 | one polarisation feature per connector; **no per-slot coding keys offered in this family**; physical differentiation therefore comes from position count only, **which is not proven mis-mate rejection** | CONFIRMED as the family's limit (`C005` §1) — the *absence* of coding options is a finding, not an assumption |
 | Contact plating options | `01` 0.3 µm gold clip / tin–lead shell, `42` 0.3 µm gold clip / 100 % tin shell (selected: `…42`) | CONFIRMED (`DRG-00796` finish table) |
 | Price, stock, lead time | not retrieved in this milestone | **NOT PUBLISHED** (out of scope here; a purchase gate, not a selection gate) |
 
@@ -145,10 +145,16 @@ control groups, `MCU_EN`, `USB_DP/DN`, `REG_PG`, `PPS_IN`, `I2C_SCL/SDA` — abo
 1. **Contact count forces a bigger connector.** 16 contacts cannot carry it. 34
    contacts (17+17) leaves room for multiple ground returns interleaved with the
    two SPI buses and USB, which the spec requires.
-2. **Distinctness is free if the position count differs.** 17+17 is
-   mechanically incompatible with 8+8 and 10+10, so S3 cannot be inserted into a
-   radio slot even though the family has no coding keys. That is the same
-   mechanism as §2.4 and the reason a same-family choice is still acceptable.
+2. **Distinctness comes from the position count, and that is a weaker guarantee
+   than it sounds.** 17+17 shares no position count with 8+8 or 10+10, so a
+   *fully seated* S3 carrier cannot mate a radio header. But **differing counts
+   do not by themselves prevent partial or offset engagement, and do not exclude
+   electrical contact before mechanical rejection** — this family offers no
+   coding keys, so there is no positive keyed differentiation. The family's
+   absence of coding options is a finding (`C005` §1), not a solved problem: a
+   physical mis-mate-rejection trial is required at FS5, and an electrical or
+   mechanical interlock (or an accept-and-detect scheme) must be chosen and
+   recorded before this can be called differentiation.
 
 Cost of the choice: three distinct part numbers per side instead of one, and a
 7.30 mm standoff everywhere. Both are acceptable against the alternative — a
