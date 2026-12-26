@@ -96,6 +96,10 @@ differing position count is the only proof); mated pull-out/cable-pull retention
 USB differential-integrity evidence through this pair; local temperature rise; price,
 MOQ and lead time. Full evidence and rejected alternatives:
 [connector selection](../analysis/field-serviceability/CONNECTOR-SELECTION.md).
+The USB interconnect itself is a separate, still-OPEN FS2/FS4 decision: the S3 is
+Full-Speed-only (12 Mbps), Harwin HT019 characterises the family only from 50 MHz up
+and on the L-Tek part, so it neither qualifies nor disqualifies the Full-Speed link.
+See [USB interconnect decision](../analysis/field-serviceability/USB-INTERCONNECT-DECISION.md).
 Vendor figures are not bench results — nothing here was mated or measured.
 
 Bench source-isolation testing must exercise USB, external power and relevant

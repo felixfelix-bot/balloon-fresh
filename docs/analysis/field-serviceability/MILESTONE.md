@@ -107,6 +107,32 @@ radio B differentiation (this family has no coding keys, so differing position c
 is the only proof); pull-out/cable-pull load; USB differential integrity through the
 pair; local temperature rise; price/MOQ/lead time.
 
+## FS2/FS4 USB interconnect decision increment (2026-12-26)
+
+Deliverable: [USB-INTERCONNECT-DECISION.md](USB-INTERCONNECT-DECISION.md). Evidence-only,
+fail-closed record for how the S3's native `USB_DP`/`USB_DN` crosses the removable-carrier
+boundary. Nothing placed, routed, mated or ordered; no SI value invented.
+
+Outcome: **FS2/FS4 USB remains OPEN** (three options compared, none selected).
+
+- The load is **Full-Speed USB 2.0 OTG (12 Mbps), no High-Speed** — CONFIRMED from the
+  Espressif ESP32-S3 datasheet text held in-repo; ADR-166 already sized the uplink at
+  ~1.4 Mbps. `USB_DP`/`USB_DN` are currently single-node dangling nets on `U_MCU` 13/14.
+- Harwin **HT019** (report HT01902 Issue 2, 01/12/2022) fetched and read: tested parts
+  are the **L-Tek latched** `M80-8671005`/`M80-8871005`, not the selected J-Tek pair;
+  impedance chart 104.5–110 Ω vs USB 90 Ω; **−3 dB between 1750 and 1800 MHz**; impedance
+  band 50 MHz–1 GHz, insertion loss 50 MHz–2 GHz.
+- **Two limits make HT019 inconclusive either way:** (1) wrong part (L-Tek, not the
+  selected J-Tek); (2) off-band — characterised only from 50 MHz up, whereas the S3's
+  Full-Speed link sits near 12 MHz. It is evidence about a band we do not use, on a part
+  we did not select. The in-repo "marginally outside USB 2.0" quote was **not located**
+  in HT019 as fetched (NOT RE-VERIFIED).
+- Options: (A) FS-only across the J-Tek mezzanine — bench FS eye/enumeration unrun;
+  (B) dedicated USB-C/service connector — recommended fail-closed default pending bench;
+  (C) no S3 mezzanine — operator scope call, would remove USB from this milestone.
+- Fail-closed matrix U1–U9 records what is CONFIRMED (S3 FS-only; no HS qualified; FS
+  payload fits) vs NOT TESTED (FS operation through the pair, eye, return path).
+
 ## Remaining work
 
 FS1 documentation is PARTIAL (candidate pair evidenced); close the remaining FS1 fields
